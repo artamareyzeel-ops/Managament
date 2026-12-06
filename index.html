@@ -6,7 +6,7 @@
   <title>Our Future — Keuangan & Tabungan Berdua</title>
 
   <!-- Favicon Couple Pink -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23DB2777'/%3E%3Ccircle cx='22' cy='25' r='7' fill='%23FDF2F8'/%3E%3Ccircle cx='42' cy='25' r='7' fill='%23FBCFE8'/%3E%3Cpath d='M11 49c0-7 5-12 11-12s11 5 11 12' fill='%23FDF2F8'/%3E%3Cpath d='M31 49c0-7 5-12 11-12s11 5 11 12' fill='%23FBCFE8'/%3E%3Cpath d='M32 23c-1.8-3.2-6-3-6 .5 0 2.8 3.5 5.2 6 7.5 2.5-2.3 6-4.7 6-7.5 0-3.5-4.2-3.7-6-.5z' fill='%23FDE047'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23DB2777'/%3E%3Cpath d='M32 48s-16-9.5-16-20.5C16 21 21 17 26 17c3.2 0 5.1 1.8 6 3.5.9-1.7 2.8-3.5 6-3.5 5 0 10 4 10 10.5C48 38.5 32 48 32 48z' fill='%23FDF2F8'/%3E%3C/svg%3E">
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -26,15 +26,12 @@
     }
     .font-serif-romantic { font-family: 'Playfair Display', serif; }
 
-    /* 1. Animasi Transisi Tab */
     .tab-content { display: none; animation: fadeSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
     .tab-content.active { display: block; }
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(16px); }
       to { opacity: 1; transform: translateY(0); }
     }
-
-    /* 2. Animasi Getar PIN Salah */
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
       20%, 60% { transform: translateX(-8px); }
@@ -42,7 +39,6 @@
     }
     .animate-shake { animation: shake 0.35s ease-in-out; }
 
-    /* 3. Animasi Detak Hati Halus */
     @keyframes heartbeat {
       0%, 100% { transform: scale(1); }
       15% { transform: scale(1.18); }
@@ -52,14 +48,12 @@
     }
     .animate-heartbeat { display: inline-block; animation: heartbeat 2.4s ease-in-out infinite; }
 
-    /* 4. Animasi Mengambang Halus (Float) */
     @keyframes floatSlow {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-7px); }
     }
     .animate-float { animation: floatSlow 3.5s ease-in-out infinite; }
 
-    /* 5. Kartu Fintech Couple Pink + Shimmer Bergerak */
     .fintech-card {
       background: linear-gradient(135deg, #9D174D 0%, #DB2777 55%, #BE185D 100%);
       box-shadow: 0 14px 30px -10px rgba(219, 39, 119, 0.45);
@@ -81,14 +75,12 @@
       35%, 100% { left: 160%; }
     }
 
-    /* Orb Cahaya Bergerak di Kartu */
     @keyframes orbDrift {
       0%, 100% { transform: translate(0, 0) scale(1); }
       50% { transform: translate(-12px, 10px) scale(1.15); }
     }
     .orb-animate { animation: orbDrift 7s ease-in-out infinite; }
 
-    /* 6. Progress Bar dengan Kilauan Berjalan */
     .progress-fill {
       transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
       position: relative;
@@ -106,7 +98,6 @@
       100% { transform: translateX(100%); }
     }
 
-    /* 7. Partikel Hati Melayang di Latar Belakang */
     .ambient-bg {
       position: fixed;
       inset: 0;
@@ -130,21 +121,18 @@
       100% { transform: translateY(-105vh) translateX(24px) rotate(25deg) scale(1.1); opacity: 0; }
     }
 
-    /* 8. Animasi Modal Pop-In */
     .modal-box { animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); }
     @keyframes popIn {
       from { opacity: 0; transform: scale(0.88) translateY(10px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
-    /* 9. Breathing Glow pada Tombol + */
     @keyframes fabGlow {
       0%, 100% { box-shadow: 0 8px 20px -4px rgba(219, 39, 119, 0.55); }
       50% { box-shadow: 0 8px 28px 2px rgba(236, 72, 153, 0.75); }
     }
     .fab-glow { animation: fabGlow 2.8s ease-in-out infinite; }
 
-    /* 10. Heart Burst Celebration */
     .burst-heart {
       position: fixed;
       z-index: 60;
@@ -162,7 +150,7 @@
 
   <div class="w-full max-w-md min-h-screen bg-[#FFF5F7] relative shadow-2xl flex flex-col overflow-x-hidden">
 
-    <!-- ================= AMBIENT FLOATING HEARTS ================= -->
+    <!-- AMBIENT FLOATING HEARTS -->
     <div id="ambientBg" class="ambient-bg"></div>
 
     <!-- ================= PIN LOCK SCREEN (6 DIGIT) ================= -->
@@ -268,7 +256,7 @@
       <section id="tab-targets" class="tab-content space-y-4">
         <div class="flex justify-between items-center">
           <h2 class="text-base font-bold text-[#831843]">Daftar Target Kita</h2>
-          <button onclick="toggleTargetModal(true)" class="text-xs bg-[#DB2777] text-white px-3.5 py-2 rounded-xl font-semibold shadow-sm active:scale-95 transition">+ Target Baru</button>
+          <button onclick="openTargetModal()" class="text-xs bg-[#DB2777] text-white px-3.5 py-2 rounded-xl font-semibold shadow-sm active:scale-95 transition">+ Target Baru</button>
         </div>
         <div id="allTargetsList" class="space-y-3.5"></div>
       </section>
@@ -314,14 +302,27 @@
             </select>
           </div>
 
+          <!-- Nominal dengan Auto-Format Ribuan + Tombol Cepat -->
           <div>
             <label class="text-xs font-semibold text-pink-800/70 block mb-1.5">Nominal (Rp)</label>
-            <input type="number" id="txNominal" required min="1" placeholder="Contoh: 500000" class="w-full p-3 rounded-xl bg-[#FFF5F7] border border-pink-200 text-base font-bold text-[#831843] focus:outline-none focus:border-[#DB2777]">
+            <input type="text" inputmode="numeric" id="txNominal" required oninput="formatCurrencyInput(this)" placeholder="Contoh: 500.000" class="w-full p-3 rounded-xl bg-[#FFF5F7] border border-pink-200 text-base font-bold text-[#831843] focus:outline-none focus:border-[#DB2777]">
+            <div class="grid grid-cols-4 gap-1.5 mt-2">
+              <button type="button" onclick="addQuickAmount(50000)" class="py-1.5 rounded-lg bg-pink-50 text-[#DB2777] text-[11px] font-bold active:scale-95 transition">+50rb</button>
+              <button type="button" onclick="addQuickAmount(100000)" class="py-1.5 rounded-lg bg-pink-50 text-[#DB2777] text-[11px] font-bold active:scale-95 transition">+100rb</button>
+              <button type="button" onclick="addQuickAmount(500000)" class="py-1.5 rounded-lg bg-pink-50 text-[#DB2777] text-[11px] font-bold active:scale-95 transition">+500rb</button>
+              <button type="button" onclick="addQuickAmount(1000000)" class="py-1.5 rounded-lg bg-pink-50 text-[#DB2777] text-[11px] font-bold active:scale-95 transition">+1jt</button>
+            </div>
           </div>
 
-          <div>
-            <label class="text-xs font-semibold text-pink-800/70 block mb-1.5">Oleh Siapa?</label>
-            <select id="txOleh" class="w-full p-3 rounded-xl bg-[#FFF5F7] border border-pink-200 text-sm focus:outline-none"></select>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-xs font-semibold text-pink-800/70 block mb-1.5">Oleh Siapa?</label>
+              <select id="txOleh" class="w-full p-3 rounded-xl bg-[#FFF5F7] border border-pink-200 text-sm focus:outline-none"></select>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-pink-800/70 block mb-1.5">Tanggal</label>
+              <input type="date" id="txTanggal" class="w-full p-3 rounded-xl bg-[#FFF5F7] border border-pink-200 text-sm focus:outline-none">
+            </div>
           </div>
 
           <div>
@@ -329,18 +330,20 @@
             <input type="text" id="txCatatan" placeholder="Misal: Gaji bulan ini / Sisihan nabung" class="w-full p-3 rounded-xl bg-[#FFF5F7] border border-pink-200 text-sm focus:outline-none">
           </div>
 
-          <button type="submit" id="btnSubmitTx" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#DB2777] to-[#9D174D] text-white font-bold text-sm shadow-md active:scale-95 transition">Simpan Transaksi</button>
+          <button type="submit" id="btnSubmitTx" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#DB2777] to-[#9D174D] text-white font-bold text-sm shadow-md active:scale-95 transition disabled:opacity-50">Simpan Transaksi</button>
         </form>
       </section>
 
-      <!-- TAB 4: LAPORAN & FILTER BULANAN -->
+      <!-- TAB 4: LAPORAN, FILTER BULANAN & EXPORT EXCEL -->
       <section id="tab-history" class="tab-content space-y-4">
         <div class="flex justify-between items-center">
           <h2 class="text-base font-bold text-[#831843]">Laporan & Riwayat</h2>
-          <div class="flex items-center gap-1.5">
-            <input type="month" id="filterMonth" onchange="renderHistoryAndChart()" class="text-xs px-2.5 py-1.5 rounded-xl bg-white border border-pink-200 text-[#831843] font-semibold focus:outline-none">
-            <button onclick="resetMonthFilter()" class="text-[11px] px-2.5 py-1.5 rounded-xl bg-pink-100 text-[#9D174D] font-bold active:scale-95 transition">Semua</button>
-          </div>
+          <button onclick="exportCSV()" class="text-[11px] px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold active:scale-95 transition">📥 Excel</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <input type="month" id="filterMonth" onchange="renderHistoryAndChart()" class="flex-1 text-xs px-3 py-2 rounded-xl bg-white border border-pink-200 text-[#831843] font-semibold focus:outline-none">
+          <button onclick="resetMonthFilter()" class="text-xs px-3.5 py-2 rounded-xl bg-pink-100 text-[#9D174D] font-bold active:scale-95 transition">Semua</button>
         </div>
 
         <div class="grid grid-cols-3 gap-2">
@@ -371,19 +374,20 @@
 
     </main>
 
-    <!-- ================= MODAL TAMBAH TARGET ================= -->
+    <!-- ================= MODAL TAMBAH / EDIT TARGET ================= -->
     <div id="targetModal" class="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm hidden items-center justify-center p-5">
       <div class="modal-box bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-3.5">
-        <h3 class="font-bold text-base text-[#831843]">Buat Target Baru 💖</h3>
+        <h3 id="targetModalTitle" class="font-bold text-base text-[#831843]">Buat Target Baru 💖</h3>
+        <input type="hidden" id="editTargetId">
         <input type="text" id="newTargetNama" placeholder="Nama Target (Misal: Rumah Impian)" class="w-full p-3 rounded-xl bg-[#FFF5F7] border border-pink-200 text-sm">
-        <input type="number" id="newTargetNominal" placeholder="Nominal Target (Rp)" class="w-full p-3 rounded-xl bg-[#FFF5F7] border border-pink-200 text-sm">
+        <input type="text" inputmode="numeric" id="newTargetNominal" oninput="formatCurrencyInput(this)" placeholder="Nominal Target (Rp)" class="w-full p-3 rounded-xl bg-[#FFF5F7] border border-pink-200 text-sm font-bold text-[#831843]">
         <div class="grid grid-cols-2 gap-2">
           <input type="text" id="newTargetIkon" placeholder="Ikon (Misal: 🏡)" value="💖" class="p-3 rounded-xl bg-[#FFF5F7] border border-pink-200 text-sm">
           <input type="date" id="newTargetDeadline" class="p-3 rounded-xl bg-[#FFF5F7] border border-pink-200 text-sm">
         </div>
         <div class="flex gap-2 pt-2">
-          <button onclick="toggleTargetModal(false)" class="flex-1 py-2.5 rounded-xl bg-pink-50 text-pink-700 text-xs font-bold">Batal</button>
-          <button onclick="saveNewTarget()" class="flex-1 py-2.5 rounded-xl bg-[#DB2777] text-white text-xs font-bold">Simpan</button>
+          <button onclick="closeTargetModal()" class="flex-1 py-2.5 rounded-xl bg-pink-50 text-pink-700 text-xs font-bold">Batal</button>
+          <button id="btnSaveTarget" onclick="saveTarget()" class="flex-1 py-2.5 rounded-xl bg-[#DB2777] text-white text-xs font-bold disabled:opacity-50">Simpan</button>
         </div>
       </div>
     </div>
@@ -466,8 +470,23 @@
     let currentPin = "";
     let expenseChart = null;
     let lastSavedTx = null;
+    let isSubmitting = false;
 
-    // --- GENERATE AMBIENT FLOATING HEARTS ---
+    // --- FORMAT INPUT RIBUAN ---
+    function formatCurrencyInput(el) {
+      const raw = el.value.replace(/\D/g, '');
+      el.value = raw ? Number(raw).toLocaleString('id-ID') : '';
+    }
+    function parseCurrency(val) {
+      return Number(String(val || '').replace(/\D/g, '')) || 0;
+    }
+    function addQuickAmount(amount) {
+      const el = document.getElementById('txNominal');
+      const current = parseCurrency(el.value);
+      el.value = (current + amount).toLocaleString('id-ID');
+    }
+
+    // --- AMBIENT FLOATING HEARTS ---
     function initAmbientHearts() {
       const container = document.getElementById('ambientBg');
       const icons = ['💗', '✨', '🌸', '💕', '🤍'];
@@ -483,7 +502,6 @@
       }
     }
 
-    // --- CELEBRATION HEART BURST ---
     function triggerHeartBurst() {
       const icons = ['💖', '💕', '✨', '🌸', '💗'];
       const cx = window.innerWidth / 2;
@@ -529,9 +547,7 @@
         }, 150);
       }
     }
-
     function clearPin() { currentPin = currentPin.slice(0, -1); updatePinDots(); }
-
     function updatePinDots() {
       const dots = document.getElementById('pinDots').children;
       for (let i = 0; i < 6; i++) {
@@ -543,6 +559,19 @@
 
     const formatRp = (num) => 'Rp ' + Number(num || 0).toLocaleString('id-ID');
     const cleanDate = (d) => String(d || '').slice(0, 10);
+
+    // --- ESTIMASI NABUNG PER BULAN ---
+    function getMonthlyEstimate(targetNominal, terkumpul, deadline) {
+      const sisa = Math.max(0, Number(targetNominal) - Number(terkumpul));
+      if (sisa === 0) return '🎉 Target Tercapai!';
+      const dStr = cleanDate(deadline);
+      if (!dStr || dStr === '-') return `Kurang ${formatRp(sisa)}`;
+      const today = new Date();
+      const end = new Date(dStr);
+      const months = Math.max(1, (end.getFullYear() - today.getFullYear()) * 12 + (end.getMonth() - today.getMonth()));
+      const perMonth = Math.ceil(sisa / months);
+      return `~${formatRp(perMonth)}/bln (${months} bln lagi)`;
+    }
 
     // --- LOAD DATA ---
     async function loadData() {
@@ -595,6 +624,7 @@
         const txTarget = appData.transaksi.filter(tx => tx.Tipe === 'NABUNG' && tx.TargetID === t.ID);
         const sumP1 = txTarget.filter(x => x.Oleh === p1).reduce((a, b) => a + Number(b.Nominal), 0);
         const sumP2 = txTarget.filter(x => x.Oleh === p2).reduce((a, b) => a + Number(b.Nominal), 0);
+        const estimate = getMonthlyEstimate(t.TargetNominal, t.Terkumpul, t.Deadline);
 
         return `
           <div class="bg-white/95 backdrop-blur-sm p-4 rounded-2xl border border-pink-100 shadow-sm transition hover:shadow-md">
@@ -615,7 +645,7 @@
 
             <div class="flex justify-between items-center mt-2 text-[11px] text-pink-700/70">
               <span>Terkumpul: <strong class="text-[#831843]">${formatRp(t.Terkumpul)}</strong></span>
-              <span>📅 ${cleanDate(t.Deadline) || '-'}</span>
+              <span class="text-[10px] font-semibold text-[#DB2777]">${estimate}</span>
             </div>
 
             ${showActions ? `
@@ -625,7 +655,8 @@
                 </div>
                 <div class="flex gap-1.5">
                   <button onclick="quickDeposit('${t.ID}')" class="text-[11px] bg-[#DB2777] text-white px-2.5 py-1 rounded-lg font-semibold active:scale-95 transition">+ Setor</button>
-                  <button onclick="deleteTarget('${t.ID}', '${t.Nama}')" class="text-[11px] bg-rose-50 text-rose-500 px-2 py-1 rounded-lg active:scale-95 transition">🗑️</button>
+                  <button onclick="openTargetModal('${t.ID}')" class="text-[11px] bg-pink-50 text-[#9D174D] px-2 py-1 rounded-lg active:scale-95 transition" title="Edit">✏️</button>
+                  <button onclick="deleteTarget('${t.ID}', '${t.Nama}')" class="text-[11px] bg-rose-50 text-rose-500 px-2 py-1 rounded-lg active:scale-95 transition" title="Hapus">🗑️</button>
                 </div>
               </div>
             ` : ''}
@@ -642,17 +673,21 @@
       renderHistoryAndChart();
     }
 
-    // --- FILTER BULANAN, RIWAYAT & GRAFIK ---
+    // --- FILTER BULANAN, RIWAYAT, GRAFIK & EXPORT EXCEL ---
+    function getFilteredTransactions() {
+      const selectedMonth = document.getElementById('filterMonth').value;
+      return selectedMonth
+        ? appData.transaksi.filter(tx => cleanDate(tx.Tanggal).startsWith(selectedMonth))
+        : appData.transaksi;
+    }
+
     function resetMonthFilter() {
       document.getElementById('filterMonth').value = '';
       renderHistoryAndChart();
     }
 
     function renderHistoryAndChart() {
-      const selectedMonth = document.getElementById('filterMonth').value;
-      const filtered = selectedMonth
-        ? appData.transaksi.filter(tx => cleanDate(tx.Tanggal).startsWith(selectedMonth))
-        : appData.transaksi;
+      const filtered = getFilteredTransactions();
 
       const sumMasuk = filtered.filter(t => t.Tipe === 'MASUK').reduce((a, b) => a + Number(b.Nominal), 0);
       const sumNabung = filtered.filter(t => t.Tipe === 'NABUNG').reduce((a, b) => a + Number(b.Nominal), 0);
@@ -675,7 +710,7 @@
               <div class="w-9 h-9 rounded-xl ${badgeBg} flex items-center justify-center text-sm">${icon}</div>
               <div>
                 <p class="text-xs font-bold text-[#831843]">${tx.Kategori}</p>
-                <p class="text-[11px] text-pink-400">${tx.Oleh} • ${tx.Catatan || cleanDate(tx.Tanggal)}</p>
+                <p class="text-[11px] text-pink-400">${tx.Oleh} • ${cleanDate(tx.Tanggal)} ${tx.Catatan ? '• ' + tx.Catatan : ''}</p>
               </div>
             </div>
             <div class="flex items-center gap-2.5">
@@ -722,6 +757,23 @@
       });
     }
 
+    function exportCSV() {
+      const data = getFilteredTransactions();
+      if (!data.length) return showToast('Tidak ada data untuk diekspor');
+      let csv = 'Tanggal,Tipe,Kategori,Nominal,Oleh,Catatan\n';
+      data.forEach(tx => {
+        const note = String(tx.Catatan || '').replace(/,/g, ' ');
+        csv += `${cleanDate(tx.Tanggal)},${tx.Tipe},"${tx.Kategori}",${tx.Nominal},"${tx.Oleh}","${note}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `OurFuture_Laporan_${document.getElementById('filterMonth').value || 'Semua'}.csv`;
+      a.click();
+      showToast('Laporan Excel diunduh 📥');
+    }
+
     // --- NAVIGASI & FORM ---
     function switchTab(tab) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
@@ -755,6 +807,15 @@
 
     async function submitTransaksi(e) {
       e.preventDefault();
+      if (isSubmitting) return;
+      const nominal = parseCurrency(document.getElementById('txNominal').value);
+      if (nominal <= 0) return showToast('Masukkan nominal yang valid!');
+
+      isSubmitting = true;
+      const btn = document.getElementById('btnSubmitTx');
+      btn.disabled = true;
+      btn.innerText = 'Menyimpan...';
+
       const tipe = document.getElementById('txTipe').value;
       const targetSelect = document.getElementById('txTargetId');
 
@@ -765,17 +826,24 @@
 
       const payload = {
         action: 'addTransaksi',
+        tanggal: document.getElementById('txTanggal').value,
         tipe,
         targetId: tipe === 'NABUNG' ? targetSelect.value : '',
         kategori,
-        nominal: Number(document.getElementById('txNominal').value),
+        nominal,
         oleh: document.getElementById('txOleh').value,
         catatan: document.getElementById('txCatatan').value
       };
 
       lastSavedTx = payload;
       await postToGAS(payload);
+
       document.getElementById('txForm').reset();
+      document.getElementById('txTanggal').value = new Date().toISOString().slice(0, 10);
+      btn.disabled = false;
+      btn.innerText = 'Simpan Transaksi';
+      isSubmitting = false;
+
       switchTab('home');
       triggerHeartBurst();
 
@@ -794,29 +862,56 @@
       await postToGAS({ action: 'deleteTarget', id });
     }
 
-    // --- MODAL TARGET & PENGATURAN ---
-    function toggleTargetModal(show) {
+    // --- MODAL TAMBAH / EDIT TARGET ---
+    function openTargetModal(editId = '') {
       const m = document.getElementById('targetModal');
-      m.classList.toggle('hidden', !show);
-      m.classList.toggle('flex', show);
+      document.getElementById('editTargetId').value = editId;
+      if (editId) {
+        const t = appData.targets.find(x => x.ID === editId);
+        document.getElementById('targetModalTitle').innerText = 'Edit Target ✏️';
+        document.getElementById('newTargetNama').value = t.Nama;
+        document.getElementById('newTargetNominal').value = Number(t.TargetNominal).toLocaleString('id-ID');
+        document.getElementById('newTargetIkon').value = t.Ikon || '💖';
+        document.getElementById('newTargetDeadline').value = cleanDate(t.Deadline);
+      } else {
+        document.getElementById('targetModalTitle').innerText = 'Buat Target Baru 💖';
+        document.getElementById('newTargetNama').value = '';
+        document.getElementById('newTargetNominal').value = '';
+        document.getElementById('newTargetIkon').value = '💖';
+        document.getElementById('newTargetDeadline').value = '';
+      }
+      m.classList.replace('hidden', 'flex');
     }
 
-    async function saveNewTarget() {
+    function closeTargetModal() {
+      document.getElementById('targetModal').classList.replace('flex', 'hidden');
+    }
+
+    async function saveTarget() {
+      const editId = document.getElementById('editTargetId').value;
+      const nama = document.getElementById('newTargetNama').value.trim();
+      const targetNominal = parseCurrency(document.getElementById('newTargetNominal').value);
+      if (!nama || !targetNominal) return showToast('Lengkapi nama & nominal!');
+
+      const btn = document.getElementById('btnSaveTarget');
+      btn.disabled = true;
+
       const payload = {
-        action: 'addTarget',
-        nama: document.getElementById('newTargetNama').value,
-        targetNominal: Number(document.getElementById('newTargetNominal').value),
+        action: editId ? 'editTarget' : 'addTarget',
+        id: editId,
+        nama,
+        targetNominal,
         ikon: document.getElementById('newTargetIkon').value || '💖',
         deadline: document.getElementById('newTargetDeadline').value
       };
-      if (!payload.nama || !payload.targetNominal) return showToast('Lengkapi nama & nominal!');
+
       await postToGAS(payload);
-      document.getElementById('newTargetNama').value = '';
-      document.getElementById('newTargetNominal').value = '';
-      toggleTargetModal(false);
-      triggerHeartBurst();
+      btn.disabled = false;
+      closeTargetModal();
+      if (!editId) triggerHeartBurst();
     }
 
+    // --- MODAL PENGATURAN ---
     function toggleSettingsModal(show) {
       const m = document.getElementById('settingsModal');
       if (show) {
@@ -898,6 +993,7 @@
     initAmbientHearts();
     const now = new Date();
     document.getElementById('filterMonth').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    document.getElementById('txTanggal').value = now.toISOString().slice(0, 10);
     loadData();
   </script>
 </body>
