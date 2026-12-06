@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>OurVault — Tabungan & Keuangan Berdua</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-ivory: #FAF9F6;
+      --emerald-deep: #1B3B36;
+      --rose-dusty: #C97B84;
+      --gold-soft: #D4A373;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-ivory);
+      color: #2D312E;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-serif-romantic { font-family: 'Playfair Display', serif; }
+
+    /* Animasi Transisi Tab */
+    .tab-content { display: none; animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+    .tab-content.active { display: block; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Animasi Getar PIN Salah */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .animate-shake { animation: shake 0.35s ease-in-out; }
+
+    /* Animasi Progress Bar */
+    .progress-fill { transition: width 1s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* Kartu Fintech Premium */
+    .fintech-card {
+      background: linear-gradient(135deg, #1B3B36 0%, #27534C 60%, #162E2A 100%);
+      box-shadow: 0 14px 30px -10px rgba(27, 59, 54, 0.35);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center bg-[#F2F0EB]">
+
+  <!-- Container Mobile-First -->
+  <div class="w-full max-w-md min-h-screen bg-[#FAF9F6] relative shadow-2xl flex flex-col overflow-x-hidden">
+
+    <!-- ================= PIN LOCK SCREEN ================= -->
+    <div id="pinScreen" class="fixed inset-0 z-50 bg-[#FAF9F6] flex flex-col items-center justify-center p-6 transition-all duration-500 max-w-md mx-auto">
+      <div class="text-center mb-8">
+        <div class="w-14 h-14 rounded-2xl bg-[#1B3B36] text-[#D4A373] flex items-center justify-center text-2xl mx-auto mb-4 shadow-lg">🌿</div>
+        <h1 class="font-serif-romantic text-2xl text-[#1B3B36] tracking-wide">OurVault</h1>
+        <p class="text-xs text-stone-500 mt-1">Masukkan PIN untuk membuka ruang kita</p>
+      </div>
+
+      <!-- Indikator Titik PIN -->
+      <div id="pinDots" class="flex gap-4 mb-8">
+        <div class="w-3.5 h-3.5 rounded-full border-2 border-[#1B3B36] transition-all duration-200"></div>
+        <div class="w-3.5 h-3.5 rounded-full border-2 border-[#1B3B36] transition-all duration-200"></div>
+        <div class="w-3.5 h-3.5 rounded-full border-2 border-[#1B3B36] transition-all duration-200"></div>
+        <div class="w-3.5 h-3.5 rounded-full border-2 border-[#1B3B36] transition-all duration-200"></div>
+      </div>
+
+      <!-- Keypad -->
+      <div class="grid grid-cols-3 gap-4 w-64">
+        <button onclick="pressPin('1')" class="h-14 rounded-2xl bg-white shadow-sm border border-stone-100 text-lg font-semibold active:scale-90 transition">1</button>
+        <button onclick="pressPin('2')" class="h-14 rounded-2xl bg-white shadow-sm border border-stone-100 text-lg font-semibold active:scale-90 transition">2</button>
+        <button onclick="pressPin('3')" class="h-14 rounded-2xl bg-white shadow-sm border border-stone-100 text-lg font-semibold active:scale-90 transition">3</button>
+        <button onclick="pressPin('4')" class="h-14 rounded-2xl bg-white shadow-sm border border-stone-100 text-lg font-semibold active:scale-90 transition">4</button>
+        <button onclick="pressPin('5')" class="h-14 rounded-2xl bg-white shadow-sm border border-stone-100 text-lg font-semibold active:scale-90 transition">5</button>
+        <button onclick="pressPin('6')" class="h-14 rounded-2xl bg-white shadow-sm border border-stone-100 text-lg font-semibold active:scale-90 transition">6</button>
+        <button onclick="pressPin('7')" class="h-14 rounded-2xl bg-white shadow-sm border border-stone-100 text-lg font-semibold active:scale-90 transition">7</button>
+        <button onclick="pressPin('8')" class="h-14 rounded-2xl bg-white shadow-sm border border-stone-100 text-lg font-semibold active:scale-90 transition">8</button>
+        <button onclick="pressPin('9')" class="h-14 rounded-2xl bg-white shadow-sm border border-stone-100 text-lg font-semibold active:scale-90 transition">9</button>
+        <div></div>
+        <button onclick="pressPin('0')" class="h-14 rounded-2xl bg-white shadow-sm border border-stone-100 text-lg font-semibold active:scale-90 transition">0</button>
+        <button onclick="clearPin()" class="h-14 rounded-2xl bg-stone-100 text-stone-600 text-sm font-semibold active:scale-90 transition">⌫</button>
+      </div>
+      <p class="text-[11px] text-stone-400 mt-8">Default PIN: 1234</p>
+    </div>
+
+    <!-- ================= HEADER ================= -->
+    <header class="px-5 pt-6 pb-3 flex justify-between items-center">
+      <div>
+        <p class="text-[11px] uppercase tracking-widest text-stone-400 font-semibold">Ruang Finansial</p>
+        <h1 class="font-serif-romantic text-xl text-[#1B3B36]">OurVault <span class="text-[#C97B84]">♥</span></h1>
+      </div>
+      <button onclick="loadData()" id="syncBtn" class="text-xs px-3 py-1.5 rounded-full bg-white border border-stone-200 text-stone-600 shadow-sm active:scale-95 transition flex items-center gap-1.5">
+        <span>↻</span> Sync
+      </button>
+    </header>
+
+    <!-- ================= MAIN CONTENT ================= -->
+    <main class="flex-1 px-5 pb-24 overflow-y-auto">
+
+      <!-- TAB 1: BERANDA -->
+      <section id="tab-home" class="tab-content active space-y-5">
+        <!-- Kartu Saldo Utama -->
+        <div class="fintech-card rounded-3xl p-6 text-white relative overflow-hidden">
+          <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-[#D4A373]/15 blur-xl"></div>
+          <p class="text-xs text-stone-300 tracking-wide">Total Tabungan Terkumpul</p>
+          <h2 id="totalTabungan" class="text-3xl font-bold mt-1 tracking-tight">Rp 0</h2>
+
+          <div class="grid grid-cols-2 gap-3 mt-6 pt-4 border-t border-white/10">
+            <div>
+              <p class="text-[11px] text-emerald-200/80">Nabung Bulan Ini</p>
+              <p id="statNabung" class="text-sm font-semibold text-emerald-300 mt-0.5">+ Rp 0</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-rose-200/80">Pengeluaran Bulan Ini</p>
+              <p id="statKeluar" class="text-sm font-semibold text-rose-300 mt-0.5">- Rp 0</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quote Romantis -->
+        <div class="bg-white rounded-2xl p-4 border border-stone-100 shadow-sm flex items-start gap-3">
+          <span class="text-lg">💌</span>
+          <div class="flex-1">
+            <p id="displayQuote" class="font-serif-romantic italic text-sm text-stone-700 leading-relaxed">"Sedikit demi sedikit, bersama kita wujudkan mimpi."</p>
+          </div>
+        </div>
+
+        <!-- Preview Target Prioritas -->
+        <div>
+          <div class="flex justify-between items-center mb-3">
+            <h3 class="text-sm font-bold text-[#1B3B36]">Target Prioritas</h3>
+            <button onclick="switchTab('targets')" class="text-xs text-[#C97B84] font-semibold">Lihat Semua →</button>
+          </div>
+          <div id="homeTargetsList" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: TARGET TABUNGAN -->
+      <section id="tab-targets" class="tab-content space-y-4">
+        <div class="flex justify-between items-center">
+          <h2 class="text-base font-bold text-[#1B3B36]">Daftar Target Kita</h2>
+          <button onclick="toggleTargetModal(true)" class="text-xs bg-[#1B3B36] text-white px-3.5 py-2 rounded-xl font-semibold shadow-sm active:scale-95 transition">+ Target Baru</button>
+        </div>
+        <div id="allTargetsList" class="space-y-3.5"></div>
+      </section>
+
+      <!-- TAB 3: CATAT TRANSAKSI -->
+      <section id="tab-add" class="tab-content space-y-4">
+        <h2 class="text-base font-bold text-[#1B3B36]">Catat Transaksi</h2>
+
+        <!-- Switcher Tipe -->
+        <div class="grid grid-cols-2 gap-2 p-1 bg-stone-200/70 rounded-2xl">
+          <button onclick="setTxType('NABUNG')" id="btnTypeNabung" class="py-2.5 rounded-xl text-xs font-bold bg-white text-[#1B3B36] shadow-sm transition">💰 Setor Tabungan</button>
+          <button onclick="setTxType('KELUAR')" id="btnTypeKeluar" class="py-2.5 rounded-xl text-xs font-bold text-stone-500 transition">💸 Pengeluaran</button>
+        </div>
+
+        <form id="txForm" onsubmit="submitTransaksi(event)" class="bg-white p-5 rounded-3xl border border-stone-100 shadow-sm space-y-4">
+          <input type="hidden" id="txTipe" value="NABUNG">
+
+          <!-- Pilih Target (Muncul jika NABUNG) -->
+          <div id="fieldTarget">
+            <label class="text-xs font-semibold text-stone-500 block mb-1.5">Pilih Target Tabungan</label>
+            <select id="txTargetId" class="w-full p-3 rounded-xl bg-[#FAF9F6] border border-stone-200 text-sm focus:outline-none focus:border-[#1B3B36]"></select>
+          </div>
+
+          <!-- Pilih Kategori (Muncul jika KELUAR) -->
+          <div id="fieldKategori" class="hidden">
+            <label class="text-xs font-semibold text-stone-500 block mb-1.5">Kategori Pengeluaran</label>
+            <select id="txKategori" class="w-full p-3 rounded-xl bg-[#FAF9F6] border border-stone-200 text-sm focus:outline-none focus:border-[#1B3B36]">
+              <option value="Makan & Minum">🍽️ Makan & Minum</option>
+              <option value="Kencan / Hangout">☕ Kencan / Hangout</option>
+              <option value="Transportasi">🚗 Transportasi</option>
+              <option value="Tagihan & Kebutuhan">🧾 Tagihan & Kebutuhan</option>
+              <option value="Lainnya">✨ Lainnya</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="text-xs font-semibold text-stone-500 block mb-1.5">Nominal (Rp)</label>
+            <input type="number" id="txNominal" required placeholder="Contoh: 500000" class="w-full p-3 rounded-xl bg-[#FAF9F6] border border-stone-200 text-base font-bold text-[#1B3B36] focus:outline-none focus:border-[#1B3B36]">
+          </div>
+
+          <div>
+            <label class="text-xs font-semibold text-stone-500 block mb-1.5">Oleh Siapa?</label>
+            <select id="txOleh" class="w-full p-3 rounded-xl bg-[#FAF9F6] border border-stone-200 text-sm focus:outline-none">
+              <option value="Aku">Aku</option>
+              <option value="Kamu">Kamu</option>
+              <option value="Patungan">Patungan Berdua</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="text-xs font-semibold text-stone-500 block mb-1.5">Catatan Singkat (Opsional)</label>
+            <input type="text" id="txCatatan" placeholder="Misal: Sisihan gaji bulan ini" class="w-full p-3 rounded-xl bg-[#FAF9F6] border border-stone-200 text-sm focus:outline-none">
+          </div>
+
+          <button type="submit" id="btnSubmitTx" class="w-full py-3.5 rounded-2xl bg-[#1B3B36] text-white font-bold text-sm shadow-md active:scale-95 transition">Simpan Transaksi</button>
+        </form>
+      </section>
+
+      <!-- TAB 4: RIWAYAT -->
+      <section id="tab-history" class="tab-content space-y-4">
+        <h2 class="text-base font-bold text-[#1B3B36]">Riwayat Mutasi</h2>
+        <div id="historyList" class="space-y-2.5"></div>
+      </section>
+
+    </main>
+
+    <!-- ================= MODAL TAMBAH TARGET ================= -->
+    <div id="targetModal" class="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm hidden items-center justify-center p-5">
+      <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-4">
+        <h3 class="font-bold text-base text-[#1B3B36]">Buat Target Baru ✨</h3>
+        <input type="text" id="newTargetNama" placeholder="Nama Target (Misal: Rumah Impian)" class="w-full p-3 rounded-xl bg-[#FAF9F6] border border-stone-200 text-sm">
+        <input type="number" id="newTargetNominal" placeholder="Nominal Target (Rp)" class="w-full p-3 rounded-xl bg-[#FAF9F6] border border-stone-200 text-sm">
+        <div class="grid grid-cols-2 gap-2">
+          <input type="text" id="newTargetIkon" placeholder="Ikon (Misal: 🏡)" value="🎯" class="p-3 rounded-xl bg-[#FAF9F6] border border-stone-200 text-sm">
+          <input type="date" id="newTargetDeadline" class="p-3 rounded-xl bg-[#FAF9F6] border border-stone-200 text-sm">
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button onclick="toggleTargetModal(false)" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-600 text-xs font-bold">Batal</button>
+          <button onclick="saveNewTarget()" class="flex-1 py-2.5 rounded-xl bg-[#1B3B36] text-white text-xs font-bold">Simpan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= TOAST NOTIFIKASI ================= -->
+    <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 bg-[#1B3B36] text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-all duration-300">
+      Berhasil disimpan!
+    </div>
+
+    <!-- ================= BOTTOM NAVIGATION ================= -->
+    <nav class="fixed bottom-0 w-full max-w-md bg-white/90 backdrop-blur-md border-t border-stone-200/80 px-6 py-2.5 flex justify-between items-center z-30">
+      <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center gap-1 text-[#1B3B36] font-bold">
+        <span class="text-lg">🏠</span><span class="text-[10px]">Beranda</span>
+      </button>
+      <button onclick="switchTab('targets')" id="nav-targets" class="flex flex-col items-center gap-1 text-stone-400">
+        <span class="text-lg">🎯</span><span class="text-[10px]">Target</span>
+      </button>
+      <button onclick="switchTab('add')" id="nav-add" class="w-12 h-12 -mt-6 rounded-2xl bg-[#C97B84] text-white shadow-lg flex items-center justify-center text-2xl active:scale-90 transition">
+        +
+      </button>
+      <button onclick="switchTab('history')" id="nav-history" class="flex flex-col items-center gap-1 text-stone-400">
+        <span class="text-lg">📜</span><span class="text-[10px]">Riwayat</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script>
+    // TEMPEL URL WEB APP GOOGLE APPS SCRIPT DI SINI:
+    const SCRIPT_URL = ""; 
+
+    let appData = {
+      targets: [
+        { ID: 'TG-1', Nama: 'Tabungan Nikah', TargetNominal: 50000000, Terkumpul: 15000000, Deadline: '2027-12-01', Ikon: '💍' },
+        { ID: 'TG-2', Nama: 'Liburan Berdua', TargetNominal: 10000000, Terkumpul: 4200000, Deadline: '2027-06-01', Ikon: '✈️' }
+      ],
+      transaksi: [
+        { Tanggal: '2026-12-05', Tipe: 'NABUNG', Kategori: 'Tabungan Nikah', Nominal: 1500000, Oleh: 'Patungan', Catatan: 'Setoran awal bulan' },
+        { Tanggal: '2026-12-04', Tipe: 'KELUAR', Kategori: 'Kencan / Hangout', Nominal: 185000, Oleh: 'Aku', Catatan: 'Ngopi sore' }
+      ],
+      settings: { PIN: '1234', Quote: 'Sedikit demi sedikit, bersama kita wujudkan mimpi.' }
+    };
+
+    let currentPin = "";
+
+    // --- PIN LOGIC ---
+    function pressPin(num) {
+      if (currentPin.length >= 4) return;
+      currentPin += num;
+      updatePinDots();
+      if (currentPin.length === 4) {
+        setTimeout(() => {
+          if (currentPin === (appData.settings.PIN || '1234')) {
+            const screen = document.getElementById('pinScreen');
+            screen.style.opacity = '0';
+            screen.style.transform = 'scale(1.05)';
+            setTimeout(() => screen.style.display = 'none', 450);
+          } else {
+            const dots = document.getElementById('pinDots');
+            dots.classList.add('animate-shake');
+            setTimeout(() => {
+              dots.classList.remove('animate-shake');
+              currentPin = "";
+              updatePinDots();
+            }, 400);
+          }
+        }, 150);
+      }
+    }
+
+    function clearPin() {
+      currentPin = currentPin.slice(0, -1);
+      updatePinDots();
+    }
+
+    function updatePinDots() {
+      const dots = document.getElementById('pinDots').children;
+      for (let i = 0; i < 4; i++) {
+        dots[i].className = i < currentPin.length
+          ? 'w-3.5 h-3.5 rounded-full bg-[#1B3B36] scale-110 transition-all duration-200'
+          : 'w-3.5 h-3.5 rounded-full border-2 border-[#1B3B36] transition-all duration-200';
+      }
+    }
+
+    // --- FORMAT RUPIAH ---
+    const formatRp = (num) => 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+
+    // --- LOAD DATA ---
+    async function loadData() {
+      if (!SCRIPT_URL) {
+        renderAll();
+        return;
+      }
+      document.getElementById('syncBtn').innerText = '⏳...';
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const json = await res.json();
+        if (json.status === 'success') {
+          appData = json;
+          renderAll();
+          showToast('Data tersinkronisasi ✨');
+        }
+      } catch (e) {
+        showToast('Gagal memuat data');
+      } finally {
+        document.getElementById('syncBtn').innerHTML = '<span>↻</span> Sync';
+      }
+    }
+
+    // --- RENDER UI ---
+    function renderAll() {
+      // 1. Total Tabungan
+      const totalSaved = appData.targets.reduce((acc, t) => acc + Number(t.Terkumpul || 0), 0);
+      document.getElementById('totalTabungan').innerText = formatRp(totalSaved);
+
+      // 2. Stat Bulan Ini
+      const nabungSum = appData.transaksi.filter(t => t.Tipe === 'NABUNG').reduce((a, b) => a + Number(b.Nominal), 0);
+      const keluarSum = appData.transaksi.filter(t => t.Tipe === 'KELUAR').reduce((a, b) => a + Number(b.Nominal), 0);
+      document.getElementById('statNabung').innerText = '+ ' + formatRp(nabungSum);
+      document.getElementById('statKeluar').innerText = '- ' + formatRp(keluarSum);
+
+      // 3. Quote
+      if (appData.settings.Quote) {
+        document.getElementById('displayQuote').innerText = `"${appData.settings.Quote}"`;
+      }
+
+      // 4. Render Target Cards
+      const renderTargetCard = (t) => {
+        const pct = Math.min(100, Math.round((Number(t.Terkumpul) / Number(t.TargetNominal)) * 100)) || 0;
+        return `
+          <div class="bg-white p-4 rounded-2xl border border-stone-100 shadow-sm">
+            <div class="flex justify-between items-center mb-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-10 h-10 rounded-xl bg-[#FAF9F6] flex items-center justify-center text-lg">${t.Ikon || '🎯'}</span>
+                <div>
+                  <h4 class="text-sm font-bold text-[#1B3B36]">${t.Nama}</h4>
+                  <p class="text-[11px] text-stone-400">Target: ${formatRp(t.TargetNominal)}</p>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-[#C97B84] bg-[#C97B84]/10 px-2.5 py-1 rounded-full">${pct}%</span>
+            </div>
+            <div class="w-full h-2 bg-stone-100 rounded-full overflow-hidden mt-3">
+              <div class="progress-fill h-full rounded-full bg-gradient-to-r from-[#1B3B36] to-[#D4A373]" style="width: ${pct}%"></div>
+            </div>
+            <div class="flex justify-between items-center mt-2 text-[11px] text-stone-500">
+              <span>Terkumpul: <strong class="text-[#1B3B36]">${formatRp(t.Terkumpul)}</strong></span>
+              <span>📅 ${t.Deadline || '-'}</span>
+            </div>
+          </div>`;
+      };
+
+      document.getElementById('homeTargetsList').innerHTML = appData.targets.slice(0, 2).map(renderTargetCard).join('');
+      document.getElementById('allTargetsList').innerHTML = appData.targets.map(renderTargetCard).join('');
+
+      // 5. Dropdown Target di Form
+      document.getElementById('txTargetId').innerHTML = appData.targets.map(t =>
+        `<option value="${t.ID}">${t.Ikon || '🎯'} ${t.Nama}</option>`
+      ).join('');
+
+      // 6. Riwayat
+      document.getElementById('historyList').innerHTML = appData.transaksi.map(tx => {
+        const isNabung = tx.Tipe === 'NABUNG';
+        return `
+          <div class="bg-white p-3.5 rounded-2xl border border-stone-100 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl ${isNabung ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-600'} flex items-center justify-center text-sm font-bold">
+                ${isNabung ? '↓' : '↑'}
+              </div>
+              <div>
+                <p class="text-xs font-bold text-[#1B3B36]">${tx.Kategori}</p>
+                <p class="text-[11px] text-stone-400">${tx.Oleh} • ${tx.Catatan || tx.Tanggal}</p>
+              </div>
+            </div>
+            <p class="text-xs font-bold ${isNabung ? 'text-emerald-700' : 'text-rose-600'}">
+              ${isNabung ? '+' : '-'} ${formatRp(tx.Nominal)}
+            </p>
+          </div>`;
+      }).join('') || '<p class="text-center text-xs text-stone-400 py-8">Belum ada transaksi.</p>';
+    }
+
+    // --- NAVIGASI & FORM ---
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+
+      ['home', 'targets', 'history'].forEach(id => {
+        const btn = document.getElementById('nav-' + id);
+        btn.className = id === tab
+          ? 'flex flex-col items-center gap-1 text-[#1B3B36] font-bold'
+          : 'flex flex-col items-center gap-1 text-stone-400';
+      });
+    }
+
+    function setTxType(type) {
+      document.getElementById('txTipe').value = type;
+      const isNabung = type === 'NABUNG';
+      document.getElementById('fieldTarget').classList.toggle('hidden', !isNabung);
+      document.getElementById('fieldKategori').classList.toggle('hidden', isNabung);
+      document.getElementById('btnTypeNabung').className = isNabung
+        ? 'py-2.5 rounded-xl text-xs font-bold bg-white text-[#1B3B36] shadow-sm transition'
+        : 'py-2.5 rounded-xl text-xs font-bold text-stone-500 transition';
+      document.getElementById('btnTypeKeluar').className = !isNabung
+        ? 'py-2.5 rounded-xl text-xs font-bold bg-white text-[#C97B84] shadow-sm transition'
+        : 'py-2.5 rounded-xl text-xs font-bold text-stone-500 transition';
+    }
+
+    async function submitTransaksi(e) {
+      e.preventDefault();
+      const tipe = document.getElementById('txTipe').value;
+      const targetSelect = document.getElementById('txTargetId');
+      const kategori = tipe === 'NABUNG'
+        ? targetSelect.options[targetSelect.selectedIndex]?.text || 'Tabungan'
+        : document.getElementById('txKategori').value;
+
+      const payload = {
+        action: 'addTransaksi',
+        tipe,
+        targetId: tipe === 'NABUNG' ? targetSelect.value : '',
+        kategori,
+        nominal: Number(document.getElementById('txNominal').value),
+        oleh: document.getElementById('txOleh').value,
+        catatan: document.getElementById('txCatatan').value
+      };
+
+      await postToGAS(payload);
+      document.getElementById('txForm').reset();
+      switchTab('home');
+    }
+
+    function toggleTargetModal(show) {
+      const m = document.getElementById('targetModal');
+      m.classList.toggle('hidden', !show);
+      m.classList.toggle('flex', show);
+    }
+
+    async function saveNewTarget() {
+      const payload = {
+        action: 'addTarget',
+        nama: document.getElementById('newTargetNama').value,
+        targetNominal: Number(document.getElementById('newTargetNominal').value),
+        ikon: document.getElementById('newTargetIkon').value,
+        deadline: document.getElementById('newTargetDeadline').value
+      };
+      if (!payload.nama || !payload.targetNominal) return showToast('Lengkapi nama & nominal!');
+      await postToGAS(payload);
+      toggleTargetModal(false);
+    }
+
+    async function postToGAS(payload) {
+      if (!SCRIPT_URL) {
+        // Mode Demo Lokal
+        if (payload.action === 'addTarget') {
+          appData.targets.push({ ID: 'TG-' + Date.now(), Nama: payload.nama, TargetNominal: payload.targetNominal, Terkumpul: 0, Deadline: payload.deadline, Ikon: payload.ikon });
+        } else if (payload.action === 'addTransaksi') {
+          appData.transaksi.unshift({ Tanggal: new Date().toISOString().slice(0,10), ...payload });
+          if (payload.tipe === 'NABUNG') {
+            const t = appData.targets.find(x => x.ID === payload.targetId);
+            if (t) t.Terkumpul += payload.nominal;
+          }
+        }
+        renderAll();
+        return showToast('Tersimpan (Mode Demo) ✨');
+      }
+
+      showToast('Menyimpan...');
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+      });
+      await loadData();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.style.opacity = '1';
+      setTimeout(() => t.style.opacity = '0', 2500);
+    }
+
+    // Init awal
+    loadData();
+  </script>
+</body>
+</html>
