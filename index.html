@@ -867,7 +867,7 @@
 
     function shareSummaryWA() {
       const totalSaved = appData.targets.reduce((acc, t) => acc + Number(t.Terkumpul || 0), 0);
-      let msg = `💑 *Rekap Our Future Kita*\n💰 Total Tabungan: *${formatRp(totalSaved)}*\n\n*Progress Target:*\n`;
+      let msg = `👩‍❤️‍👨 *Rekap Our Future Kita*\n💰 Total Tabungan: *${formatRp(totalSaved)}*\n\n*Progress Target:*\n`;
       appData.targets.forEach(t => {
         const pct = Math.min(100, Math.round((Number(t.Terkumpul) / Number(t.TargetNominal)) * 100)) || 0;
         msg += `${t.Ikon || '💖'} ${t.Nama}: ${formatRp(t.Terkumpul)} / ${formatRp(t.TargetNominal)} (*${pct}%*)\n`;
