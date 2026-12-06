@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>OurVault — Tabungan & Keuangan Berdua</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -21,26 +22,20 @@
     }
     .font-serif-romantic { font-family: 'Playfair Display', serif; }
 
-    /* Animasi Transisi Tab */
     .tab-content { display: none; animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
     .tab-content.active { display: block; }
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(14px); }
       to { opacity: 1; transform: translateY(0); }
     }
-
-    /* Animasi Getar PIN Salah */
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
       20%, 60% { transform: translateX(-8px); }
       40%, 80% { transform: translateX(8px); }
     }
     .animate-shake { animation: shake 0.35s ease-in-out; }
-
-    /* Animasi Progress Bar */
     .progress-fill { transition: width 1s cubic-bezier(0.22, 1, 0.36, 1); }
 
-    /* Kartu Fintech Premium */
     .fintech-card {
       background: linear-gradient(135deg, #1B3B36 0%, #27534C 60%, #162E2A 100%);
       box-shadow: 0 14px 30px -10px rgba(27, 59, 54, 0.35);
@@ -49,18 +44,16 @@
 </head>
 <body class="min-h-screen flex justify-center bg-[#F2F0EB]">
 
-  <!-- Container Mobile-First -->
   <div class="w-full max-w-md min-h-screen bg-[#FAF9F6] relative shadow-2xl flex flex-col overflow-x-hidden">
 
     <!-- ================= PIN LOCK SCREEN ================= -->
     <div id="pinScreen" class="fixed inset-0 z-50 bg-[#FAF9F6] flex flex-col items-center justify-center p-6 transition-all duration-500 max-w-md mx-auto">
       <div class="text-center mb-8">
         <div class="w-14 h-14 rounded-2xl bg-[#1B3B36] text-[#D4A373] flex items-center justify-center text-2xl mx-auto mb-4 shadow-lg">🌿</div>
-        <h1 class="font-serif-romantic text-2xl text-[#1B3B36] tracking-wide">Agus & Intan</h1>
+        <h1 class="font-serif-romantic text-2xl text-[#1B3B36] tracking-wide">OurVault</h1>
         <p class="text-xs text-stone-500 mt-1">Masukkan PIN untuk membuka ruang kita</p>
       </div>
 
-      <!-- Indikator Titik PIN -->
       <div id="pinDots" class="flex gap-4 mb-8">
         <div class="w-3.5 h-3.5 rounded-full border-2 border-[#1B3B36] transition-all duration-200"></div>
         <div class="w-3.5 h-3.5 rounded-full border-2 border-[#1B3B36] transition-all duration-200"></div>
@@ -68,7 +61,6 @@
         <div class="w-3.5 h-3.5 rounded-full border-2 border-[#1B3B36] transition-all duration-200"></div>
       </div>
 
-      <!-- Keypad -->
       <div class="grid grid-cols-3 gap-4 w-64">
         <button onclick="pressPin('1')" class="h-14 rounded-2xl bg-white shadow-sm border border-stone-100 text-lg font-semibold active:scale-90 transition">1</button>
         <button onclick="pressPin('2')" class="h-14 rounded-2xl bg-white shadow-sm border border-stone-100 text-lg font-semibold active:scale-90 transition">2</button>
@@ -83,18 +75,18 @@
         <button onclick="pressPin('0')" class="h-14 rounded-2xl bg-white shadow-sm border border-stone-100 text-lg font-semibold active:scale-90 transition">0</button>
         <button onclick="clearPin()" class="h-14 rounded-2xl bg-stone-100 text-stone-600 text-sm font-semibold active:scale-90 transition">⌫</button>
       </div>
-      <p class="text-[11px] text-stone-400 mt-8">Default PIN: 1234</p>
     </div>
 
     <!-- ================= HEADER ================= -->
     <header class="px-5 pt-6 pb-3 flex justify-between items-center">
       <div>
-        <p class="text-[11px] uppercase tracking-widest text-stone-400 font-semibold">Ruang Finansial</p>
+        <p id="headerPartners" class="text-[11px] uppercase tracking-widest text-stone-400 font-semibold">Aku & Kamu</p>
         <h1 class="font-serif-romantic text-xl text-[#1B3B36]">OurVault <span class="text-[#C97B84]">♥</span></h1>
       </div>
-      <button onclick="loadData()" id="syncBtn" class="text-xs px-3 py-1.5 rounded-full bg-white border border-stone-200 text-stone-600 shadow-sm active:scale-95 transition flex items-center gap-1.5">
-        <span>↻</span> Sync
-      </button>
+      <div class="flex items-center gap-2">
+        <button onclick="loadData()" id="syncBtn" class="text-xs px-3 py-1.5 rounded-full bg-white border border-stone-200 text-stone-600 shadow-sm active:scale-95 transition">↻ Sync</button>
+        <button onclick="toggleSettingsModal(true)" class="w-8 h-8 rounded-full bg-white border border-stone-200 text-stone-600 shadow-sm flex items-center justify-center active:scale-95 transition" title="Pengaturan">⚙️</button>
+      </div>
     </header>
 
     <!-- ================= MAIN CONTENT ================= -->
@@ -102,29 +94,36 @@
 
       <!-- TAB 1: BERANDA -->
       <section id="tab-home" class="tab-content active space-y-5">
-        <!-- Kartu Saldo Utama -->
         <div class="fintech-card rounded-3xl p-6 text-white relative overflow-hidden">
           <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-[#D4A373]/15 blur-xl"></div>
-          <p class="text-xs text-stone-300 tracking-wide">Total Tabungan Terkumpul</p>
-          <h2 id="totalTabungan" class="text-3xl font-bold mt-1 tracking-tight">Rp 0</h2>
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-xs text-stone-300 tracking-wide">Total Tabungan Terkumpul</p>
+              <h2 id="totalTabungan" class="text-3xl font-bold mt-1 tracking-tight">Rp 0</h2>
+            </div>
+            <button onclick="shareSummaryWA()" class="text-[11px] bg-white/15 hover:bg-white/25 backdrop-blur-sm text-white px-3 py-1.5 rounded-full font-medium active:scale-95 transition">
+              📲 Kirim WA
+            </button>
+          </div>
 
           <div class="grid grid-cols-2 gap-3 mt-6 pt-4 border-t border-white/10">
             <div>
-              <p class="text-[11px] text-emerald-200/80">Nabung Bulan Ini</p>
+              <p class="text-[11px] text-emerald-200/80">Total Setoran</p>
               <p id="statNabung" class="text-sm font-semibold text-emerald-300 mt-0.5">+ Rp 0</p>
             </div>
             <div>
-              <p class="text-[11px] text-rose-200/80">Pengeluaran Bulan Ini</p>
+              <p class="text-[11px] text-rose-200/80">Total Pengeluaran</p>
               <p id="statKeluar" class="text-sm font-semibold text-rose-300 mt-0.5">- Rp 0</p>
             </div>
           </div>
         </div>
 
         <!-- Quote Romantis -->
-        <div class="bg-white rounded-2xl p-4 border border-stone-100 shadow-sm flex items-start gap-3">
+        <div onclick="toggleSettingsModal(true)" class="bg-white rounded-2xl p-4 border border-stone-100 shadow-sm flex items-start gap-3 cursor-pointer active:scale-[0.99] transition">
           <span class="text-lg">💌</span>
           <div class="flex-1">
             <p id="displayQuote" class="font-serif-romantic italic text-sm text-stone-700 leading-relaxed">"Sedikit demi sedikit, bersama kita wujudkan mimpi."</p>
+            <p class="text-[10px] text-stone-400 mt-1">Ketuk untuk ubah catatan</p>
           </div>
         </div>
 
@@ -151,7 +150,6 @@
       <section id="tab-add" class="tab-content space-y-4">
         <h2 class="text-base font-bold text-[#1B3B36]">Catat Transaksi</h2>
 
-        <!-- Switcher Tipe -->
         <div class="grid grid-cols-2 gap-2 p-1 bg-stone-200/70 rounded-2xl">
           <button onclick="setTxType('NABUNG')" id="btnTypeNabung" class="py-2.5 rounded-xl text-xs font-bold bg-white text-[#1B3B36] shadow-sm transition">💰 Setor Tabungan</button>
           <button onclick="setTxType('KELUAR')" id="btnTypeKeluar" class="py-2.5 rounded-xl text-xs font-bold text-stone-500 transition">💸 Pengeluaran</button>
@@ -160,13 +158,11 @@
         <form id="txForm" onsubmit="submitTransaksi(event)" class="bg-white p-5 rounded-3xl border border-stone-100 shadow-sm space-y-4">
           <input type="hidden" id="txTipe" value="NABUNG">
 
-          <!-- Pilih Target (Muncul jika NABUNG) -->
           <div id="fieldTarget">
             <label class="text-xs font-semibold text-stone-500 block mb-1.5">Pilih Target Tabungan</label>
             <select id="txTargetId" class="w-full p-3 rounded-xl bg-[#FAF9F6] border border-stone-200 text-sm focus:outline-none focus:border-[#1B3B36]"></select>
           </div>
 
-          <!-- Pilih Kategori (Muncul jika KELUAR) -->
           <div id="fieldKategori" class="hidden">
             <label class="text-xs font-semibold text-stone-500 block mb-1.5">Kategori Pengeluaran</label>
             <select id="txKategori" class="w-full p-3 rounded-xl bg-[#FAF9F6] border border-stone-200 text-sm focus:outline-none focus:border-[#1B3B36]">
@@ -180,16 +176,12 @@
 
           <div>
             <label class="text-xs font-semibold text-stone-500 block mb-1.5">Nominal (Rp)</label>
-            <input type="number" id="txNominal" required placeholder="Contoh: 500000" class="w-full p-3 rounded-xl bg-[#FAF9F6] border border-stone-200 text-base font-bold text-[#1B3B36] focus:outline-none focus:border-[#1B3B36]">
+            <input type="number" id="txNominal" required min="1" placeholder="Contoh: 500000" class="w-full p-3 rounded-xl bg-[#FAF9F6] border border-stone-200 text-base font-bold text-[#1B3B36] focus:outline-none focus:border-[#1B3B36]">
           </div>
 
           <div>
             <label class="text-xs font-semibold text-stone-500 block mb-1.5">Oleh Siapa?</label>
-            <select id="txOleh" class="w-full p-3 rounded-xl bg-[#FAF9F6] border border-stone-200 text-sm focus:outline-none">
-              <option value="Aku">Aku</option>
-              <option value="Kamu">Kamu</option>
-              <option value="Patungan">Patungan Berdua</option>
-            </select>
+            <select id="txOleh" class="w-full p-3 rounded-xl bg-[#FAF9F6] border border-stone-200 text-sm focus:outline-none"></select>
           </div>
 
           <div>
@@ -201,9 +193,19 @@
         </form>
       </section>
 
-      <!-- TAB 4: RIWAYAT -->
+      <!-- TAB 4: RIWAYAT & GRAFIK -->
       <section id="tab-history" class="tab-content space-y-4">
-        <h2 class="text-base font-bold text-[#1B3B36]">Riwayat Mutasi</h2>
+        <h2 class="text-base font-bold text-[#1B3B36]">Laporan & Riwayat</h2>
+
+        <!-- Grafik Pengeluaran -->
+        <div id="chartContainer" class="bg-white p-4 rounded-3xl border border-stone-100 shadow-sm">
+          <p class="text-xs font-bold text-[#1B3B36] mb-3">Ringkasan Pengeluaran</p>
+          <div class="relative h-44 flex items-center justify-center">
+            <canvas id="expenseChart"></canvas>
+            <p id="emptyChartMsg" class="text-xs text-stone-400 hidden">Belum ada data pengeluaran.</p>
+          </div>
+        </div>
+
         <div id="historyList" class="space-y-2.5"></div>
       </section>
 
@@ -211,7 +213,7 @@
 
     <!-- ================= MODAL TAMBAH TARGET ================= -->
     <div id="targetModal" class="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm hidden items-center justify-center p-5">
-      <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-4">
+      <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-3.5">
         <h3 class="font-bold text-base text-[#1B3B36]">Buat Target Baru ✨</h3>
         <input type="text" id="newTargetNama" placeholder="Nama Target (Misal: Rumah Impian)" class="w-full p-3 rounded-xl bg-[#FAF9F6] border border-stone-200 text-sm">
         <input type="number" id="newTargetNominal" placeholder="Nominal Target (Rp)" class="w-full p-3 rounded-xl bg-[#FAF9F6] border border-stone-200 text-sm">
@@ -226,7 +228,51 @@
       </div>
     </div>
 
-    <!-- ================= TOAST NOTIFIKASI ================= -->
+    <!-- ================= MODAL PENGATURAN ================= -->
+    <div id="settingsModal" class="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm hidden items-center justify-center p-5">
+      <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-3.5">
+        <h3 class="font-bold text-base text-[#1B3B36]">Pengaturan Ruang Kita ⚙️</h3>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] text-stone-500 font-semibold">Nama 1</label>
+            <input type="text" id="setPartner1" class="w-full p-2.5 mt-1 rounded-xl bg-[#FAF9F6] border border-stone-200 text-sm">
+          </div>
+          <div>
+            <label class="text-[11px] text-stone-500 font-semibold">Nama 2</label>
+            <input type="text" id="setPartner2" class="w-full p-2.5 mt-1 rounded-xl bg-[#FAF9F6] border border-stone-200 text-sm">
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] text-stone-500 font-semibold">PIN Akses (4 Angka)</label>
+          <input type="text" id="setPin" maxlength="4" pattern="\d{4}" class="w-full p-2.5 mt-1 rounded-xl bg-[#FAF9F6] border border-stone-200 text-sm tracking-widest font-bold">
+        </div>
+        <div>
+          <label class="text-[11px] text-stone-500 font-semibold">Quote / Catatan Beranda</label>
+          <textarea id="setQuote" rows="2" class="w-full p-2.5 mt-1 rounded-xl bg-[#FAF9F6] border border-stone-200 text-sm"></textarea>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button onclick="toggleSettingsModal(false)" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-stone-600 text-xs font-bold">Batal</button>
+          <button onclick="saveSettings()" class="flex-1 py-2.5 rounded-xl bg-[#1B3B36] text-white text-xs font-bold">Simpan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= MODAL SUKSES + SHARE WA ================= -->
+    <div id="waSuccessModal" class="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm hidden items-center justify-center p-5">
+      <div class="bg-white w-full max-w-xs rounded-3xl p-6 text-center shadow-2xl space-y-4">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-2xl mx-auto">✨</div>
+        <div>
+          <h3 class="font-bold text-base text-[#1B3B36]">Tercatat dengan Rapi!</h3>
+          <p id="waSuccessDesc" class="text-xs text-stone-500 mt-1">Mau kabari pasangan lewat WhatsApp?</p>
+        </div>
+        <div class="flex flex-col gap-2">
+          <button onclick="sendLastTxWA()" class="w-full py-2.5 rounded-xl bg-[#25D366] text-white text-xs font-bold shadow-sm">💬 Kirim Kabar via WhatsApp</button>
+          <button onclick="closeWaModal()" class="w-full py-2.5 rounded-xl bg-stone-100 text-stone-600 text-xs font-bold">Nanti Saja</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= TOAST ================= -->
     <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 bg-[#1B3B36] text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-all duration-300">
       Berhasil disimpan!
     </div>
@@ -239,33 +285,27 @@
       <button onclick="switchTab('targets')" id="nav-targets" class="flex flex-col items-center gap-1 text-stone-400">
         <span class="text-lg">🎯</span><span class="text-[10px]">Target</span>
       </button>
-      <button onclick="switchTab('add')" id="nav-add" class="w-12 h-12 -mt-6 rounded-2xl bg-[#C97B84] text-white shadow-lg flex items-center justify-center text-2xl active:scale-90 transition">
-        +
-      </button>
+      <button onclick="switchTab('add')" id="nav-add" class="w-12 h-12 -mt-6 rounded-2xl bg-[#C97B84] text-white shadow-lg flex items-center justify-center text-2xl active:scale-90 transition">+</button>
       <button onclick="switchTab('history')" id="nav-history" class="flex flex-col items-center gap-1 text-stone-400">
-        <span class="text-lg">📜</span><span class="text-[10px]">Riwayat</span>
+        <span class="text-lg">📊</span><span class="text-[10px]">Laporan</span>
       </button>
     </nav>
 
   </div>
 
   <script>
-    // TEMPEL URL WEB APP GOOGLE APPS SCRIPT DI SINI:
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzFZvOV7HseBBrsYSZk6RjlXZAB5Gl5D-wZ-D8CTlvQUC4GUD2eUzc7Hs7nRPyjCRuc8w/exec"; 
+    // TEMPEL URL WEB APP GOOGLE APPS SCRIPT KAMU DI SINI:
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzFZvOV7HseBBrsYSZk6RjlXZAB5Gl5D-wZ-D8CTlvQUC4GUD2eUzc7Hs7nRPyjCRuc8w/exec";
 
     let appData = {
-      targets: [
-        { ID: 'TG-1', Nama: 'Tabungan Nikah', TargetNominal: 50000000, Terkumpul: 15000000, Deadline: '2027-12-01', Ikon: '💍' },
-        { ID: 'TG-2', Nama: 'Liburan Berdua', TargetNominal: 10000000, Terkumpul: 4200000, Deadline: '2027-06-01', Ikon: '✈️' }
-      ],
-      transaksi: [
-        { Tanggal: '2026-12-05', Tipe: 'NABUNG', Kategori: 'Tabungan Nikah', Nominal: 1500000, Oleh: 'Patungan', Catatan: 'Setoran awal bulan' },
-        { Tanggal: '2026-12-04', Tipe: 'KELUAR', Kategori: 'Kencan / Hangout', Nominal: 185000, Oleh: 'Aku', Catatan: 'Ngopi sore' }
-      ],
-      settings: { PIN: '1234', Quote: 'Sedikit demi sedikit, bersama kita wujudkan mimpi.' }
+      targets: [],
+      transaksi: [],
+      settings: { PIN: '1234', Partner1: 'Aku', Partner2: 'Kamu', Quote: 'Sedikit demi sedikit, bersama kita wujudkan mimpi.' }
     };
 
     let currentPin = "";
+    let expenseChart = null;
+    let lastSavedTx = null;
 
     // --- PIN LOGIC ---
     function pressPin(num) {
@@ -292,10 +332,7 @@
       }
     }
 
-    function clearPin() {
-      currentPin = currentPin.slice(0, -1);
-      updatePinDots();
-    }
+    function clearPin() { currentPin = currentPin.slice(0, -1); updatePinDots(); }
 
     function updatePinDots() {
       const dots = document.getElementById('pinDots').children;
@@ -306,15 +343,12 @@
       }
     }
 
-    // --- FORMAT RUPIAH ---
     const formatRp = (num) => 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    const cleanDate = (d) => String(d || '').slice(0, 10);
 
     // --- LOAD DATA ---
     async function loadData() {
-      if (!SCRIPT_URL) {
-        renderAll();
-        return;
-      }
+      if (!SCRIPT_URL) { renderAll(); return; }
       document.getElementById('syncBtn').innerText = '⏳...';
       try {
         const res = await fetch(SCRIPT_URL);
@@ -327,30 +361,45 @@
       } catch (e) {
         showToast('Gagal memuat data');
       } finally {
-        document.getElementById('syncBtn').innerHTML = '<span>↻</span> Sync';
+        document.getElementById('syncBtn').innerText = '↻ Sync';
       }
     }
 
-    // --- RENDER UI ---
+    // --- RENDER SEMUA UI ---
     function renderAll() {
-      // 1. Total Tabungan
+      const p1 = appData.settings.Partner1 || 'Aku';
+      const p2 = appData.settings.Partner2 || 'Kamu';
+      document.getElementById('headerPartners').innerText = `${p1} & ${p2}`;
+
+      // Update dropdown "Oleh Siapa"
+      document.getElementById('txOleh').innerHTML = `
+        <option value="${p1}">${p1}</option>
+        <option value="${p2}">${p2}</option>
+        <option value="Patungan">Patungan Berdua</option>
+      `;
+
+      // Total Tabungan & Stat
       const totalSaved = appData.targets.reduce((acc, t) => acc + Number(t.Terkumpul || 0), 0);
       document.getElementById('totalTabungan').innerText = formatRp(totalSaved);
 
-      // 2. Stat Bulan Ini
       const nabungSum = appData.transaksi.filter(t => t.Tipe === 'NABUNG').reduce((a, b) => a + Number(b.Nominal), 0);
       const keluarSum = appData.transaksi.filter(t => t.Tipe === 'KELUAR').reduce((a, b) => a + Number(b.Nominal), 0);
       document.getElementById('statNabung').innerText = '+ ' + formatRp(nabungSum);
       document.getElementById('statKeluar').innerText = '- ' + formatRp(keluarSum);
 
-      // 3. Quote
       if (appData.settings.Quote) {
         document.getElementById('displayQuote').innerText = `"${appData.settings.Quote}"`;
       }
 
-      // 4. Render Target Cards
-      const renderTargetCard = (t) => {
+      // Render Target Card + Rincian Kontribusi
+      const renderTargetCard = (t, showActions) => {
         const pct = Math.min(100, Math.round((Number(t.Terkumpul) / Number(t.TargetNominal)) * 100)) || 0;
+
+        // Hitung kontribusi per orang untuk target ini
+        const txTarget = appData.transaksi.filter(tx => tx.Tipe === 'NABUNG' && tx.TargetID === t.ID);
+        const sumP1 = txTarget.filter(x => x.Oleh === p1).reduce((a, b) => a + Number(b.Nominal), 0);
+        const sumP2 = txTarget.filter(x => x.Oleh === p2).reduce((a, b) => a + Number(b.Nominal), 0);
+
         return `
           <div class="bg-white p-4 rounded-2xl border border-stone-100 shadow-sm">
             <div class="flex justify-between items-center mb-2">
@@ -363,25 +412,39 @@
               </div>
               <span class="text-xs font-bold text-[#C97B84] bg-[#C97B84]/10 px-2.5 py-1 rounded-full">${pct}%</span>
             </div>
+
             <div class="w-full h-2 bg-stone-100 rounded-full overflow-hidden mt-3">
               <div class="progress-fill h-full rounded-full bg-gradient-to-r from-[#1B3B36] to-[#D4A373]" style="width: ${pct}%"></div>
             </div>
+
             <div class="flex justify-between items-center mt-2 text-[11px] text-stone-500">
               <span>Terkumpul: <strong class="text-[#1B3B36]">${formatRp(t.Terkumpul)}</strong></span>
-              <span>📅 ${t.Deadline || '-'}</span>
+              <span>📅 ${cleanDate(t.Deadline) || '-'}</span>
             </div>
+
+            ${showActions ? `
+              <div class="mt-3 pt-2.5 border-t border-stone-100 flex justify-between items-center">
+                <div class="text-[10px] text-stone-400">
+                  ${p1}: <b>${formatRp(sumP1)}</b> • ${p2}: <b>${formatRp(sumP2)}</b>
+                </div>
+                <div class="flex gap-1.5">
+                  <button onclick="quickDeposit('${t.ID}')" class="text-[11px] bg-[#1B3B36] text-white px-2.5 py-1 rounded-lg font-semibold active:scale-95 transition">+ Setor</button>
+                  <button onclick="deleteTarget('${t.ID}', '${t.Nama}')" class="text-[11px] bg-rose-50 text-rose-500 px-2 py-1 rounded-lg active:scale-95 transition">🗑️</button>
+                </div>
+              </div>
+            ` : ''}
           </div>`;
       };
 
-      document.getElementById('homeTargetsList').innerHTML = appData.targets.slice(0, 2).map(renderTargetCard).join('');
-      document.getElementById('allTargetsList').innerHTML = appData.targets.map(renderTargetCard).join('');
+      document.getElementById('homeTargetsList').innerHTML = appData.targets.slice(0, 2).map(t => renderTargetCard(t, false)).join('') || '<p class="text-xs text-stone-400 text-center py-4">Belum ada target.</p>';
+      document.getElementById('allTargetsList').innerHTML = appData.targets.map(t => renderTargetCard(t, true)).join('') || '<p class="text-xs text-stone-400 text-center py-6">Klik + Target Baru untuk memulai.</p>';
 
-      // 5. Dropdown Target di Form
+      // Dropdown Target
       document.getElementById('txTargetId').innerHTML = appData.targets.map(t =>
         `<option value="${t.ID}">${t.Ikon || '🎯'} ${t.Nama}</option>`
       ).join('');
 
-      // 6. Riwayat
+      // Riwayat
       document.getElementById('historyList').innerHTML = appData.transaksi.map(tx => {
         const isNabung = tx.Tipe === 'NABUNG';
         return `
@@ -392,27 +455,77 @@
               </div>
               <div>
                 <p class="text-xs font-bold text-[#1B3B36]">${tx.Kategori}</p>
-                <p class="text-[11px] text-stone-400">${tx.Oleh} • ${tx.Catatan || tx.Tanggal}</p>
+                <p class="text-[11px] text-stone-400">${tx.Oleh} • ${tx.Catatan || cleanDate(tx.Tanggal)}</p>
               </div>
             </div>
-            <p class="text-xs font-bold ${isNabung ? 'text-emerald-700' : 'text-rose-600'}">
-              ${isNabung ? '+' : '-'} ${formatRp(tx.Nominal)}
-            </p>
+            <div class="flex items-center gap-2.5">
+              <p class="text-xs font-bold ${isNabung ? 'text-emerald-700' : 'text-rose-600'}">
+                ${isNabung ? '+' : '-'} ${formatRp(tx.Nominal)}
+              </p>
+              <button onclick="deleteTransaksi('${tx.ID}')" class="text-stone-300 hover:text-rose-500 text-xs transition" title="Hapus">✕</button>
+            </div>
           </div>`;
       }).join('') || '<p class="text-center text-xs text-stone-400 py-8">Belum ada transaksi.</p>';
+
+      renderExpenseChart();
     }
 
-    // --- NAVIGASI & FORM ---
+    // --- GRAFIK PENGELUARAN ---
+    function renderExpenseChart() {
+      const expenses = appData.transaksi.filter(t => t.Tipe === 'KELUAR');
+      const canvas = document.getElementById('expenseChart');
+      const emptyMsg = document.getElementById('emptyChartMsg');
+
+      if (expenses.length === 0) {
+        canvas.classList.add('hidden');
+        emptyMsg.classList.remove('hidden');
+        return;
+      }
+      canvas.classList.remove('hidden');
+      emptyMsg.classList.add('hidden');
+
+      const grouped = {};
+      expenses.forEach(e => {
+        grouped[e.Kategori] = (grouped[e.Kategori] || 0) + Number(e.Nominal);
+      });
+
+      if (expenseChart) expenseChart.destroy();
+      expenseChart = new Chart(canvas, {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(grouped),
+          datasets: [{
+            data: Object.values(grouped),
+            backgroundColor: ['#1B3B36', '#C97B84', '#D4A373', '#6B8F71', '#A89F91'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '65%',
+          plugins: {
+            legend: { position: 'right', labels: { boxWidth: 10, font: { size: 11, family: 'Plus Jakarta Sans' } } }
+          }
+        }
+      });
+    }
+
+    // --- NAVIGASI & AKSI CEPAT ---
     function switchTab(tab) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
       document.getElementById('tab-' + tab).classList.add('active');
-
       ['home', 'targets', 'history'].forEach(id => {
         const btn = document.getElementById('nav-' + id);
-        btn.className = id === tab
-          ? 'flex flex-col items-center gap-1 text-[#1B3B36] font-bold'
-          : 'flex flex-col items-center gap-1 text-stone-400';
+        btn.className = id === tab ? 'flex flex-col items-center gap-1 text-[#1B3B36] font-bold' : 'flex flex-col items-center gap-1 text-stone-400';
       });
+    }
+
+    function quickDeposit(targetId) {
+      setTxType('NABUNG');
+      document.getElementById('txTargetId').value = targetId;
+      switchTab('add');
+      document.getElementById('txNominal').focus();
     }
 
     function setTxType(type) {
@@ -420,14 +533,11 @@
       const isNabung = type === 'NABUNG';
       document.getElementById('fieldTarget').classList.toggle('hidden', !isNabung);
       document.getElementById('fieldKategori').classList.toggle('hidden', isNabung);
-      document.getElementById('btnTypeNabung').className = isNabung
-        ? 'py-2.5 rounded-xl text-xs font-bold bg-white text-[#1B3B36] shadow-sm transition'
-        : 'py-2.5 rounded-xl text-xs font-bold text-stone-500 transition';
-      document.getElementById('btnTypeKeluar').className = !isNabung
-        ? 'py-2.5 rounded-xl text-xs font-bold bg-white text-[#C97B84] shadow-sm transition'
-        : 'py-2.5 rounded-xl text-xs font-bold text-stone-500 transition';
+      document.getElementById('btnTypeNabung').className = isNabung ? 'py-2.5 rounded-xl text-xs font-bold bg-white text-[#1B3B36] shadow-sm transition' : 'py-2.5 rounded-xl text-xs font-bold text-stone-500 transition';
+      document.getElementById('btnTypeKeluar').className = !isNabung ? 'py-2.5 rounded-xl text-xs font-bold bg-white text-[#C97B84] shadow-sm transition' : 'py-2.5 rounded-xl text-xs font-bold text-stone-500 transition';
     }
 
+    // --- SUBMIT & HAPUS ---
     async function submitTransaksi(e) {
       e.preventDefault();
       const tipe = document.getElementById('txTipe').value;
@@ -446,11 +556,27 @@
         catatan: document.getElementById('txCatatan').value
       };
 
+      lastSavedTx = payload;
       await postToGAS(payload);
       document.getElementById('txForm').reset();
       switchTab('home');
+
+      // Tawarkan kirim kabar ke WA
+      document.getElementById('waSuccessDesc').innerText = `${payload.tipe === 'NABUNG' ? 'Setoran' : 'Pengeluaran'} ${formatRp(payload.nominal)} berhasil dicatat. Mau kabari pasangan?`;
+      document.getElementById('waSuccessModal').classList.replace('hidden', 'flex');
     }
 
+    async function deleteTransaksi(id) {
+      if (!confirm('Hapus transaksi ini? Jika ini setoran tabungan, saldo target akan otomatis dikurangi.')) return;
+      await postToGAS({ action: 'deleteTransaksi', id });
+    }
+
+    async function deleteTarget(id, nama) {
+      if (!confirm(`Hapus target "${nama}"?`)) return;
+      await postToGAS({ action: 'deleteTarget', id });
+    }
+
+    // --- MODAL TARGET & PENGATURAN ---
     function toggleTargetModal(show) {
       const m = document.getElementById('targetModal');
       m.classList.toggle('hidden', !show);
@@ -462,30 +588,73 @@
         action: 'addTarget',
         nama: document.getElementById('newTargetNama').value,
         targetNominal: Number(document.getElementById('newTargetNominal').value),
-        ikon: document.getElementById('newTargetIkon').value,
+        ikon: document.getElementById('newTargetIkon').value || '🎯',
         deadline: document.getElementById('newTargetDeadline').value
       };
       if (!payload.nama || !payload.targetNominal) return showToast('Lengkapi nama & nominal!');
       await postToGAS(payload);
+      document.getElementById('newTargetNama').value = '';
+      document.getElementById('newTargetNominal').value = '';
       toggleTargetModal(false);
     }
 
-    async function postToGAS(payload) {
-      if (!SCRIPT_URL) {
-        // Mode Demo Lokal
-        if (payload.action === 'addTarget') {
-          appData.targets.push({ ID: 'TG-' + Date.now(), Nama: payload.nama, TargetNominal: payload.targetNominal, Terkumpul: 0, Deadline: payload.deadline, Ikon: payload.ikon });
-        } else if (payload.action === 'addTransaksi') {
-          appData.transaksi.unshift({ Tanggal: new Date().toISOString().slice(0,10), ...payload });
-          if (payload.tipe === 'NABUNG') {
-            const t = appData.targets.find(x => x.ID === payload.targetId);
-            if (t) t.Terkumpul += payload.nominal;
-          }
-        }
-        renderAll();
-        return showToast('Tersimpan (Mode Demo) ✨');
+    function toggleSettingsModal(show) {
+      const m = document.getElementById('settingsModal');
+      if (show) {
+        document.getElementById('setPartner1').value = appData.settings.Partner1 || 'Aku';
+        document.getElementById('setPartner2').value = appData.settings.Partner2 || 'Kamu';
+        document.getElementById('setPin').value = appData.settings.PIN || '1234';
+        document.getElementById('setQuote').value = appData.settings.Quote || '';
       }
+      m.classList.toggle('hidden', !show);
+      m.classList.toggle('flex', show);
+    }
 
+    async function saveSettings() {
+      const pin = document.getElementById('setPin').value.trim();
+      if (!/^\d{4}$/.test(pin)) return showToast('PIN harus 4 digit angka!');
+
+      const payload = {
+        action: 'updateSettings',
+        Partner1: document.getElementById('setPartner1').value.trim() || 'Aku',
+        Partner2: document.getElementById('setPartner2').value.trim() || 'Kamu',
+        PIN: pin,
+        Quote: document.getElementById('setQuote').value.trim()
+      };
+      await postToGAS(payload);
+      toggleSettingsModal(false);
+    }
+
+    // --- WHATSAPP SHARE ---
+    function closeWaModal() {
+      document.getElementById('waSuccessModal').classList.replace('flex', 'hidden');
+    }
+
+    function sendLastTxWA() {
+      if (!lastSavedTx) return;
+      const isNabung = lastSavedTx.tipe === 'NABUNG';
+      let msg = isNabung
+        ? `🌿 *Update Tabungan Kita*\nAlhamdulillah, *${lastSavedTx.oleh}* baru saja nabung *${formatRp(lastSavedTx.nominal)}* ke pos *${lastSavedTx.kategori}* ✨`
+        : `💸 *Catatan Pengeluaran*\n*${lastSavedTx.oleh}* baru mencatat pengeluaran *${formatRp(lastSavedTx.nominal)}* untuk *${lastSavedTx.kategori}*.`;
+      if (lastSavedTx.catatan) msg += `\n📝 Catatan: ${lastSavedTx.catatan}`;
+
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+      closeWaModal();
+    }
+
+    function shareSummaryWA() {
+      const totalSaved = appData.targets.reduce((acc, t) => acc + Number(t.Terkumpul || 0), 0);
+      let msg = `🌿 *Rekap OurVault Kita*\n💰 Total Tabungan: *${formatRp(totalSaved)}*\n\n*Progress Target:*\n`;
+      appData.targets.forEach(t => {
+        const pct = Math.min(100, Math.round((Number(t.Terkumpul) / Number(t.TargetNominal)) * 100)) || 0;
+        msg += `${t.Ikon || '🎯'} ${t.Nama}: ${formatRp(t.Terkumpul)} / ${formatRp(t.TargetNominal)} (*${pct}%*)\n`;
+      });
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    // --- KIRIM KE GAS ---
+    async function postToGAS(payload) {
+      if (!SCRIPT_URL) return showToast('Tempel SCRIPT_URL dulu ya!');
       showToast('Menyimpan...');
       await fetch(SCRIPT_URL, {
         method: 'POST',
@@ -502,7 +671,6 @@
       setTimeout(() => t.style.opacity = '0', 2500);
     }
 
-    // Init awal
     loadData();
   </script>
 </body>
