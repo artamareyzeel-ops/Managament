@@ -54,7 +54,6 @@
     }
     .animate-float { animation: floatSlow 3.5s ease-in-out infinite; }
 
-    /* Startup Loading Bar */
     @keyframes loadBar {
       0% { width: 0%; }
       100% { width: 100%; }
@@ -80,9 +79,7 @@
       border: 1px solid #FCE7F3;
       transform: rotate(-2deg);
     }
-    .frame-polaroid img, .frame-polaroid .frame-placeholder {
-      border-radius: 10px;
-    }
+    .frame-polaroid img, .frame-polaroid .frame-placeholder { border-radius: 10px; }
 
     .fintech-card {
       background: linear-gradient(135deg, #9D174D 0%, #DB2777 55%, #BE185D 100%);
@@ -151,9 +148,9 @@
       100% { transform: translateY(-105vh) translateX(24px) rotate(25deg) scale(1.1); opacity: 0; }
     }
 
-    .modal-box { animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .modal-box { animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
     @keyframes popIn {
-      from { opacity: 0; transform: scale(0.88) translateY(10px); }
+      from { opacity: 0; transform: scale(0.88) translateY(12px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
@@ -165,7 +162,7 @@
 
     .burst-heart {
       position: fixed;
-      z-index: 70;
+      z-index: 80;
       pointer-events: none;
       font-size: 1.25rem;
       animation: burstFly 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -174,6 +171,77 @@
       0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
       100% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(1.2); opacity: 0; }
     }
+
+    /* ================= ANIMASI STAGE APRESIASI CHIBI ================= */
+    @keyframes walkFromLeft {
+      0% { transform: translateX(-115px) translateY(0); opacity: 0; }
+      30% { opacity: 1; }
+      45% { transform: translateX(-55px) translateY(-6px); }
+      75% { transform: translateX(-18px) translateY(-5px); }
+      100% { transform: translateX(0) translateY(0); opacity: 1; }
+    }
+    @keyframes walkFromRight {
+      0% { transform: translateX(115px) translateY(0); opacity: 0; }
+      30% { opacity: 1; }
+      45% { transform: translateX(55px) translateY(-6px); }
+      75% { transform: translateX(18px) translateY(-5px); }
+      100% { transform: translateX(0) translateY(0); opacity: 1; }
+    }
+    @keyframes happyBounceL {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(-3deg); }
+    }
+    @keyframes happyBounceR {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(3deg); }
+    }
+    .chibi-left {
+      animation: walkFromLeft 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+                 happyBounceL 1.8s ease-in-out 1.3s infinite;
+    }
+    .chibi-right {
+      animation: walkFromRight 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+                 happyBounceR 1.8s ease-in-out 1.3s infinite;
+    }
+
+    /* Kelopak Bunga / Partikel Jatuh Terus-Menerus di Stage */
+    @keyframes petalFall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.9; }
+      85% { opacity: 0.85; }
+      100% { transform: translateY(195px) translateX(25px) rotate(220deg); opacity: 0; }
+    }
+    .stage-petal {
+      position: absolute;
+      top: -15px;
+      pointer-events: none;
+      animation: petalFall linear infinite;
+    }
+
+    /* Animasi Pesawat Liburan */
+    @keyframes planeFly {
+      0% { transform: translate(-120px, 12px) rotate(-8deg); opacity: 0; }
+      15% { opacity: 1; }
+      50% { transform: translate(0px, -10px) rotate(0deg); opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translate(135px, -22px) rotate(-6deg); opacity: 0; }
+    }
+    .plane-anim { animation: planeFly 4.5s ease-in-out infinite; }
+
+    @keyframes cloudDrift {
+      0% { transform: translateX(-30px); }
+      50% { transform: translateX(30px); }
+      100% { transform: translateX(-30px); }
+    }
+    .cloud-anim { animation: cloudDrift 7s ease-in-out infinite; }
+
+    /* Animasi Asap Hati Rumah */
+    @keyframes smokeHeart {
+      0% { transform: translateY(0) scale(0.5); opacity: 0; }
+      30% { opacity: 1; }
+      100% { transform: translateY(-45px) translateX(12px) scale(1.1); opacity: 0; }
+    }
+    .smoke-anim { animation: smokeHeart 2.4s ease-out infinite; }
   </style>
 </head>
 <body class="min-h-screen flex justify-center bg-[#FCE7EC]">
@@ -195,7 +263,6 @@
       <p id="startupPartners" class="text-xs uppercase tracking-[0.2em] text-pink-500 font-semibold mt-2">Aku & Kamu</p>
       <p id="startupAnniv" class="text-[11px] text-pink-400 italic mt-1 hidden"></p>
 
-      <!-- Progress Loading Halus -->
       <div class="w-40 h-1.5 bg-pink-200/70 rounded-full overflow-hidden mt-8">
         <div class="startup-bar h-full bg-gradient-to-r from-[#DB2777] to-[#F472B6] rounded-full"></div>
       </div>
@@ -205,7 +272,6 @@
     <!-- ================= PIN LOCK SCREEN (6 DIGIT) ================= -->
     <div id="pinScreen" class="fixed inset-0 z-50 bg-[#FFF5F7]/95 backdrop-blur-sm flex flex-col items-center justify-center p-6 transition-all duration-500 max-w-md mx-auto">
       <div class="text-center mb-7">
-        <!-- Bingkai Foto di Layar PIN -->
         <div class="flex justify-center mb-4">
           <div id="pinFrame" class="frame-circle w-24 h-24 flex items-center justify-center animate-float">
             <div class="frame-placeholder w-full h-full bg-gradient-to-br from-[#DB2777] to-[#9D174D] flex items-center justify-center text-3xl text-white">👩‍❤️‍👨</div>
@@ -243,7 +309,6 @@
     <!-- ================= HEADER ================= -->
     <header class="px-5 pt-6 pb-3 flex justify-between items-center relative z-10">
       <div class="flex items-center gap-3">
-        <!-- Mini Avatar Pasangan di Header -->
         <div id="headerAvatar" onclick="toggleSettingsModal(true)" class="w-10 h-10 rounded-full p-0.5 bg-gradient-to-br from-[#F472B6] to-[#DB2777] cursor-pointer active:scale-95 transition overflow-hidden shrink-0">
           <div class="w-full h-full rounded-full bg-white flex items-center justify-center text-base">👩‍❤️‍👨</div>
         </div>
@@ -334,11 +399,13 @@
         <form id="txForm" onsubmit="submitTransaksi(event)" class="bg-white/95 backdrop-blur-sm p-5 rounded-3xl border border-pink-100 shadow-sm space-y-4">
           <input type="hidden" id="txTipe" value="NABUNG">
 
+          <!-- NABUNG: Pilih Target -->
           <div id="fieldTarget">
             <label class="text-xs font-semibold text-pink-800/70 block mb-1.5">Pilih Target Tabungan</label>
             <select id="txTargetId" class="w-full p-3 rounded-xl bg-[#FFF5F7] border border-pink-200 text-sm focus:outline-none focus:border-[#DB2777]"></select>
           </div>
 
+          <!-- MASUK: Pilih Sumber Pemasukan -->
           <div id="fieldMasuk" class="hidden">
             <label class="text-xs font-semibold text-pink-800/70 block mb-1.5">Sumber Pemasukan Rutin</label>
             <select id="txKategoriMasuk" class="w-full p-3 rounded-xl bg-[#FFF5F7] border border-pink-200 text-sm focus:outline-none focus:border-[#DB2777]">
@@ -350,16 +417,25 @@
             </select>
           </div>
 
-          <div id="fieldKeluar" class="hidden">
-            <label class="text-xs font-semibold text-pink-800/70 block mb-1.5">Kategori Pengeluaran</label>
-            <select id="txKategoriKeluar" class="w-full p-3 rounded-xl bg-[#FFF5F7] border border-pink-200 text-sm focus:outline-none focus:border-[#DB2777]">
-              <option value="Makan & Minum">🍽️ Makan & Minum</option>
-              <option value="Kencan / Hangout">☕ Kencan / Hangout</option>
-              <option value="Transportasi">🚗 Transportasi</option>
-              <option value="Tagihan & Kebutuhan">🧾 Tagihan & Kebutuhan</option>
-              <option value="Belanja / Hadiah">🎀 Belanja / Hadiah</option>
-              <option value="Lainnya">✨ Lainnya</option>
-            </select>
+          <!-- KELUAR: Pilih Kategori + Sumber Dana (Kas Harian / Potong Tabungan) -->
+          <div id="fieldKeluar" class="hidden space-y-3.5">
+            <div>
+              <label class="text-xs font-semibold text-pink-800/70 block mb-1.5">Kategori Pengeluaran</label>
+              <select id="txKategoriKeluar" class="w-full p-3 rounded-xl bg-[#FFF5F7] border border-pink-200 text-sm focus:outline-none focus:border-[#DB2777]">
+                <option value="Makan & Minum">🍽️ Makan & Minum</option>
+                <option value="Kencan / Hangout">☕ Kencan / Hangout</option>
+                <option value="Transportasi">🚗 Transportasi</option>
+                <option value="Tagihan & Kebutuhan">🧾 Tagihan & Kebutuhan</option>
+                <option value="Belanja / Hadiah">🎀 Belanja / Hadiah</option>
+                <option value="Keperluan Target / DP">💍 Keperluan Target / DP</option>
+                <option value="Lainnya">✨ Lainnya</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-pink-800/70 block mb-1.5">Diambil dari Sumber Dana</label>
+              <select id="txSumberDana" class="w-full p-3 rounded-xl bg-[#FFF5F7] border border-pink-200 text-sm font-medium text-[#831843] focus:outline-none focus:border-[#DB2777]"></select>
+              <p class="text-[10px] text-pink-400 mt-1">Jika memilih tabungan, saldo target tersebut otomatis berkurang.</p>
+            </div>
           </div>
 
           <div>
@@ -386,7 +462,7 @@
 
           <div>
             <label class="text-xs font-semibold text-pink-800/70 block mb-1.5">Catatan Singkat (Opsional)</label>
-            <input type="text" id="txCatatan" placeholder="Misal: Gaji bulan ini / Sisihan nabung" class="w-full p-3 rounded-xl bg-[#FFF5F7] border border-pink-200 text-sm focus:outline-none">
+            <input type="text" id="txCatatan" placeholder="Misal: DP Gedung / Sisihan gaji" class="w-full p-3 rounded-xl bg-[#FFF5F7] border border-pink-200 text-sm focus:outline-none">
           </div>
 
           <button type="submit" id="btnSubmitTx" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#DB2777] to-[#9D174D] text-white font-bold text-sm shadow-md active:scale-95 transition disabled:opacity-50">Simpan Transaksi</button>
@@ -433,6 +509,45 @@
 
     </main>
 
+    <!-- ================= MODAL APRESIASI MENABUNG + ANIMASI CHIBI ================= -->
+    <div id="appreciationModal" class="fixed inset-0 z-[65] bg-[#4A1D32]/65 backdrop-blur-md hidden items-center justify-center p-4">
+      <div class="modal-box bg-white w-full max-w-sm rounded-[2rem] overflow-hidden shadow-2xl border border-pink-100">
+        <!-- Stage Animasi Bergerak (Looping sampai ditutup) -->
+        <div id="appreciationStage" class="relative h-48 bg-gradient-to-b from-[#FCE7F3] via-[#FFF0F6] to-[#FFFFFF] flex items-end justify-center overflow-hidden pb-3">
+          <!-- Diisi dinamis oleh JS sesuai tema target -->
+        </div>
+
+        <!-- Pesan Apresiasi & Progres -->
+        <div class="px-6 pb-6 pt-2 text-center space-y-3.5">
+          <div>
+            <span id="apprecBadge" class="inline-block text-[10px] uppercase tracking-widest font-bold bg-pink-100 text-[#DB2777] px-3 py-1 rounded-full mb-2">✨ Apresiasi Menabung</span>
+            <h3 id="apprecTitle" class="font-serif-romantic text-xl text-[#831843] font-bold">Hebat Banget Hari Ini!</h3>
+            <p id="apprecMessage" class="text-xs text-pink-800/80 mt-1.5 leading-relaxed"></p>
+          </div>
+
+          <!-- Kartu Progres Target -->
+          <div class="bg-[#FFF5F7] p-3.5 rounded-2xl border border-pink-100 text-left space-y-2">
+            <div class="flex justify-between items-center text-xs">
+              <span id="apprecTargetName" class="font-bold text-[#831843]">💍 Tabungan Nikah</span>
+              <span id="apprecPct" class="font-bold text-[#DB2777]">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-pink-100 rounded-full overflow-hidden">
+              <div id="apprecProgressBar" class="progress-fill h-full rounded-full bg-gradient-to-r from-[#DB2777] to-[#F472B6]" style="width: 0%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-pink-600/80">
+              <span>Terkumpul: <b id="apprecSaved" class="text-[#831843]">Rp 0</b></span>
+              <span id="apprecRemaining" class="font-semibold text-[#DB2777]"></span>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2 pt-1">
+            <button onclick="sendLastTxWA(true)" class="w-full py-3 rounded-xl bg-[#25D366] text-white text-xs font-bold shadow-sm active:scale-95 transition">💬 Kirim Kabar Bahagia ke WhatsApp</button>
+            <button onclick="closeAppreciationModal()" class="w-full py-2.5 rounded-xl bg-pink-50 text-[#9D174D] text-xs font-bold active:scale-95 transition">Tutup</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- ================= MODAL TAMBAH / EDIT TARGET ================= -->
     <div id="targetModal" class="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm hidden items-center justify-center p-5">
       <div class="modal-box bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-3.5">
@@ -459,7 +574,6 @@
           <button onclick="toggleSettingsModal(false)" class="text-pink-400 hover:text-[#DB2777] text-lg font-bold">✕</button>
         </div>
 
-        <!-- 1. Unggah Foto Pasangan -->
         <div class="bg-[#FFF5F7] p-4 rounded-2xl border border-pink-100 text-center space-y-3">
           <p class="text-xs font-bold text-[#831843]">Bingkai Foto Pasangan 📸</p>
           <div class="flex justify-center">
@@ -472,7 +586,6 @@
             <button type="button" onclick="document.getElementById('photoInput').click()" class="text-xs bg-[#DB2777] text-white px-3.5 py-2 rounded-xl font-semibold active:scale-95 transition">📷 Pilih Foto</button>
             <button type="button" onclick="removeCouplePhoto()" class="text-xs bg-white border border-pink-200 text-pink-600 px-3 py-2 rounded-xl font-semibold active:scale-95 transition">Hapus</button>
           </div>
-          <!-- Gaya Bingkai -->
           <div class="pt-1">
             <label class="text-[11px] text-pink-700/70 font-semibold block mb-1">Gaya Bingkai</label>
             <select id="setFrameStyle" onchange="previewFrameStyle()" class="w-full p-2 rounded-xl bg-white border border-pink-200 text-xs font-semibold text-[#831843]">
@@ -482,7 +595,6 @@
           </div>
         </div>
 
-        <!-- 2. Identitas & Pasangan -->
         <div class="space-y-2.5">
           <p class="text-xs font-bold text-[#831843]">Identitas Ruang Kita 💕</p>
           <div>
@@ -505,7 +617,6 @@
           </div>
         </div>
 
-        <!-- 3. Keamanan & Personalisasi -->
         <div class="space-y-2.5">
           <p class="text-xs font-bold text-[#831843]">Keamanan & Tampilan 🔐</p>
           <div>
@@ -529,23 +640,23 @@
       </div>
     </div>
 
-    <!-- ================= MODAL SUKSES + SHARE WA ================= -->
+    <!-- ================= MODAL SUKSES BIASA (UNTUK MASUK / KELUAR) ================= -->
     <div id="waSuccessModal" class="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm hidden items-center justify-center p-5">
       <div class="modal-box bg-white w-full max-w-xs rounded-3xl p-6 text-center shadow-2xl space-y-4">
-        <div class="w-12 h-12 rounded-2xl bg-pink-50 text-[#DB2777] flex items-center justify-center text-2xl mx-auto animate-heartbeat">💖</div>
+        <div class="w-12 h-12 rounded-2xl bg-pink-50 text-[#DB2777] flex items-center justify-center text-2xl mx-auto">✨</div>
         <div>
           <h3 class="font-bold text-base text-[#831843]">Tercatat dengan Rapi!</h3>
           <p id="waSuccessDesc" class="text-xs text-pink-700/70 mt-1">Mau kabari pasangan lewat WhatsApp?</p>
         </div>
         <div class="flex flex-col gap-2">
-          <button onclick="sendLastTxWA()" class="w-full py-2.5 rounded-xl bg-[#25D366] text-white text-xs font-bold shadow-sm active:scale-95 transition">💬 Kirim Kabar via WhatsApp</button>
-          <button onclick="closeWaModal()" class="w-full py-2.5 rounded-xl bg-pink-50 text-pink-700 text-xs font-bold active:scale-95 transition">Nanti Saja</button>
+          <button onclick="sendLastTxWA(false)" class="w-full py-2.5 rounded-xl bg-[#25D366] text-white text-xs font-bold shadow-sm active:scale-95 transition">💬 Kirim Kabar via WhatsApp</button>
+          <button onclick="closeWaModal()" class="w-full py-2.5 rounded-xl bg-pink-50 text-pink-700 text-xs font-bold active:scale-95 transition">Tutup</button>
         </div>
       </div>
     </div>
 
     <!-- ================= TOAST ================= -->
-    <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-[70] bg-[#9D174D] text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-all duration-300">
+    <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-[75] bg-[#9D174D] text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-all duration-300">
       Berhasil disimpan!
     </div>
 
@@ -569,7 +680,6 @@
     // TEMPEL URL WEB APP GOOGLE APPS SCRIPT KAMU DI SINI:
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzFZvOV7HseBBrsYSZk6RjlXZAB5Gl5D-wZ-D8CTlvQUC4GUD2eUzc7Hs7nRPyjCRuc8w/exec";
 
-    // Ambil cache lokal agar Startup Screen langsung tampil dengan foto pasangan
     const cachedSettings = JSON.parse(localStorage.getItem('ourFutureSettings') || '{}');
 
     let appData = {
@@ -594,7 +704,211 @@
     let lastSavedTx = null;
     let isSubmitting = false;
 
-    // --- RENDER BINGKAI FOTO (STARTUP, PIN, HEADER, SETTINGS) ---
+    // --- BUILD ANIMASI STAGE APRESIASI SESUAI TEMA TARGET ---
+    function getAppreciationTheme(targetName) {
+      const name = String(targetName || '').toLowerCase();
+      if (/nikah|menikah|wedding|lamaran|mahar|halal|akad|resepsi/.test(name)) return 'wedding';
+      if (/liburan|travel|honeymoon|jalan|wisata|trip|holiday/.test(name)) return 'travel';
+      if (/rumah|tanah|kavling|mobil|motor|properti|aset/.test(name)) return 'house';
+      return 'general';
+    }
+
+    function buildStagePetals(icons) {
+      let html = '';
+      for (let i = 0; i < 12; i++) {
+        const left = 5 + (i * 8) % 90;
+        const dur = (2.8 + (i % 4) * 0.7).toFixed(1);
+        const delay = (-i * 0.45).toFixed(2);
+        const size = 12 + (i % 3) * 4;
+        html += `<span class="stage-petal" style="left:${left}%; font-size:${size}px; animation-duration:${dur}s; animation-delay:${delay}s;">${icons[i % icons.length]}</span>`;
+      }
+      return html;
+    }
+
+    function openAppreciationModal(txPayload) {
+      const target = appData.targets.find(t => t.ID === txPayload.targetId);
+      const targetName = target ? target.Nama : txPayload.kategori;
+      const targetIkon = target ? (target.Ikon || '💖') : '💖';
+      const targetNominal = target ? Number(target.TargetNominal) : 0;
+      const terkumpul = target ? Number(target.Terkumpul) : txPayload.nominal;
+      const sisa = Math.max(0, targetNominal - terkumpul);
+      const pct = targetNominal > 0 ? Math.min(100, Math.round((terkumpul / targetNominal) * 100)) : 100;
+
+      const theme = getAppreciationTheme(targetName);
+      const stage = document.getElementById('appreciationStage');
+
+      let stageHTML = '';
+      let titleText = '';
+      let msgText = '';
+
+      if (theme === 'wedding') {
+        titleText = sisa === 0 ? 'Alhamdulillah, Siap ke Pelaminan! 💍' : 'Selangkah Lebih Dekat ke Pelaminan! 💍';
+        msgText = sisa === 0
+          ? `Selamat! *${txPayload.oleh}* baru saja menabung <b>${formatRp(txPayload.nominal)}</b> dan target <b>${targetName}</b> resmi tercapai 100%!`
+          : `Selamat <b>${txPayload.oleh}</b> telah menabung <b>${formatRp(txPayload.nominal)}</b> hari ini! Tinggal <b>${formatRp(sisa)}</b> lagi menuju hari bahagia kita.`;
+
+        // SVG Chibi Pengantin Pria (Kiri) & Wanita (Kanan)
+        stageHTML = `
+          ${buildStagePetals(['🌸', '💗', '✨', '💍'])}
+          <div class="absolute top-4 left-1/2 -translate-x-1/2 flex flex-col items-center">
+            <span class="text-2xl animate-heartbeat">💍</span>
+            <span class="text-lg -mt-1 animate-float">💖</span>
+          </div>
+          <div class="flex items-end justify-center gap-1 relative z-10">
+            <!-- Chibi Groom (Kiri) -->
+            <svg class="chibi-left w-24 h-28" viewBox="0 0 100 120">
+              <!-- Rambut -->
+              <path d="M24 38 C22 14, 78 14, 76 38 C70 28, 30 28, 24 38 Z" fill="#2D232E"/>
+              <path d="M26 30 Q38 12 56 16 Q72 18 75 34 Q62 24 46 28 Q35 25 26 30 Z" fill="#2D232E"/>
+              <!-- Wajah -->
+              <circle cx="50" cy="44" r="22" fill="#FFE0C8"/>
+              <!-- Pipi Merona -->
+              <ellipse cx="36" cy="48" rx="4.5" ry="2.5" fill="#FDA4AF" opacity="0.7"/>
+              <ellipse cx="64" cy="48" rx="4.5" ry="2.5" fill="#FDA4AF" opacity="0.7"/>
+              <!-- Mata Tersenyum -->
+              <path d="M38 42 Q42 38 46 42" stroke="#2D232E" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+              <path d="M54 42 Q58 38 62 42" stroke="#2D232E" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+              <!-- Senyum -->
+              <path d="M45 51 Q50 56 55 51" stroke="#B45309" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+              <!-- Jas Pengantin -->
+              <path d="M28 70 Q50 64 72 70 L76 112 L24 112 Z" fill="#1F2937"/>
+              <!-- Kemeja Putih & Dasi Kupu-kupu Pink -->
+              <polygon points="41,68 59,68 50,90" fill="#FFFFFF"/>
+              <path d="M43 71 L50 75 L43 79 Z M57 71 L50 75 L57 79 Z" fill="#EC4899"/>
+              <circle cx="50" cy="75" r="2.5" fill="#BE185D"/>
+              <!-- Tangan -->
+              <circle cx="75" cy="90" r="6" fill="#FFE0C8"/>
+              <circle cx="25" cy="90" r="6" fill="#FFE0C8"/>
+            </svg>
+
+            <!-- Chibi Bride (Kanan) -->
+            <svg class="chibi-right w-24 h-28" viewBox="0 0 100 120">
+              <!-- Veil / Kerudung Pengantin Putih -->
+              <path d="M22 36 Q12 75 18 106 L82 106 Q88 75 78 36 Z" fill="#FFFFFF" opacity="0.88" stroke="#FBCFE8" stroke-width="1.5"/>
+              <!-- Mahkota Mini -->
+              <path d="M38 22 L43 13 L50 19 L57 13 L62 22 Z" fill="#FBBF24"/>
+              <!-- Rambut -->
+              <path d="M25 40 C24 16, 76 16, 75 40 C66 28, 34 28, 25 40 Z" fill="#4A2C2A"/>
+              <!-- Wajah -->
+              <circle cx="50" cy="45" r="22" fill="#FFE0C8"/>
+              <!-- Pipi Merona -->
+              <ellipse cx="36" cy="49" rx="4.5" ry="2.5" fill="#FB7185" opacity="0.65"/>
+              <ellipse cx="64" cy="49" rx="4.5" ry="2.5" fill="#FB7185" opacity="0.65"/>
+              <!-- Mata Tersenyum -->
+              <path d="M38 43 Q42 39 46 43" stroke="#4A2C2A" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+              <path d="M54 43 Q58 39 62 43" stroke="#4A2C2A" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+              <!-- Senyum -->
+              <path d="M45 52 Q50 57 55 52" stroke="#DB2777" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+              <!-- Gaun Pengantin Putih Mengembang -->
+              <path d="M35 68 Q50 64 65 68 L82 114 L18 114 Z" fill="#FFFFFF" stroke="#F9A8D4" stroke-width="2"/>
+              <!-- Pita Pink di Pinggang -->
+              <rect x="33" y="79" width="34" height="5" rx="2.5" fill="#F472B6"/>
+              <!-- Buket Bunga Mini -->
+              <circle cx="32" cy="88" r="5" fill="#F472B6"/>
+              <circle cx="38" cy="86" r="4.5" fill="#FB7185"/>
+              <circle cx="35" cy="92" r="4" fill="#FDE047"/>
+              <!-- Tangan -->
+              <circle cx="26" cy="88" r="5.5" fill="#FFE0C8"/>
+              <circle cx="72" cy="88" r="5.5" fill="#FFE0C8"/>
+            </svg>
+          </div>
+        `;
+      } else if (theme === 'travel') {
+        titleText = sisa === 0 ? 'Koper Siap, Waktunya Berangkat! ✈️' : 'Tiket Liburan Makin Dekat! ✈️';
+        msgText = sisa === 0
+          ? `Yeay! Target <b>${targetName}</b> sudah penuh 100% berkat setoran <b>${formatRp(txPayload.nominal)}</b> dari <b>${txPayload.oleh}</b>!`
+          : `Keren <b>${txPayload.oleh}</b> sudah menabung <b>${formatRp(txPayload.nominal)}</b> hari ini! Kurang <b>${formatRp(sisa)}</b> lagi buat liburan berdua.`;
+
+        stageHTML = `
+          ${buildStagePetals(['✨', '☁️', '💖', '🌴'])}
+          <div class="absolute top-6 left-10 text-3xl opacity-70 cloud-anim">☁️</div>
+          <div class="absolute top-12 right-10 text-2xl opacity-60 cloud-anim" style="animation-delay:-3s;">☁️</div>
+          <div class="plane-anim text-5xl mb-14 relative z-10">✈️</div>
+          <div class="absolute bottom-3 flex items-center gap-3 text-3xl z-10">
+            <span class="chibi-left">🧳</span>
+            <span class="animate-heartbeat text-2xl">💕</span>
+            <span class="chibi-right">🌴</span>
+          </div>
+        `;
+      } else if (theme === 'house') {
+        titleText = sisa === 0 ? 'Impian Kita Resmi Terwujud! 🏡' : 'Fondasi Masa Depan Makin Kokoh! 🏡';
+        msgText = sisa === 0
+          ? `Luar biasa! Target <b>${targetName}</b> tercapai 100% setelah setoran <b>${formatRp(txPayload.nominal)}</b> dari <b>${txPayload.oleh}</b>!`
+          : `Hebat <b>${txPayload.oleh}</b> sudah menabung <b>${formatRp(txPayload.nominal)}</b>! Sisa <b>${formatRp(sisa)}</b> lagi menuju target <b>${targetName}</b>.`;
+
+        stageHTML = `
+          ${buildStagePetals(['✨', '💛', '💗'])}
+          <div class="relative flex flex-col items-center mb-2 z-10">
+            <span class="smoke-anim text-xl absolute -top-6 right-5">💖</span>
+            <span class="smoke-anim text-sm absolute -top-3 right-3" style="animation-delay:1.2s;">💗</span>
+            <svg class="w-32 h-28 animate-float" viewBox="0 0 120 110">
+              <rect x="82" y="18" width="12" height="24" rx="2" fill="#BE185D"/>
+              <polygon points="15,52 60,14 105,52" fill="#DB2777"/>
+              <rect x="24" y="50" width="72" height="52" rx="6" fill="#FFF5F7" stroke="#F9A8D4" stroke-width="3"/>
+              <rect x="50" y="70" width="20" height="32" rx="4" fill="#F472B6"/>
+              <circle cx="65" cy="86" r="2" fill="#FFF"/>
+              <rect x="31" y="60" width="13" height="13" rx="3" fill="#FDE047"/>
+              <rect x="76" y="60" width="13" height="13" rx="3" fill="#FDE047"/>
+            </svg>
+          </div>
+        `;
+      } else {
+        titleText = sisa === 0 ? 'Target Tercapai 100%! 🎉' : 'Konsisten Nabung Hari Ini! 💖';
+        msgText = sisa === 0
+          ? `Selamat! <b>${txPayload.oleh}</b> baru saja menabung <b>${formatRp(txPayload.nominal)}</b> dan melengkapi target <b>${targetName}</b>!`
+          : `Terima kasih <b>${txPayload.oleh}</b> telah menabung <b>${formatRp(txPayload.nominal)}</b> hari ini! Tinggal <b>${formatRp(sisa)}</b> lagi mencapai target.`;
+
+        // Chibi Pasangan Umum (Kiri Cowok, Kanan Cewek)
+        stageHTML = `
+          ${buildStagePetals(['💖', '✨', '🪙', '🌸'])}
+          <div class="absolute top-5 left-1/2 -translate-x-1/2 text-3xl animate-heartbeat">💖</div>
+          <div class="flex items-end justify-center gap-2 relative z-10">
+            <svg class="chibi-left w-22 h-26" width="88" height="104" viewBox="0 0 100 120">
+              <path d="M24 38 C22 14, 78 14, 76 38 C70 28, 30 28, 24 38 Z" fill="#3B2F2F"/>
+              <circle cx="50" cy="44" r="22" fill="#FFE0C8"/>
+              <ellipse cx="36" cy="48" rx="4.5" ry="2.5" fill="#FDA4AF" opacity="0.7"/>
+              <ellipse cx="64" cy="48" rx="4.5" ry="2.5" fill="#FDA4AF" opacity="0.7"/>
+              <path d="M38 42 Q42 38 46 42" stroke="#3B2F2F" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+              <path d="M54 42 Q58 38 62 42" stroke="#3B2F2F" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+              <path d="M45 51 Q50 56 55 51" stroke="#B45309" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+              <path d="M28 70 Q50 64 72 70 L74 112 L26 112 Z" fill="#9D174D"/>
+              <circle cx="50" cy="86" r="7" fill="#FDE047"/>
+            </svg>
+            <svg class="chibi-right w-22 h-26" width="88" height="104" viewBox="0 0 100 120">
+              <path d="M24 44 C20 16, 80 16, 76 44 L80 76 L20 76 Z" fill="#4A2C2A"/>
+              <circle cx="50" cy="45" r="22" fill="#FFE0C8"/>
+              <ellipse cx="36" cy="49" rx="4.5" ry="2.5" fill="#FB7185" opacity="0.7"/>
+              <ellipse cx="64" cy="49" rx="4.5" ry="2.5" fill="#FB7185" opacity="0.7"/>
+              <path d="M38 43 Q42 39 46 43" stroke="#4A2C2A" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+              <path d="M54 43 Q58 39 62 43" stroke="#4A2C2A" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+              <path d="M45 52 Q50 57 55 52" stroke="#DB2777" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+              <path d="M32 68 Q50 64 68 68 L78 112 L22 112 Z" fill="#F472B6"/>
+              <circle cx="50" cy="86" r="7" fill="#FFF5F7"/>
+            </svg>
+          </div>
+        `;
+      }
+
+      stage.innerHTML = stageHTML;
+      document.getElementById('apprecTitle').innerText = titleText;
+      document.getElementById('apprecMessage').innerHTML = msgText;
+      document.getElementById('apprecTargetName').innerText = `${targetIkon} ${targetName}`;
+      document.getElementById('apprecPct').innerText = `${pct}%`;
+      document.getElementById('apprecSaved').innerText = formatRp(terkumpul);
+      document.getElementById('apprecRemaining').innerText = sisa === 0 ? '🎉 Lunas!' : `Sisa ${formatRp(sisa)}`;
+
+      const bar = document.getElementById('apprecProgressBar');
+      bar.style.width = '0%';
+      document.getElementById('appreciationModal').classList.replace('hidden', 'flex');
+      setTimeout(() => { bar.style.width = `${pct}%`; }, 180);
+    }
+
+    function closeAppreciationModal() {
+      document.getElementById('appreciationModal').classList.replace('flex', 'hidden');
+      document.getElementById('appreciationStage').innerHTML = '';
+    }
+
+    // --- RENDER BINGKAI FOTO ---
     function applyBrandingAndFrames() {
       const s = appData.settings;
       const title = s.AppTitle || 'Our Future';
@@ -624,27 +938,23 @@
         ? `<img src="${photo}" class="w-full h-full object-cover" alt="Couple">`
         : `<div class="frame-placeholder w-full h-full bg-gradient-to-br from-[#DB2777] to-[#9D174D] flex items-center justify-center text-white">👩‍❤️‍👨</div>`;
 
-      // Startup Frame
       const sf = document.getElementById('startupFrame');
       sf.className = `${styleClass} w-36 h-36 flex items-center justify-center text-5xl`;
       sf.innerHTML = contentHTML;
 
-      // PIN Frame
       const pf = document.getElementById('pinFrame');
       pf.className = `${styleClass} w-24 h-24 flex items-center justify-center text-3xl animate-float`;
       pf.innerHTML = contentHTML;
 
-      // Header Mini Avatar
       const ha = document.getElementById('headerAvatar');
       ha.innerHTML = photo
         ? `<img src="${photo}" class="w-full h-full rounded-full object-cover" alt="Couple">`
         : `<div class="w-full h-full rounded-full bg-white flex items-center justify-center text-base">👩‍❤️‍👨</div>`;
 
-      // Ambient toggle
       document.getElementById('ambientBg').style.display = s.ShowAmbient === 'false' ? 'none' : 'block';
     }
 
-    // --- UPLOAD & AUTO-COMPRESS FOTO KE BASE64 ---
+    // --- UPLOAD & AUTO-COMPRESS FOTO ---
     function handlePhotoUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -653,17 +963,12 @@
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const size = 240; // Ukuran optimal agar tajam tapi muat di sel Google Sheets
+          const size = 240;
           canvas.width = size;
           canvas.height = size;
           const ctx = canvas.getContext('2d');
-
-          // Crop tengah (square)
           const minDim = Math.min(img.width, img.height);
-          const sx = (img.width - minDim) / 2;
-          const sy = (img.height - minDim) / 2;
-          ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
-
+          ctx.drawImage(img, (img.width - minDim) / 2, (img.height - minDim) / 2, minDim, minDim, 0, 0, size, size);
           tempUploadedPhoto = canvas.toDataURL('image/jpeg', 0.72);
           renderSettingsPhotoPreview();
           showToast('Foto siap! Klik Simpan Semua ✨');
@@ -673,14 +978,8 @@
       reader.readAsDataURL(file);
     }
 
-    function removeCouplePhoto() {
-      tempUploadedPhoto = '';
-      renderSettingsPhotoPreview();
-    }
-
-    function previewFrameStyle() {
-      renderSettingsPhotoPreview();
-    }
+    function removeCouplePhoto() { tempUploadedPhoto = ''; renderSettingsPhotoPreview(); }
+    function previewFrameStyle() { renderSettingsPhotoPreview(); }
 
     function renderSettingsPhotoPreview() {
       const preview = document.getElementById('settingsPhotoPreview');
@@ -882,9 +1181,17 @@
       document.getElementById('homeTargetsList').innerHTML = appData.targets.slice(0, 2).map(t => renderTargetCard(t, false)).join('') || '<p class="text-xs text-pink-300 text-center py-4">Belum ada target. Yuk buat target pertama!</p>';
       document.getElementById('allTargetsList').innerHTML = appData.targets.map(t => renderTargetCard(t, true)).join('') || '<p class="text-xs text-pink-300 text-center py-6">Klik + Target Baru untuk memulai.</p>';
 
+      // Dropdown Target di Nabung
       document.getElementById('txTargetId').innerHTML = appData.targets.map(t =>
         `<option value="${t.ID}">${t.Ikon || '💖'} ${t.Nama}</option>`
       ).join('');
+
+      // Dropdown Sumber Dana di Pengeluaran
+      document.getElementById('txSumberDana').innerHTML =
+        `<option value="">👛 Kas Harian / Dompet Biasa</option>` +
+        appData.targets.map(t =>
+          `<option value="${t.ID}">${t.Ikon || '💖'} ${t.Nama} (${formatRp(t.Terkumpul)})</option>`
+        ).join('');
 
       renderHistoryAndChart();
     }
@@ -915,21 +1222,29 @@
 
       document.getElementById('historyList').innerHTML = filtered.map(tx => {
         let icon = '💖', badgeBg = 'bg-pink-50 text-[#DB2777]', textCol = 'text-[#DB2777]', sign = '+';
+        let sourceTag = '';
+
         if (tx.Tipe === 'MASUK') {
           icon = '💵'; badgeBg = 'bg-emerald-50 text-emerald-600'; textCol = 'text-emerald-600'; sign = '+';
         } else if (tx.Tipe === 'KELUAR') {
           icon = '💸'; badgeBg = 'bg-rose-50 text-rose-600'; textCol = 'text-rose-600'; sign = '-';
+          if (tx.TargetID) {
+            const srcTarget = appData.targets.find(t => t.ID === tx.TargetID);
+            const srcName = srcTarget ? `${srcTarget.Ikon || '💖'} ${srcTarget.Nama}` : 'Tabungan';
+            sourceTag = `<span class="inline-block text-[10px] bg-rose-50 text-rose-600 px-1.5 py-0.5 rounded-md font-semibold mt-0.5">Dari: ${srcName}</span>`;
+          }
         }
         return `
           <div class="bg-white/95 p-3.5 rounded-2xl border border-pink-100 flex justify-between items-center">
             <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-xl ${badgeBg} flex items-center justify-center text-sm">${icon}</div>
+              <div class="w-9 h-9 rounded-xl ${badgeBg} flex items-center justify-center text-sm shrink-0">${icon}</div>
               <div>
                 <p class="text-xs font-bold text-[#831843]">${tx.Kategori}</p>
                 <p class="text-[11px] text-pink-400">${tx.Oleh} • ${cleanDate(tx.Tanggal)} ${tx.Catatan ? '• ' + tx.Catatan : ''}</p>
+                ${sourceTag}
               </div>
             </div>
-            <div class="flex items-center gap-2.5">
+            <div class="flex items-center gap-2.5 shrink-0">
               <p class="text-xs font-bold ${textCol}">${sign} ${formatRp(tx.Nominal)}</p>
               <button onclick="deleteTransaksi('${tx.ID}')" class="text-pink-200 hover:text-rose-500 text-xs transition" title="Hapus">✕</button>
             </div>
@@ -976,10 +1291,11 @@
     function exportCSV() {
       const data = getFilteredTransactions();
       if (!data.length) return showToast('Tidak ada data untuk diekspor');
-      let csv = 'Tanggal,Tipe,Kategori,Nominal,Oleh,Catatan\n';
+      let csv = 'Tanggal,Tipe,Kategori,SumberTarget,Nominal,Oleh,Catatan\n';
       data.forEach(tx => {
         const note = String(tx.Catatan || '').replace(/,/g, ' ');
-        csv += `${cleanDate(tx.Tanggal)},${tx.Tipe},"${tx.Kategori}",${tx.Nominal},"${tx.Oleh}","${note}"\n`;
+        const srcTarget = tx.TargetID ? (appData.targets.find(t => t.ID === tx.TargetID)?.Nama || tx.TargetID) : '-';
+        csv += `${cleanDate(tx.Tanggal)},${tx.Tipe},"${tx.Kategori}","${srcTarget}",${tx.Nominal},"${tx.Oleh}","${note}"\n`;
       });
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
@@ -1026,28 +1342,53 @@
       const nominal = parseCurrency(document.getElementById('txNominal').value);
       if (nominal <= 0) return showToast('Masukkan nominal yang valid!');
 
+      const tipe = document.getElementById('txTipe').value;
+      const targetSelect = document.getElementById('txTargetId');
+      const sumberDanaId = tipe === 'KELUAR' ? document.getElementById('txSumberDana').value : '';
+
+      // Cek jika pengeluaran melebihi saldo tabungan yang dipilih
+      if (tipe === 'KELUAR' && sumberDanaId) {
+        const srcTarget = appData.targets.find(t => t.ID === sumberDanaId);
+        if (srcTarget && nominal > Number(srcTarget.Terkumpul)) {
+          if (!confirm(`Nominal (${formatRp(nominal)}) lebih besar dari saldo ${srcTarget.Nama} (${formatRp(srcTarget.Terkumpul)}). Tetap lanjutkan?`)) {
+            return;
+          }
+        }
+      }
+
       isSubmitting = true;
       const btn = document.getElementById('btnSubmitTx');
       btn.disabled = true;
       btn.innerText = 'Menyimpan...';
 
-      const tipe = document.getElementById('txTipe').value;
-      const targetSelect = document.getElementById('txTargetId');
-
       let kategori = '';
-      if (tipe === 'NABUNG') kategori = targetSelect.options[targetSelect.selectedIndex]?.text || 'Tabungan';
-      else if (tipe === 'MASUK') kategori = document.getElementById('txKategoriMasuk').value;
-      else kategori = document.getElementById('txKategoriKeluar').value;
+      let targetId = '';
+      let sumberDanaNama = '';
+
+      if (tipe === 'NABUNG') {
+        targetId = targetSelect.value;
+        kategori = targetSelect.options[targetSelect.selectedIndex]?.text || 'Tabungan';
+      } else if (tipe === 'MASUK') {
+        kategori = document.getElementById('txKategoriMasuk').value;
+      } else {
+        kategori = document.getElementById('txKategoriKeluar').value;
+        targetId = sumberDanaId;
+        if (sumberDanaId) {
+          const st = appData.targets.find(t => t.ID === sumberDanaId);
+          sumberDanaNama = st ? `${st.Ikon || '💖'} ${st.Nama}` : '';
+        }
+      }
 
       const payload = {
         action: 'addTransaksi',
         tanggal: document.getElementById('txTanggal').value,
         tipe,
-        targetId: tipe === 'NABUNG' ? targetSelect.value : '',
+        targetId,
         kategori,
         nominal,
         oleh: document.getElementById('txOleh').value,
-        catatan: document.getElementById('txCatatan').value
+        catatan: document.getElementById('txCatatan').value,
+        sumberDanaNama
       };
 
       lastSavedTx = payload;
@@ -1060,15 +1401,23 @@
       isSubmitting = false;
 
       switchTab('home');
-      triggerHeartBurst();
 
-      const labelTipe = tipe === 'NABUNG' ? 'Setoran tabungan' : (tipe === 'MASUK' ? 'Pemasukan' : 'Pengeluaran');
-      document.getElementById('waSuccessDesc').innerText = `${labelTipe} ${formatRp(payload.nominal)} berhasil dicatat. Mau kabari pasangan?`;
-      document.getElementById('waSuccessModal').classList.replace('hidden', 'flex');
+      if (tipe === 'NABUNG') {
+        // Khusus NABUNG -> tampilkan layar apresiasi + animasi chibi bergerak
+        triggerHeartBurst();
+        openAppreciationModal(payload);
+      } else {
+        // MASUK / KELUAR -> modal konfirmasi biasa
+        const labelTipe = tipe === 'MASUK' ? 'Pemasukan' : 'Pengeluaran';
+        let desc = `${labelTipe} ${formatRp(payload.nominal)} berhasil dicatat.`;
+        if (sumberDanaNama) desc += ` Saldo ${sumberDanaNama} otomatis disesuaikan.`;
+        document.getElementById('waSuccessDesc').innerText = desc;
+        document.getElementById('waSuccessModal').classList.replace('hidden', 'flex');
+      }
     }
 
     async function deleteTransaksi(id) {
-      if (!confirm('Hapus transaksi ini? Jika ini setoran tabungan, saldo target akan otomatis dikurangi.')) return;
+      if (!confirm('Hapus transaksi ini? Saldo target tabungan terkait akan otomatis disesuaikan kembali.')) return;
       await postToGAS({ action: 'deleteTransaksi', id });
     }
 
@@ -1123,7 +1472,7 @@
       if (!editId) triggerHeartBurst();
     }
 
-    // --- MODAL PENGATURAN LENGKAP ---
+    // --- MODAL PENGATURAN ---
     function toggleSettingsModal(show) {
       const m = document.getElementById('settingsModal');
       if (show) {
@@ -1151,7 +1500,7 @@
       btn.disabled = true;
       btn.innerText = 'Menyimpan...';
 
-      const payload = {
+      await postToGAS({
         action: 'updateSettings',
         AppTitle: document.getElementById('setAppTitle').value.trim() || 'Our Future',
         Partner1: document.getElementById('setPartner1').value.trim() || 'Aku',
@@ -1162,9 +1511,8 @@
         CouplePhoto: tempUploadedPhoto,
         FrameStyle: document.getElementById('setFrameStyle').value,
         ShowAmbient: String(document.getElementById('setShowAmbient').checked)
-      };
+      });
 
-      await postToGAS(payload);
       btn.disabled = false;
       btn.innerText = 'Simpan Semua';
       toggleSettingsModal(false);
@@ -1173,20 +1521,25 @@
     // --- WHATSAPP SHARE ---
     function closeWaModal() { document.getElementById('waSuccessModal').classList.replace('flex', 'hidden'); }
 
-    function sendLastTxWA() {
+    function sendLastTxWA(fromAppreciation = false) {
       if (!lastSavedTx) return;
       const title = appData.settings.AppTitle || 'Our Future';
       let msg = '';
       if (lastSavedTx.tipe === 'NABUNG') {
-        msg = `💖 *Update ${title}*\nAlhamdulillah, *${lastSavedTx.oleh}* baru saja nabung *${formatRp(lastSavedTx.nominal)}* ke target *${lastSavedTx.kategori}* ✨`;
+        const target = appData.targets.find(t => t.ID === lastSavedTx.targetId);
+        const pct = target ? Math.min(100, Math.round((Number(target.Terkumpul) / Number(target.TargetNominal)) * 100)) : 0;
+        const sisa = target ? Math.max(0, Number(target.TargetNominal) - Number(target.Terkumpul)) : 0;
+        msg = `💖 *Update ${title}*\nAlhamdulillah, *${lastSavedTx.oleh}* baru saja nabung *${formatRp(lastSavedTx.nominal)}* ke target *${lastSavedTx.kategori}* ✨\n📊 Progress sekarang: *${pct}%*` + (sisa > 0 ? ` (Kurang ${formatRp(sisa)} lagi!)` : ` (🎉 Target Tercapai!)`);
       } else if (lastSavedTx.tipe === 'MASUK') {
         msg = `💵 *Pemasukan Tercatat*\n*${lastSavedTx.oleh}* baru mencatat pemasukan *${formatRp(lastSavedTx.nominal)}* (${lastSavedTx.kategori}).`;
       } else {
         msg = `💸 *Catatan Pengeluaran*\n*${lastSavedTx.oleh}* baru mencatat pengeluaran *${formatRp(lastSavedTx.nominal)}* untuk *${lastSavedTx.kategori}*.`;
+        if (lastSavedTx.sumberDanaNama) msg += `\n🏦 Diambil dari: *${lastSavedTx.sumberDanaNama}*`;
       }
       if (lastSavedTx.catatan) msg += `\n📝 Catatan: ${lastSavedTx.catatan}`;
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
-      closeWaModal();
+      if (fromAppreciation) closeAppreciationModal();
+      else closeWaModal();
     }
 
     function shareSummaryWA() {
@@ -1219,7 +1572,7 @@
       setTimeout(() => t.style.opacity = '0', 2500);
     }
 
-    // --- INIT & STARTUP ANIMATION ---
+    // --- INIT & STARTUP ---
     initAmbientHearts();
     applyBrandingAndFrames();
 
@@ -1227,7 +1580,6 @@
     document.getElementById('filterMonth').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
     document.getElementById('txTanggal').value = now.toISOString().slice(0, 10);
 
-    // Jalankan Startup Screen selama 2.3 detik, lalu transisi halus ke PIN Screen
     setTimeout(() => {
       const startup = document.getElementById('startupScreen');
       startup.style.opacity = '0';
