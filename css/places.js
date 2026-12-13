@@ -1,0 +1,1312 @@
+// ============================================================================
+// MODUL JALAN-JALAN & DATE PASSPORT v5
+// MULTI-PIN INTERACTIVE MAP (LEAFLET + CARTO), AUTO-GEOCODE, PIN PICKER & GOOGLE MAPS ROUTE
+// ============================================================================
+
+const PLACE_CATEGORIES = [
+  { id: 'all', label: 'Semua', icon: '✨', coverClass: 'place-cover-other' },
+  { id: 'Kafe & Kuliner', label: 'Kafe', icon: '☕', coverClass: 'place-cover-cafe' },
+  { id: 'Wisata Alam', label: 'Alam', icon: '🌿', coverClass: 'place-cover-nature' },
+  { id: 'Staycation', label: 'Staycation', icon: '🏨', coverClass: 'place-cover-stay' },
+  { id: 'Hiburan & Event', label: 'Hiburan', icon: '🎡', coverClass: 'place-cover-fun' },
+  { id: 'Belanja & Kota', label: 'Kota', icon: '🛍️', coverClass: 'place-cover-city' },
+  { id: 'Lainnya', label: 'Lainnya', icon: '💫', coverClass: 'place-cover-other' }
+];
+
+const PLACE_CATEGORY_ICONS = {
+  'Kafe & Kuliner': '☕',
+  'Wisata Alam': '🌿',
+  'Staycation': '🏨',
+  'Hiburan & Event': '🎡',
+  'Belanja & Kota': '🛍️',
+  'Lainnya': '💫'
+};
+
+const QUICK_DATE_IDEAS = [
+  { nama: 'Ngopi Sore & Foto Lucu', kategori: 'Kafe & Kuliner', icon: '☕' },
+  { nama: 'Sunset di Pantai / Danau', kategori: 'Wisata Alam', icon: '🌅' },
+  { nama: 'Kuliner Malam Berdua', kategori: 'Kafe & Kuliner', icon: '🍜' },
+  { nama: 'Staycation Santai', kategori: 'Staycation', icon: '🏨' },
+  { nama: 'Nonton & Jalan-Jalan Mall', kategori: 'Hiburan & Event', icon: '🎬' }
+];
+
+let tempPlaceFile = null;
+let tempPlaceExistingPath = '';
+let tempPlaceRating = 0;
+let tempPlaceLat = null;
+let tempPlaceLng = null;
+
+let selectedMapPlaceId = null; // null = tampilkan SEMUA destinasi sekaligus
+let isPlacesMapExpanded = true;
+let currentRoulettePlaceId = null;
+let rouletteTimer = null;
+
+// Leaflet Instances
+let placesMap = null;
+let placesTileLayer = null;
+let placesMarkersLayer = null;
+let placesRouteLayer = null;
+let placeMarkersById = {};
+let isItineraryMode = false;
+let itineraryScope = 'wishlist'; // 'wishlist' | 'all'
+let mapStyleMode = 'street'; // 'street' (OSM) | 'satellite' (Esri)
+
+// Picker Map inside Modal
+let pickerMap = null;
+let pickerTileLayer = null;
+let pickerMarker = null;
+
+// Geocoding Cache (agar tidak memanggil Nominatim berulang kali)
+const geoCache = JSON.parse(localStorage.getItem('ourFutureGeoCache') || '{}');
+let isGeocodingQueueRunning = false;
+
+// ================= KOORDINAT, GEOCODING & GOOGLE MAPS LINKS =================
+
+function extractLatLngFromMapsUrl(url) {
+  const s = String(url || '').trim();
+  if (!s) return null;
+  const patterns = [
+    /@(-?\d+\.\d+),(-?\d+\.\d+)/,
+    /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,
+    /[?&](?:q|ll)=(-?\d+\.\d+),(-?\d+\.\d+)/
+  ];
+  for (const rx of patterns) {
+    const m = s.match(rx);
+    if (m) {
+      const lat = parseFloat(m[1]);
+      const lng = parseFloat(m[2]);
+      if (isFinite(lat) && isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
+        return { lat, lng };
+      }
+    }
+  }
+  return null;
+}
+
+function getStoredCoords(place) {
+  if (!place) return null;
+  const lat = Number(place.lat);
+  const lng = Number(place.lng);
+  if (place.lat !== null && place.lat !== undefined && place.lat !== '' &&
+      place.lng !== null && place.lng !== undefined && place.lng !== '' &&
+      isFinite(lat) && isFinite(lng) && (lat !== 0 || lng !== 0)) {
+    return { lat, lng };
+  }
+  const parsed = extractLatLngFromMapsUrl(place.maps_url);
+  if (parsed) return parsed;
+
+  const cacheKey = buildGeoQuery(place).toLowerCase();
+  if (cacheKey && geoCache[cacheKey]) {
+    return geoCache[cacheKey];
+  }
+  return null;
+}
+
+function buildGeoQuery(place) {
+  if (!place) return '';
+  return `${place.nama || ''} ${place.lokasi || ''}`.trim();
+}
+
+async function geocodePlaceQuery(query) {
+  const clean = String(query || '').trim();
+  if (!clean) return null;
+  const key = clean.toLowerCase();
+  if (geoCache[key]) return geoCache[key];
+
+  try {
+    const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(clean)}`;
+    const res = await fetch(url, { headers: { 'Accept-Language': 'id,en' } });
+    if (!res.ok) return null;
+    const arr = await res.json();
+    if (Array.isArray(arr) && arr.length > 0) {
+      const coords = { lat: parseFloat(arr[0].lat), lng: parseFloat(arr[0].lon) };
+      if (isFinite(coords.lat) && isFinite(coords.lng)) {
+        geoCache[key] = coords;
+        localStorage.setItem('ourFutureGeoCache', JSON.stringify(geoCache));
+        return coords;
+      }
+    }
+  } catch (_) {}
+  return null;
+}
+
+async function geocodeMissingPlacesInBackground() {
+  if (isGeocodingQueueRunning) return;
+  const places = window.state.places || [];
+  const missing = places.filter(p => !getStoredCoords(p) && buildGeoQuery(p));
+  if (!missing.length) return;
+
+  isGeocodingQueueRunning = true;
+  let updatedAny = false;
+
+  try {
+    for (const p of missing) {
+      // Coba cari dengan "nama + lokasi", jika tidak ketemu coba "lokasi" saja
+      let coords = await geocodePlaceQuery(buildGeoQuery(p));
+      if (!coords && p.lokasi) {
+        coords = await geocodePlaceQuery(p.lokasi);
+      }
+      if (coords) {
+        p.lat = coords.lat;
+        p.lng = coords.lng;
+        updatedAny = true;
+        // Simpan diam-diam ke Supabase jika kolom lat/lng sudah tersedia
+        if (window.sb && window.state.session) {
+          try {
+            await window.sb.from('places').update({ lat: coords.lat, lng: coords.lng }).eq('id', p.id);
+          } catch (_) {}
+        }
+        renderLeafletMarkers(false);
+      }
+      await new Promise(r => setTimeout(r, 650)); // Hormati rate limit Nominatim
+    }
+    if (updatedAny && selectedMapPlaceId === null) {
+      fitAllPlacesOnMap();
+    }
+  } finally {
+    isGeocodingQueueRunning = false;
+  }
+}
+
+function buildGoogleMapsDirectionsUrl(place) {
+  const coords = getStoredCoords(place);
+  const dest = coords ? `${coords.lat},${coords.lng}` : (buildGeoQuery(place) || 'Indonesia');
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}`;
+}
+
+function buildGoogleMapsSearchUrl(place) {
+  if (place?.maps_url && place.maps_url.startsWith('http')) return place.maps_url;
+  const coords = getStoredCoords(place);
+  const q = coords ? `${coords.lat},${coords.lng}` : (buildGeoQuery(place) || 'Indonesia');
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+}
+
+function getCategoryMeta(catName) {
+  return PLACE_CATEGORIES.find(c => c.id === catName) || PLACE_CATEGORIES[PLACE_CATEGORIES.length - 1];
+}
+
+function formatCompactRp(num) {
+  const n = Number(num || 0);
+  if (n >= 1000000) {
+    const jt = (n / 1000000).toFixed(n % 1000000 === 0 ? 0 : 1).replace('.', ',');
+    return `Rp ${jt}jt`;
+  }
+  if (n >= 1000) return `Rp ${Math.round(n / 1000)}rb`;
+  return `Rp ${n}`;
+}
+
+function renderStars(rating) {
+  const r = Number(rating || 0);
+  if (!r) return '';
+  return '★'.repeat(r) + '☆'.repeat(5 - r);
+}
+
+// ================= LEAFLET MULTI-PIN MAP ENGINE =================
+
+function getTileLayerConfig(mode = mapStyleMode) {
+  if (mode === 'satellite') {
+    return {
+      url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      attribution: '&copy; Esri',
+      maxZoom: 18
+    };
+  }
+  if (mode === 'esri') {
+    return {
+      url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+      attribution: '&copy; Esri',
+      maxZoom: 18
+    };
+  }
+  return {
+    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    attribution: '&copy; OpenStreetMap',
+    maxZoom: 19
+  };
+}
+
+function createReliableTileLayer(mode = mapStyleMode) {
+  const cfg = getTileLayerConfig(mode);
+  const layer = L.tileLayer(cfg.url, {
+    maxZoom: cfg.maxZoom,
+    attribution: cfg.attribution,
+    crossOrigin: true
+  });
+  let errCount = 0;
+  layer.on('tileerror', () => {
+    errCount++;
+    if (errCount === 3 && mode === 'street') {
+      // Otomatis pindah ke Esri Street Map jika tile OSM sedang lambat/diblokir jaringan
+      const fallback = getTileLayerConfig('esri');
+      layer.setUrl(fallback.url);
+    }
+  });
+  return layer;
+}
+
+function togglePlacesMapStyle() {
+  const order = ['street', 'esri', 'satellite'];
+  const labels = { street: '🛰️ Satelit', esri: '🛰️ Satelit', satellite: '🗺️ Peta' };
+  const toastLabels = { street: '🗺️ Peta OpenStreetMap', esri: '🌐 Peta Esri Clean', satellite: '🛰️ Mode Satelit' };
+  const idx = order.indexOf(mapStyleMode);
+  mapStyleMode = order[(idx + 1) % order.length];
+
+  const btn = document.getElementById('btnToggleMapStyle');
+  if (btn) btn.innerText = labels[mapStyleMode] || '🛰️ Satelit';
+
+  document.querySelectorAll('.leaflet-map-box').forEach(el => {
+    el.classList.toggle('map-satellite', mapStyleMode === 'satellite');
+  });
+
+  if (placesMap && placesTileLayer) {
+    placesMap.removeLayer(placesTileLayer);
+    placesTileLayer = createReliableTileLayer(mapStyleMode).addTo(placesMap);
+  }
+  if (pickerMap && pickerTileLayer) {
+    pickerMap.removeLayer(pickerTileLayer);
+    pickerTileLayer = createReliableTileLayer(mapStyleMode).addTo(pickerMap);
+  }
+  showToast(toastLabels[mapStyleMode] || 'Gaya peta diperbarui');
+}
+
+function createPinIcon(iconEmoji, { visited = false, active = false, picker = false, orderNum = null } = {}) {
+  const cls = ['couple-pin'];
+  if (visited) cls.push('visited');
+  if (active) cls.push('active');
+  if (picker) cls.push('picker');
+  const orderBadge = orderNum ? `<span class="couple-pin-order">${orderNum}</span>` : '';
+
+  return L.divIcon({
+    className: 'couple-pin-wrapper',
+    html: `<div class="${cls.join(' ')}">${orderBadge}${escapeHtml(iconEmoji || '📍')}</div>`,
+    iconSize: [36, 44],
+    iconAnchor: [18, 42],
+    popupAnchor: [0, -40]
+  });
+}
+
+function ensurePlacesMapInitialized() {
+  if (typeof L === 'undefined') return false;
+  const container = document.getElementById('placesLeafletMap');
+  if (!container) return false;
+
+  if (!placesMap) {
+    placesMap = L.map(container, {
+      zoomControl: true,
+      scrollWheelZoom: false
+    }).setView([-2.5, 118.0], 5);
+
+    placesTileLayer = createReliableTileLayer(mapStyleMode).addTo(placesMap);
+
+    placesRouteLayer = L.layerGroup().addTo(placesMap);
+    placesMarkersLayer = L.layerGroup().addTo(placesMap);
+  }
+  return true;
+}
+
+function updatePlacesMapTiles() {
+  // Mode gelap/terang kini ditangani otomatis via CSS filter pada .leaflet-tile-pane
+}
+
+function refreshPlacesMapView() {
+  if (!isPlacesMapExpanded) return;
+  if (!ensurePlacesMapInitialized()) return;
+  placesMap.invalidateSize();
+  renderLeafletMarkers(true);
+}
+
+
+// ================= GARIS RUTE ITINERARY LIBURAN (v10) =================
+
+function parsePlaceItineraryOrder() {
+  try {
+    const arr = JSON.parse(window.state.settings.PlaceItinerary || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function haversineKm(c1, c2) {
+  const R = 6371;
+  const toRad = d => (d * Math.PI) / 180;
+  const dLat = toRad(c2.lat - c1.lat);
+  const dLng = toRad(c2.lng - c1.lng);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(c1.lat)) * Math.cos(toRad(c2.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function getOrderedItineraryPlaces() {
+  const places = window.state.places || [];
+  let candidates = places.filter(p => Boolean(getStoredCoords(p)));
+  if (itineraryScope === 'wishlist') {
+    const wl = candidates.filter(p => p.status === 'wishlist');
+    if (wl.length) candidates = wl;
+  }
+
+  const savedOrder = parsePlaceItineraryOrder(); // array of { id, excluded }
+  const orderIdxMap = {};
+  const excludedSet = new Set();
+  savedOrder.forEach((entry, idx) => {
+    const id = typeof entry === 'string' ? entry : entry.id;
+    orderIdxMap[id] = idx;
+    if (typeof entry === 'object' && entry.excluded) excludedSet.add(id);
+  });
+
+  const sorted = [...candidates].sort((a, b) => {
+    const ia = orderIdxMap[a.id] !== undefined ? orderIdxMap[a.id] : 9999;
+    const ib = orderIdxMap[b.id] !== undefined ? orderIdxMap[b.id] : 9999;
+    if (ia !== ib) return ia - ib;
+    return String(a.tanggal_kunjungan || '9999').localeCompare(String(b.tanggal_kunjungan || '9999'));
+  });
+
+  return sorted.map(p => ({
+    place: p,
+    coords: getStoredCoords(p),
+    included: !excludedSet.has(p.id)
+  }));
+}
+
+function buildMultiStopGoogleMapsUrl(activeStops) {
+  if (activeStops.length < 2) {
+    return activeStops[0] ? buildGoogleMapsDirectionsUrl(activeStops[0].place) : '#';
+  }
+  const fmt = s => `${s.coords.lat},${s.coords.lng}`;
+  const origin = fmt(activeStops[0]);
+  const destination = fmt(activeStops[activeStops.length - 1]);
+  const waypoints = activeStops.slice(1, -1).map(fmt).join('|');
+  let url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}`;
+  if (waypoints) url += `&waypoints=${encodeURIComponent(waypoints)}`;
+  return url;
+}
+
+function toggleItineraryMode() {
+  isItineraryMode = !isItineraryMode;
+  const btn = document.getElementById('btnToggleItinerary');
+  if (btn) {
+    btn.classList.toggle('btn-primary', isItineraryMode);
+    btn.classList.toggle('theme-soft', !isItineraryMode);
+    btn.classList.toggle('text-strong', !isItineraryMode);
+  }
+  const panel = document.getElementById('placesItineraryPanel');
+  if (panel) panel.classList.toggle('hidden', !isItineraryMode);
+
+  if (isItineraryMode && !isPlacesMapExpanded) togglePlacesMap();
+  renderLeafletMarkers(true);
+  if (isItineraryMode) showToast('🧭 Mode Rute Itinerary aktif!');
+}
+
+function setItineraryScope(scope) {
+  itineraryScope = scope;
+  renderLeafletMarkers(true);
+}
+
+async function moveItineraryStop(placeId, dir) {
+  const list = getOrderedItineraryPlaces();
+  const idx = list.findIndex(x => x.place.id === placeId);
+  const targetIdx = idx + dir;
+  if (idx < 0 || targetIdx < 0 || targetIdx >= list.length) return;
+
+  const swapped = [...list];
+  [swapped[idx], swapped[targetIdx]] = [swapped[targetIdx], swapped[idx]];
+  const payload = swapped.map(x => ({ id: x.place.id, excluded: !x.included }));
+
+  try {
+    await upsertSettingsKeys({ PlaceItinerary: JSON.stringify(payload) });
+    renderLeafletMarkers(false);
+  } catch (err) {
+    showToast('Gagal menyimpan urutan rute: ' + err.message);
+  }
+}
+
+async function toggleItineraryStopInclude(placeId) {
+  const list = getOrderedItineraryPlaces();
+  const payload = list.map(x => ({
+    id: x.place.id,
+    excluded: x.place.id === placeId ? x.included : !x.included
+  }));
+  try {
+    await upsertSettingsKeys({ PlaceItinerary: JSON.stringify(payload) });
+    renderLeafletMarkers(false);
+  } catch (err) {
+    showToast('Gagal memperbarui rute: ' + err.message);
+  }
+}
+
+function renderItineraryOverlayAndPanel() {
+  if (placesRouteLayer) placesRouteLayer.clearLayers();
+  const panel = document.getElementById('placesItineraryPanel');
+  if (!isItineraryMode) {
+    if (panel) panel.classList.add('hidden');
+    return;
+  }
+
+  const allStops = getOrderedItineraryPlaces();
+  const activeStops = allStops.filter(x => x.included);
+
+  // Draw dashed route polyline on Leaflet map
+  if (placesRouteLayer && activeStops.length >= 2) {
+    const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#DB2777';
+    const latlngs = activeStops.map(x => [x.coords.lat, x.coords.lng]);
+    L.polyline(latlngs, {
+      color: '#FFFFFF',
+      weight: 6,
+      opacity: 0.72,
+      dashArray: '8, 10',
+      lineCap: 'round'
+    }).addTo(placesRouteLayer);
+    L.polyline(latlngs, {
+      color: accentColor,
+      weight: 3.5,
+      opacity: 0.95,
+      dashArray: '8, 10',
+      lineCap: 'round'
+    }).addTo(placesRouteLayer);
+  }
+
+  // Compute total straight-line distance & total budget
+  let totalKm = 0;
+  for (let i = 1; i < activeStops.length; i++) {
+    totalKm += haversineKm(activeStops[i - 1].coords, activeStops[i].coords);
+  }
+  const totalBudget = activeStops.reduce((sum, x) => sum + Number(x.place.estimasi_biaya || 0), 0);
+
+  if (!panel) return;
+  panel.classList.remove('hidden');
+
+  const multiUrl = buildMultiStopGoogleMapsUrl(activeStops);
+  panel.innerHTML = `
+    <div class="theme-soft rounded-2xl p-3 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <p class="text-[11px] font-bold text-strong">🧭 Rencana Rute Liburan</p>
+          <p class="text-[10px] text-muted">${activeStops.length} titik • ~${totalKm.toFixed(1)} km • Est. <b class="text-accent">${formatRp(totalBudget)}</b></p>
+        </div>
+        <div class="flex gap-1 shrink-0">
+          <button type="button" onclick="setItineraryScope('wishlist')" class="text-[10px] font-bold px-2 py-1 rounded-lg ${itineraryScope === 'wishlist' ? 'btn-primary' : 'theme-card text-muted'}">Wishlist</button>
+          <button type="button" onclick="setItineraryScope('all')" class="text-[10px] font-bold px-2 py-1 rounded-lg ${itineraryScope === 'all' ? 'btn-primary' : 'theme-card text-muted'}">Semua</button>
+        </div>
+      </div>
+
+      ${allStops.length ? `
+        <div class="space-y-1.5 max-h-40 overflow-y-auto pr-0.5">
+          ${allStops.map((s, idx) => {
+            const activeNum = s.included ? activeStops.findIndex(a => a.place.id === s.place.id) + 1 : null;
+            const icon = PLACE_CATEGORY_ICONS[s.place.kategori] || '📍';
+            const sid = escapeHtml(s.place.id);
+            return `
+              <div class="theme-card-solid px-2.5 py-1.5 rounded-xl flex items-center justify-between gap-2 ${s.included ? '' : 'opacity-50'}">
+                <div class="flex items-center gap-2 min-w-0">
+                  <input type="checkbox" ${s.included ? 'checked' : ''} onchange="toggleItineraryStopInclude('${sid}')" class="w-3.5 h-3.5 accent-pink-600 shrink-0 cursor-pointer">
+                  <span class="text-[10px] font-extrabold text-accent shrink-0">${activeNum ? `Hari/Stop ${activeNum}` : '—'}</span>
+                  <span onclick="focusPlaceOnMap('${sid}', false)" class="text-[11px] font-bold text-strong truncate cursor-pointer">${icon} ${escapeHtml(s.place.nama)}</span>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  ${s.place.estimasi_biaya ? `<span class="text-[9px] font-semibold text-muted">${formatCompactRp(s.place.estimasi_biaya)}</span>` : ''}
+                  <button type="button" onclick="moveItineraryStop('${sid}', -1)" ${idx === 0 ? 'disabled' : ''} class="text-[10px] btn-soft px-1.5 py-0.5 rounded disabled:opacity-30">↑</button>
+                  <button type="button" onclick="moveItineraryStop('${sid}', 1)" ${idx === allStops.length - 1 ? 'disabled' : ''} class="text-[10px] btn-soft px-1.5 py-0.5 rounded disabled:opacity-30">↓</button>
+                </div>
+              </div>`;
+          }).join('')}
+        </div>
+      ` : '<p class="text-[10px] text-muted text-center py-1">Tambahkan minimal 2 tempat dengan pin peta untuk membuat rute.</p>'}
+
+      ${activeStops.length >= 2 ? `
+        <a href="${escapeHtml(multiUrl)}" target="_blank" rel="noopener"
+          class="btn-primary w-full py-2 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5">
+          <span>🗺️</span><span>Buka Rute Multi-Tujuan di Google Maps</span>
+        </a>
+      ` : ''}
+    </div>`;
+}
+
+function renderLeafletMarkers(shouldAutoFit = true) {
+  if (!ensurePlacesMapInitialized()) return;
+
+  placesMarkersLayer.clearLayers();
+  placeMarkersById = {};
+
+  const places = window.state.places || [];
+  const boundsPoints = [];
+  let mappedCount = 0;
+
+  places.forEach(p => {
+    const coords = getStoredCoords(p);
+    if (!coords) return;
+    mappedCount++;
+    boundsPoints.push([coords.lat, coords.lng]);
+
+    const iconEmoji = PLACE_CATEGORY_ICONS[p.kategori] || '📍';
+    const isVisited = p.status === 'visited';
+    const isActive = p.id === selectedMapPlaceId;
+    const dirHref = buildGoogleMapsDirectionsUrl(p);
+
+    const routeOrderNum = isItineraryMode
+      ? (() => {
+          const activeStops = getOrderedItineraryPlaces().filter(x => x.included);
+          const idx = activeStops.findIndex(x => x.place.id === p.id);
+          return idx >= 0 ? idx + 1 : null;
+        })()
+      : null;
+
+    const marker = L.marker([coords.lat, coords.lng], {
+      icon: createPinIcon(iconEmoji, { visited: isVisited, active: isActive, orderNum: routeOrderNum })
+    });
+
+    const popupHtml = `
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[9px] font-bold px-2 py-0.5 rounded-full ${isVisited ? 'bg-emerald-500/15 text-emerald-600' : 'theme-badge'}">
+            ${isVisited ? '✓ Sudah Pergi' : '✨ Wishlist'}
+          </span>
+          ${p.estimasi_biaya ? `<span class="text-[10px] font-bold text-accent">${formatCompactRp(p.estimasi_biaya)}</span>` : ''}
+        </div>
+        <p class="font-bold text-xs text-strong leading-snug">${iconEmoji} ${escapeHtml(p.nama)}</p>
+        ${p.lokasi ? `<p class="text-[10px] text-muted">📍 ${escapeHtml(p.lokasi)}</p>` : ''}
+        <a href="${escapeHtml(dirHref)}" target="_blank" rel="noopener"
+          class="inline-flex items-center justify-center gap-1 w-full py-1.5 px-2.5 rounded-xl text-[10px] font-bold text-white mt-1"
+          style="background: var(--hero-grad); text-decoration:none;">
+          🧭 Rute Google Maps
+        </a>
+      </div>`;
+
+    marker.bindPopup(popupHtml, { closeButton: true, autoPanPaddingTopLeft: [16, 16], autoPanPaddingBottomRight: [16, 75] });
+    marker.on('click', () => {
+      selectedMapPlaceId = p.id;
+      renderItineraryOverlayAndPanel();
+  updateMapOverlayAndChips(mappedCount);
+      highlightActiveMarker();
+    });
+
+    marker.addTo(placesMarkersLayer);
+    placeMarkersById[p.id] = { marker, coords, place: p };
+  });
+
+  updateMapOverlayAndChips(mappedCount);
+
+  if (shouldAutoFit) {
+    if (selectedMapPlaceId && placeMarkersById[selectedMapPlaceId]) {
+      const target = placeMarkersById[selectedMapPlaceId];
+      placesMap.setView([target.coords.lat, target.coords.lng], 14, { animate: false });
+    } else if (boundsPoints.length === 1) {
+      placesMap.setView(boundsPoints[0], 13, { animate: false });
+    } else if (boundsPoints.length > 1) {
+      placesMap.fitBounds(L.latLngBounds(boundsPoints), {
+        paddingTopLeft: [34, 34],
+        paddingBottomRight: [34, 78],
+        maxZoom: 14
+      });
+    } else {
+      placesMap.setView([-2.5, 118.0], 4, { animate: false });
+    }
+  }
+}
+
+function highlightActiveMarker() {
+  Object.entries(placeMarkersById).forEach(([id, entry]) => {
+    const p = entry.place;
+    const iconEmoji = PLACE_CATEGORY_ICONS[p.kategori] || '📍';
+    const routeOrderNum = isItineraryMode
+      ? (() => {
+          const activeStops = getOrderedItineraryPlaces().filter(x => x.included);
+          const idx = activeStops.findIndex(x => x.place.id === p.id);
+          return idx >= 0 ? idx + 1 : null;
+        })()
+      : null;
+    entry.marker.setIcon(createPinIcon(iconEmoji, {
+      visited: p.status === 'visited',
+      active: id === selectedMapPlaceId,
+      orderNum: routeOrderNum
+    }));
+  });
+}
+
+function fitAllPlacesOnMap() {
+  selectedMapPlaceId = null;
+  if (!isPlacesMapExpanded) togglePlacesMap();
+  if (!ensurePlacesMapInitialized()) return;
+
+  placesMap.closePopup();
+  highlightActiveMarker();
+
+  const entries = Object.values(placeMarkersById);
+  const points = entries.map(e => [e.coords.lat, e.coords.lng]);
+  updateMapOverlayAndChips(points.length);
+
+  if (points.length === 1) {
+    placesMap.flyTo(points[0], 13, { duration: 0.7 });
+  } else if (points.length > 1) {
+    placesMap.flyToBounds(L.latLngBounds(points), {
+      paddingTopLeft: [34, 34],
+      paddingBottomRight: [34, 78],
+      maxZoom: 14,
+      duration: 0.8
+    });
+  } else {
+    placesMap.flyTo([-2.5, 118.0], 4, { duration: 0.6 });
+  }
+}
+
+function focusPlaceOnMap(placeId, shouldScroll = false) {
+  selectedMapPlaceId = placeId;
+  if (!isPlacesMapExpanded) togglePlacesMap();
+  if (shouldScroll) {
+    document.getElementById('placesMapSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  if (!ensurePlacesMapInitialized()) return;
+  placesMap.invalidateSize();
+
+  const entry = placeMarkersById[placeId];
+  highlightActiveMarker();
+  updateMapOverlayAndChips(Object.keys(placeMarkersById).length);
+
+  if (entry) {
+    placesMap.flyTo([entry.coords.lat, entry.coords.lng], 14, { duration: 0.75 });
+    setTimeout(() => entry.marker.openPopup(), 450);
+  } else {
+    const p = (window.state.places || []).find(x => x.id === placeId);
+    if (p) {
+      showToast('Mencari titik lokasi di peta... 🔍');
+      geocodePlaceQuery(buildGeoQuery(p) || p.lokasi).then(async (coords) => {
+        if (!coords) {
+          showToast('Titik belum ketemu — ketuk ✏️ Edit untuk tandai manual di peta!');
+          return;
+        }
+        p.lat = coords.lat;
+        p.lng = coords.lng;
+        if (window.sb && window.state.session) {
+          try { await window.sb.from('places').update({ lat: coords.lat, lng: coords.lng }).eq('id', p.id); } catch (_) {}
+        }
+        renderLeafletMarkers(false);
+        focusPlaceOnMap(placeId, false);
+      });
+    }
+  }
+}
+
+function updateMapOverlayAndChips(mappedCount) {
+  const places = window.state.places || [];
+  const titleEl = document.getElementById('mapActiveTitle');
+  const locEl = document.getElementById('mapActiveLoc');
+  const dirLink = document.getElementById('mapDirectionsBtn');
+  const fitAllBtn = document.getElementById('mapFitAllBtn');
+  const chipsEl = document.getElementById('mapPlaceChips');
+
+  const activePlace = selectedMapPlaceId ? places.find(p => p.id === selectedMapPlaceId) : null;
+
+  if (activePlace) {
+    const icon = PLACE_CATEGORY_ICONS[activePlace.kategori] || '📍';
+    if (titleEl) titleEl.innerText = `${icon} ${activePlace.nama}`;
+    if (locEl) locEl.innerText = activePlace.lokasi || activePlace.kategori || 'Destinasi Kita';
+    if (dirLink) {
+      dirLink.href = buildGoogleMapsDirectionsUrl(activePlace);
+      dirLink.classList.remove('hidden');
+    }
+    if (fitAllBtn) fitAllBtn.classList.remove('hidden');
+  } else {
+    if (titleEl) {
+      titleEl.innerText = places.length
+        ? `🗺️ Semua Destinasi Kita (${mappedCount}/${places.length} pin)`
+        : '🗺️ Peta Petualangan Kita';
+    }
+    if (locEl) {
+      locEl.innerText = places.length
+        ? 'Ketuk pin di peta untuk detail & rute Google Maps'
+        : 'Tambahkan tempat pertama agar pin muncul di peta!';
+    }
+    if (dirLink) dirLink.classList.add('hidden');
+    if (fitAllBtn) fitAllBtn.classList.add('hidden');
+  }
+
+  if (chipsEl) {
+    if (!places.length) {
+      chipsEl.innerHTML = '';
+      chipsEl.classList.add('hidden');
+    } else {
+      chipsEl.classList.remove('hidden');
+      const allChip = `
+        <button type="button" onclick="fitAllPlacesOnMap()"
+          class="map-pin-chip ${selectedMapPlaceId === null ? 'active' : ''} text-[11px] font-bold px-3 py-1.5 rounded-full active:scale-95">
+          🌐 Semua (${places.length})
+        </button>`;
+      const itemChips = places.map(p => {
+        const active = p.id === selectedMapPlaceId;
+        const icon = PLACE_CATEGORY_ICONS[p.kategori] || '📍';
+        return `
+          <button type="button" onclick="focusPlaceOnMap('${escapeHtml(p.id)}', false)"
+            class="map-pin-chip ${active ? 'active' : ''} text-[11px] font-semibold px-3 py-1.5 rounded-full active:scale-95">
+            ${icon} ${escapeHtml(p.nama)}
+          </button>`;
+      }).join('');
+      chipsEl.innerHTML = allChip + itemChips;
+    }
+  }
+}
+
+function togglePlacesMap() {
+  isPlacesMapExpanded = !isPlacesMapExpanded;
+  const body = document.getElementById('placesMapBody');
+  const btn = document.getElementById('btnTogglePlacesMap');
+  if (body) body.classList.toggle('hidden', !isPlacesMapExpanded);
+  if (btn) btn.innerText = isPlacesMapExpanded ? 'Tutup Peta ▲' : 'Buka Peta ▼';
+  if (isPlacesMapExpanded) {
+    setTimeout(() => refreshPlacesMapView(), 120);
+  }
+}
+
+// ================= FILTER & RENDER PLACES =================
+
+function setPlaceStatusFilter(status) {
+  window.state.placeStatusFilter = status;
+  ['all', 'wishlist', 'visited'].forEach(s => {
+    document.getElementById(`filterPlace_${s}`)?.classList.toggle('active', s === status);
+  });
+  renderPlaces();
+}
+
+function setPlaceCategoryFilter(cat) {
+  window.state.placeCategoryFilter = cat;
+  renderPlaces();
+}
+
+function renderPlaceCategoryChips() {
+  const wrap = document.getElementById('placeCategoryChips');
+  if (!wrap) return;
+  const current = window.state.placeCategoryFilter || 'all';
+  wrap.innerHTML = PLACE_CATEGORIES.map(c => `
+    <button type="button" onclick="setPlaceCategoryFilter('${escapeHtml(c.id)}')"
+      class="cat-chip ${current === c.id ? 'active' : ''} text-[11px] font-bold px-3.5 py-2 rounded-full active:scale-95">
+      ${c.icon} ${c.label}
+    </button>
+  `).join('');
+}
+
+function renderPlaces() {
+  const places = window.state.places || [];
+  const s = window.state.settings || {};
+  const p1 = s.Partner1 || 'Aku';
+  const p2 = s.Partner2 || 'Kamu';
+
+  const wishlistList = places.filter(p => p.status === 'wishlist');
+  const visitedList = places.filter(p => p.status === 'visited');
+  const wishlistBudget = wishlistList.reduce((sum, p) => sum + Number(p.estimasi_biaya || 0), 0);
+
+  const setText = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+  setText('passportCoupleLabel', `${p1} ✈️ ${p2}`);
+  setText('placeCountWishlist', wishlistList.length);
+  setText('placeCountVisited', visitedList.length);
+  setText('placeBudgetWishlist', formatCompactRp(wishlistBudget));
+
+  renderPlaceCategoryChips();
+
+  // Render peta multi-pin jika tab places sedang terbuka (atau siapkan datanya)
+  if (window.state.currentTab === 'places' && isPlacesMapExpanded) {
+    setTimeout(() => {
+      refreshPlacesMapView();
+      geocodeMissingPlacesInBackground();
+    }, 60);
+  } else {
+    updateMapOverlayAndChips(places.filter(p => !!getStoredCoords(p)).length);
+    geocodeMissingPlacesInBackground();
+  }
+
+  // Preview Tiket di Beranda
+  const homePlaceEl = document.getElementById('homeNextPlace');
+  if (homePlaceEl) {
+    const nextWishlist = wishlistList[0] || places[0];
+    if (nextWishlist) {
+      const imgUrl = getCachedMediaUrl(nextWishlist.foto_url);
+      const catIcon = PLACE_CATEGORY_ICONS[nextWishlist.kategori] || '📍';
+      homePlaceEl.innerHTML = `
+        <div onclick="switchTab('places')" class="travel-ticket px-4 py-3.5 rounded-3xl flex items-center gap-3.5 cursor-pointer active:scale-[0.98] transition shadow-sm">
+          <div class="w-14 h-14 rounded-2xl overflow-hidden theme-soft flex items-center justify-center text-2xl shrink-0">
+            ${imgUrl ? `<img src="${imgUrl}" class="w-full h-full object-cover" alt="Place">` : catIcon}
+          </div>
+          <div class="flex-1 min-w-0 border-l border-dashed border-theme pl-3">
+            <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full ${nextWishlist.status === 'visited' ? 'bg-emerald-500/15 text-emerald-500' : 'theme-badge'} mb-1">
+              ${nextWishlist.status === 'visited' ? '✓ Sudah Dikunjungi' : '🎫 Next Date Wishlist'}
+            </span>
+            <h4 class="text-sm font-bold text-strong truncate">${escapeHtml(nextWishlist.nama)}</h4>
+            <p class="text-[11px] text-muted truncate">📍 ${escapeHtml(nextWishlist.lokasi || nextWishlist.kategori)}${nextWishlist.estimasi_biaya ? ' • ' + formatRp(nextWishlist.estimasi_biaya) : ''}</p>
+          </div>
+          <span class="text-accent text-base font-bold shrink-0">→</span>
+        </div>`;
+    } else {
+      homePlaceEl.innerHTML = `
+        <div onclick="openPlaceModal()" class="travel-ticket px-5 py-4 rounded-3xl flex items-center gap-3.5 cursor-pointer active:scale-[0.98] transition shadow-sm">
+          <div class="w-12 h-12 rounded-2xl theme-soft flex items-center justify-center text-2xl shrink-0">✈️</div>
+          <div class="flex-1 min-w-0 border-l border-dashed border-theme pl-3">
+            <p class="text-xs font-bold text-strong">Mau jalan-jalan ke mana next date?</p>
+            <p class="text-[11px] text-muted mt-0.5">Ketuk untuk catat kafe lucu atau destinasi impian kita!</p>
+          </div>
+          <span class="text-accent text-lg font-bold">+</span>
+        </div>`;
+    }
+  }
+
+  // Filter daftar destinasi
+  const filtered = places.filter(p => {
+    if (window.state.placeStatusFilter !== 'all' && p.status !== window.state.placeStatusFilter) return false;
+    if (window.state.placeCategoryFilter !== 'all' && p.kategori !== window.state.placeCategoryFilter) return false;
+    return true;
+  });
+
+  const listEl = document.getElementById('placesList');
+  if (!listEl) return;
+
+  if (!filtered.length) {
+    listEl.innerHTML = `
+      <div class="theme-card p-6 rounded-[2rem] text-center space-y-4 shadow-sm">
+        <div class="w-16 h-16 rounded-3xl theme-soft mx-auto flex items-center justify-center text-3xl animate-float">🧳✨</div>
+        <div class="space-y-1">
+          <p class="font-serif-romantic text-base font-bold text-strong">Paspor Jalan-Jalan Masih Kosong</p>
+          <p class="text-[11px] text-muted leading-relaxed">Yuk isi wishlist kencan pertama kita! Pilih ide cepat di bawah atau klik <b>+ Tambah</b>.</p>
+        </div>
+        <div class="flex flex-wrap justify-center gap-1.5 pt-1">
+          ${QUICK_DATE_IDEAS.map(idea => `
+            <button type="button" onclick="quickAddPlaceIdea('${escapeHtml(idea.nama)}', '${escapeHtml(idea.kategori)}')"
+              class="btn-soft text-[11px] font-semibold px-3 py-1.5 rounded-full active:scale-95 transition">
+              ${idea.icon} ${escapeHtml(idea.nama)}
+            </button>
+          `).join('')}
+        </div>
+      </div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(p => {
+    const imgUrl = getCachedMediaUrl(p.foto_url);
+    const catMeta = getCategoryMeta(p.kategori);
+    const isVisited = p.status === 'visited';
+    const safeId = escapeHtml(p.id);
+    const dirHref = buildGoogleMapsDirectionsUrl(p);
+    const mapsHref = buildGoogleMapsSearchUrl(p);
+    const hasPin = !!getStoredCoords(p);
+
+    return `
+      <div class="boarding-card rounded-[1.85rem]">
+        ${imgUrl ? `
+          <div class="relative h-40 w-full overflow-hidden">
+            <img src="${imgUrl}" loading="lazy" class="w-full h-full object-cover" alt="${escapeHtml(p.nama)}">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent"></div>
+            <span class="absolute top-3 left-3 text-[10px] font-bold px-2.5 py-1 rounded-full bg-white/90 text-gray-800 backdrop-blur-md shadow-sm">
+              ${catMeta.icon} ${escapeHtml(p.kategori || 'Destinasi')}
+            </span>
+            ${isVisited
+              ? `<span class="visited-stamp absolute top-3 right-3 text-[9px] font-extrabold px-2.5 py-1 rounded-lg">✓ VISITED</span>`
+              : `<span class="absolute top-3 right-3 text-[10px] font-bold px-2.5 py-1 rounded-full bg-pink-500/90 text-white backdrop-blur-md">✨ Wishlist</span>`
+            }
+            <div class="absolute bottom-3 left-4 right-4 text-white">
+              <h4 class="font-serif-romantic text-lg font-bold leading-tight drop-shadow truncate">${escapeHtml(p.nama)}</h4>
+              ${p.lokasi ? `<p class="text-[11px] text-white/90 truncate mt-0.5">📍 ${escapeHtml(p.lokasi)}</p>` : ''}
+            </div>
+          </div>
+        ` : `
+          <div class="${catMeta.coverClass} relative px-4 pt-4 pb-3.5 overflow-hidden">
+            <span class="absolute -right-2 -bottom-3 text-6xl opacity-20 select-none pointer-events-none">${catMeta.icon}</span>
+            <div class="flex justify-between items-start gap-2 relative z-10">
+              <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-white/80 text-strong backdrop-blur-sm">
+                ${catMeta.icon} ${escapeHtml(p.kategori || 'Destinasi')}
+              </span>
+              ${isVisited
+                ? `<span class="visited-stamp text-[9px] font-extrabold px-2.5 py-1 rounded-lg">✓ VISITED</span>`
+                : `<span class="text-[10px] font-bold theme-badge px-2.5 py-1 rounded-full">✨ Mau Pergi</span>`
+              }
+            </div>
+            <div class="mt-3 relative z-10 pr-10">
+              <h4 class="font-serif-romantic text-lg font-bold text-strong leading-tight truncate">${escapeHtml(p.nama)}</h4>
+              ${p.lokasi ? `<p class="text-[11px] text-muted truncate mt-0.5">📍 ${escapeHtml(p.lokasi)}</p>` : ''}
+            </div>
+          </div>
+        `}
+
+        <div class="p-4 space-y-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${p.estimasi_biaya ? `<span class="text-[10px] font-bold theme-soft text-strong px-2.5 py-1 rounded-full">💰 ${formatRp(p.estimasi_biaya)}</span>` : ''}
+            ${p.tanggal_kunjungan ? `<span class="text-[10px] font-semibold theme-soft text-muted px-2.5 py-1 rounded-full">📅 ${formatPrettyDate(p.tanggal_kunjungan)}</span>` : ''}
+            ${isVisited && p.rating ? `<span class="text-[11px] font-bold bg-amber-400/15 text-amber-500 px-2.5 py-0.5 rounded-full">${renderStars(p.rating)}</span>` : ''}
+            ${hasPin ? `<span class="text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 px-2 py-0.5 rounded-full">📌 Di Peta</span>` : ''}
+            ${p.oleh ? `<span class="text-[10px] text-muted px-1.5 py-0.5">oleh ${escapeHtml(p.oleh)}</span>` : ''}
+          </div>
+
+          ${p.catatan ? `
+            <div class="theme-soft px-3 py-2 rounded-2xl">
+              <p class="font-handwriting text-lg text-strong leading-snug">"${escapeHtml(p.catatan)}"</p>
+            </div>
+          ` : ''}
+
+          <div class="boarding-divider pt-3 flex items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="focusPlaceOnMap('${safeId}', true)" class="text-[11px] btn-soft px-2.5 py-1.5 rounded-xl font-bold active:scale-95 transition">📍 Peta</button>
+              <a href="${escapeHtml(dirHref)}" target="_blank" rel="noopener" class="text-[11px] btn-soft px-2.5 py-1.5 rounded-xl font-bold active:scale-95 transition">🧭 Rute</a>
+              ${p.maps_url ? `<a href="${escapeHtml(mapsHref)}" target="_blank" rel="noopener" class="text-[11px] theme-soft text-muted px-2 py-1.5 rounded-xl font-semibold">🔗</a>` : ''}
+              ${!isVisited ? `<button type="button" onclick="quickMarkVisited('${safeId}')" class="text-[11px] bg-emerald-500/15 text-emerald-600 px-2.5 py-1.5 rounded-xl font-bold active:scale-95 transition">✓ Pergi</button>` : ''}
+            </div>
+            <div class="flex gap-1.5 shrink-0">
+              <button type="button" onclick="openPlaceModal('${safeId}')" class="text-[11px] btn-soft px-2.5 py-1.5 rounded-xl" title="Edit">✏️</button>
+              <button type="button" onclick="deletePlace('${safeId}')" class="text-[11px] bg-rose-500/10 text-rose-500 px-2.5 py-1.5 rounded-xl" title="Hapus">🗑️</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ================= QUICK IDEA & DATE ROULETTE =================
+
+function quickAddPlaceIdea(nama, kategori) {
+  openPlaceModal();
+  document.getElementById('placeNama').value = nama;
+  document.getElementById('placeKategori').value = kategori;
+  setTimeout(() => document.getElementById('placeLokasi')?.focus(), 120);
+}
+
+function openDateRoulette() {
+  const wishlist = (window.state.places || []).filter(p => p.status === 'wishlist');
+  if (!wishlist.length) {
+    showToast('Tambah minimal 1 tempat di Wishlist dulu ya 🗺️');
+    openPlaceModal();
+    return;
+  }
+  const m = document.getElementById('dateRouletteModal');
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+  spinDateRoulette();
+}
+
+function closeDateRoulette() {
+  clearInterval(rouletteTimer);
+  const m = document.getElementById('dateRouletteModal');
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+}
+
+function spinDateRoulette() {
+  const wishlist = (window.state.places || []).filter(p => p.status === 'wishlist');
+  if (!wishlist.length) return;
+
+  const iconEl = document.getElementById('rouletteIcon');
+  const nameEl = document.getElementById('rouletteName');
+  const locEl = document.getElementById('rouletteLoc');
+  const actionsEl = document.getElementById('rouletteActions');
+  if (actionsEl) actionsEl.classList.add('opacity-40', 'pointer-events-none');
+
+  clearInterval(rouletteTimer);
+  let ticks = 0;
+  const maxTicks = wishlist.length === 1 ? 4 : 14;
+
+  rouletteTimer = setInterval(() => {
+    const pick = wishlist[Math.floor(Math.random() * wishlist.length)];
+    currentRoulettePlaceId = pick.id;
+    if (iconEl) iconEl.innerText = PLACE_CATEGORY_ICONS[pick.kategori] || '📍';
+    if (nameEl) nameEl.innerText = pick.nama;
+    if (locEl) locEl.innerText = pick.lokasi ? `📍 ${pick.lokasi}` : pick.kategori;
+    ticks++;
+
+    if (ticks >= maxTicks) {
+      clearInterval(rouletteTimer);
+      if (actionsEl) actionsEl.classList.remove('opacity-40', 'pointer-events-none');
+      const dirBtn = document.getElementById('rouletteDirBtn');
+      if (dirBtn) dirBtn.href = buildGoogleMapsDirectionsUrl(pick);
+      triggerHeartBurst(['🎲', '✨', '💖', '🗺️']);
+    }
+  }, 85);
+}
+
+function viewRouletteOnMap() {
+  if (!currentRoulettePlaceId) return;
+  closeDateRoulette();
+  focusPlaceOnMap(currentRoulettePlaceId, true);
+}
+
+// ================= MODAL TAMBAH/EDIT + INTERACTIVE PIN PICKER =================
+
+function updatePickerCoordBadge() {
+  const badge = document.getElementById('placeCoordBadge');
+  if (!badge) return;
+  if (tempPlaceLat !== null && tempPlaceLng !== null) {
+    badge.innerText = `📌 Pin: ${tempPlaceLat.toFixed(5)}, ${tempPlaceLng.toFixed(5)}`;
+    badge.classList.remove('hidden');
+  } else {
+    badge.classList.add('hidden');
+  }
+}
+
+function ensurePickerMapInitialized() {
+  if (typeof L === 'undefined') return false;
+  const container = document.getElementById('placePickerMap');
+  if (!container) return false;
+
+  if (!pickerMap) {
+    pickerMap = L.map(container, { zoomControl: true }).setView([-2.5, 118.0], 5);
+    pickerTileLayer = createReliableTileLayer(mapStyleMode).addTo(pickerMap);
+
+    pickerMap.on('click', (ev) => {
+      setPickerPin(ev.latlng.lat, ev.latlng.lng, false);
+    });
+  }
+  return true;
+}
+
+function setPickerPin(lat, lng, flyToPin = true) {
+  tempPlaceLat = Number(lat);
+  tempPlaceLng = Number(lng);
+  updatePickerCoordBadge();
+  if (!ensurePickerMapInitialized()) return;
+
+  if (!pickerMarker) {
+    pickerMarker = L.marker([tempPlaceLat, tempPlaceLng], {
+      draggable: true,
+      icon: createPinIcon('📍', { picker: true })
+    }).addTo(pickerMap);
+    pickerMarker.on('dragend', () => {
+      const pos = pickerMarker.getLatLng();
+      tempPlaceLat = pos.lat;
+      tempPlaceLng = pos.lng;
+      updatePickerCoordBadge();
+    });
+  } else {
+    pickerMarker.setLatLng([tempPlaceLat, tempPlaceLng]);
+  }
+
+  if (flyToPin) {
+    pickerMap.setView([tempPlaceLat, tempPlaceLng], 14, { animate: true });
+  }
+}
+
+async function openPlacePickerMap(autoSearch = true) {
+  const wrap = document.getElementById('placePickerMapWrap');
+  if (!wrap) return;
+  wrap.classList.remove('hidden');
+
+  if (!ensurePickerMapInitialized()) return;
+  setTimeout(() => pickerMap.invalidateSize(), 100);
+
+  // Prioritas 1: Link Google Maps yang baru ditempel user
+  const rawUrl = document.getElementById('placeMapsUrl')?.value.trim();
+  const fromUrl = extractLatLngFromMapsUrl(rawUrl);
+  if (fromUrl) {
+    setPickerPin(fromUrl.lat, fromUrl.lng, true);
+    showToast('Koordinat terdeteksi dari link Google Maps 📌');
+    return;
+  }
+
+  // Prioritas 2: Cari dari nama & lokasi jika diminta
+  if (autoSearch) {
+    const nama = document.getElementById('placeNama')?.value.trim();
+    const lokasi = document.getElementById('placeLokasi')?.value.trim();
+    const q = `${nama || ''} ${lokasi || ''}`.trim();
+    if (q) {
+      showToast('Mencari lokasi di peta... 🔍');
+      let found = await geocodePlaceQuery(q);
+      if (!found && lokasi) found = await geocodePlaceQuery(lokasi);
+      if (found) {
+        setPickerPin(found.lat, found.lng, true);
+        showToast('Ketemu! Geser atau ketuk peta untuk sesuaikan pin 📌');
+        return;
+      } else {
+        showToast('Tidak ketemu otomatis — ketuk langsung titiknya di peta ya!');
+      }
+    }
+  }
+
+  if (tempPlaceLat !== null && tempPlaceLng !== null) {
+    setPickerPin(tempPlaceLat, tempPlaceLng, true);
+  }
+}
+
+function openPlaceModal(editId = '', forceVisited = false) {
+  closeQuickAddSheet();
+  tempPlaceFile = null;
+  tempPlaceExistingPath = '';
+  tempPlaceRating = 0;
+  tempPlaceLat = null;
+  tempPlaceLng = null;
+
+  document.getElementById('placeForm').reset();
+  document.getElementById('editPlaceId').value = editId;
+
+  const pickerWrap = document.getElementById('placePickerMapWrap');
+  if (pickerWrap) pickerWrap.classList.add('hidden');
+  if (pickerMarker && pickerMap) {
+    pickerMap.removeLayer(pickerMarker);
+    pickerMarker = null;
+  }
+
+  const previewBox = document.getElementById('placePhotoPreview');
+  previewBox.innerHTML = '<span class="text-xs text-muted">📷 Tambah foto tempat (opsional)</span>';
+
+  if (editId) {
+    const p = window.state.places.find(x => x.id === editId);
+    if (!p) return;
+    document.getElementById('placeModalTitle').innerText = forceVisited ? 'Yeay! Stempel Paspor Baru 🎉' : 'Edit Destinasi 🗺️';
+    document.getElementById('placeNama').value = p.nama || '';
+    document.getElementById('placeLokasi').value = p.lokasi || '';
+    document.getElementById('placeMapsUrl').value = p.maps_url || '';
+    document.getElementById('placeKategori').value = p.kategori || 'Kafe & Kuliner';
+    document.getElementById('placeStatus').value = forceVisited ? 'visited' : (p.status || 'wishlist');
+    document.getElementById('placeTanggal').value = forceVisited && !p.tanggal_kunjungan
+      ? new Date().toISOString().slice(0, 10)
+      : cleanDate(p.tanggal_kunjungan);
+    document.getElementById('placeBiaya').value = p.estimasi_biaya ? Number(p.estimasi_biaya).toLocaleString('id-ID') : '';
+    document.getElementById('placeCatatan').value = p.catatan || '';
+    tempPlaceRating = forceVisited && !p.rating ? 5 : Number(p.rating || 0);
+    tempPlaceExistingPath = p.foto_url || '';
+
+    const coords = getStoredCoords(p);
+    if (coords) {
+      tempPlaceLat = coords.lat;
+      tempPlaceLng = coords.lng;
+    }
+
+    const imgUrl = getCachedMediaUrl(p.foto_url);
+    if (imgUrl) {
+      previewBox.innerHTML = `<img src="${imgUrl}" class="w-full h-full object-cover rounded-xl">`;
+    }
+  } else {
+    document.getElementById('placeModalTitle').innerText = 'Tambah Destinasi Jalan-Jalan 🗺️';
+    document.getElementById('placeStatus').value = 'wishlist';
+  }
+
+  updatePickerCoordBadge();
+  togglePlaceRatingVisibility();
+  renderPlaceRatingButtons();
+
+  const m = document.getElementById('placeModal');
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+}
+
+function quickMarkVisited(id) { openPlaceModal(id, true); }
+
+function closePlaceModal() {
+  const m = document.getElementById('placeModal');
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+}
+
+function togglePlaceRatingVisibility() {
+  const status = document.getElementById('placeStatus').value;
+  document.getElementById('placeRatingGroup').classList.toggle('hidden', status !== 'visited');
+}
+
+function setPlaceRating(r) {
+  tempPlaceRating = r;
+  renderPlaceRatingButtons();
+}
+
+function renderPlaceRatingButtons() {
+  const el = document.getElementById('placeStarButtons');
+  if (!el) return;
+  el.innerHTML = [1, 2, 3, 4, 5].map(i => `
+    <button type="button" onclick="setPlaceRating(${i})" class="text-2xl transition active:scale-90 ${i <= tempPlaceRating ? 'text-amber-400' : 'text-muted/40'}">★</button>
+  `).join('');
+}
+
+function handlePlacePhotoChange(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  tempPlaceFile = file;
+  const url = URL.createObjectURL(file);
+  document.getElementById('placePhotoPreview').innerHTML = `<img src="${url}" class="w-full h-full object-cover rounded-xl">`;
+}
+
+async function savePlace(e) {
+  e.preventDefault();
+  const editId = document.getElementById('editPlaceId').value;
+  const nama = document.getElementById('placeNama').value.trim();
+  if (!nama) return showToast('Masukkan nama tempat dulu ya!');
+
+  const btn = document.getElementById('btnSavePlace');
+  btn.disabled = true;
+  btn.innerText = 'Menyimpan...';
+
+  try {
+    let fotoPath = tempPlaceExistingPath;
+    if (tempPlaceFile) {
+      fotoPath = await uploadMedia(tempPlaceFile, 'places', { maxDim: 1080, quality: 0.8 });
+      if (tempPlaceExistingPath) await deleteMedia(tempPlaceExistingPath);
+    }
+
+    const lokasi = document.getElementById('placeLokasi').value.trim();
+    const maps_url = document.getElementById('placeMapsUrl').value.trim();
+
+    // Tentukan koordinat: pin manual -> link Google Maps -> auto geocode
+    let lat = tempPlaceLat;
+    let lng = tempPlaceLng;
+    if (lat === null || lng === null) {
+      const fromUrl = extractLatLngFromMapsUrl(maps_url);
+      if (fromUrl) {
+        lat = fromUrl.lat;
+        lng = fromUrl.lng;
+      } else {
+        const auto = await geocodePlaceQuery(`${nama} ${lokasi}`.trim()) || (lokasi ? await geocodePlaceQuery(lokasi) : null);
+        if (auto) {
+          lat = auto.lat;
+          lng = auto.lng;
+        }
+      }
+    }
+
+    const status = document.getElementById('placeStatus').value;
+    const basePayload = {
+      nama,
+      lokasi,
+      maps_url,
+      kategori: document.getElementById('placeKategori').value,
+      status,
+      tanggal_kunjungan: document.getElementById('placeTanggal').value || null,
+      estimasi_biaya: parseCurrency(document.getElementById('placeBiaya').value),
+      rating: status === 'visited' ? tempPlaceRating : 0,
+      catatan: document.getElementById('placeCatatan').value.trim(),
+      foto_url: fotoPath,
+      oleh: getCurrentActorName()
+    };
+
+    const fullPayload = { ...basePayload, lat, lng };
+
+    // Simpan (fallback tanpa lat/lng jika user belum menjalankan ALTER TABLE)
+    const runSave = async (dataObj) => {
+      if (editId) return window.sb.from('places').update(dataObj).eq('id', editId).select('id').single();
+      return window.sb.from('places').insert(dataObj).select('id').single();
+    };
+
+    let res = await runSave(fullPayload);
+    if (res.error && /column .*?(lat|lng)/i.test(res.error.message || '')) {
+      res = await runSave(basePayload);
+    }
+    if (res.error) throw res.error;
+
+    // Kembali tampilkan SEMUA pin agar langsung terlihat bareng destinasi lain
+    selectedMapPlaceId = null;
+
+    closePlaceModal();
+    await loadAllData(true);
+    showToast(status === 'visited' ? 'Stempel paspor jalan-jalan tersimpan! 🎉' : 'Masuk peta & wishlist jalan-jalan! 🗺️');
+    if (status === 'visited') triggerHeartBurst(['🛂', '✈️', '💖', '✨']);
+  } catch (err) {
+    console.error(err);
+    showToast('Gagal menyimpan tempat: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerText = 'Simpan Destinasi';
+  }
+}
+
+async function deletePlace(id) {
+  const place = window.state.places.find(p => p.id === id);
+  if (!confirm(`Hapus "${place?.nama || 'tempat ini'}" dari daftar jalan-jalan?`)) return;
+  try {
+    const { error } = await window.sb.from('places').delete().eq('id', id);
+    if (error) throw error;
+    if (place?.foto_url) await deleteMedia(place.foto_url);
+    if (selectedMapPlaceId === id) selectedMapPlaceId = null;
+    showToast('Destinasi dihapus');
+    await loadAllData(true);
+  } catch (err) {
+    showToast('Gagal menghapus: ' + err.message);
+  }
+}

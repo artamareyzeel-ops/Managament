@@ -1,0 +1,829 @@
+// ============================================================================
+// MODUL EXTRAS v10 — CHIBI HIDUP, SCRAPBOOK WASHI TAPE, MINI VINYL OUR SONG,
+// KAPSUL WAKTU (TIME CAPSULE) & KALENDER MOMEN + MENSIVERSARY
+// ============================================================================
+
+const TAPE_STYLES = [
+  { id: 'pastel', label: '🌸 Polos' },
+  { id: 'polka', label: '🫧 Polkadot' },
+  { id: 'gingham', label: '🎀 Kotak' },
+  { id: 'stripes', label: '🍬 Garis' },
+  { id: 'ribbon', label: '✨ Pita' }
+];
+
+const NOTE_STICKERS = ['💌', '🎀', '🧸', '🌸', '🍓', '🦋', '💍', '✨'];
+
+const MOOD_TO_CHIBI_DIGIT = {
+  '🥰 Bahagia': '1',
+  '💌 Kangen': '0',
+  '💖 Semangat': '5',
+  '🥹 Butuh Peluk': '0',
+  '☕ Santai': '3',
+  '🍜 Laper': '3',
+  '😴 Ngantuk': '4',
+  '💼 Lagi Sibuk': '7'
+};
+
+const CHIBI_DIALOGUES = {
+  '🥰 Bahagia': [
+    'Yeay, hari ini lagi bahagia banget! Jangan lupa senyum terus ya 💕',
+    'Aura bahagianya sampai sini nih ✨ Semoga hari kita selalu manis!',
+    'Lagi happy gini enak buat nabung dikit atau foto lucu berdua 📸'
+  ],
+  '💌 Kangen': [
+    'Kangen banget yaa... sini peluk virtual dulu yang erat! 🤗💖',
+    'Kalau lagi kangen, coba buka Album Kenangan kita yuk 📸',
+    'Sabar ya, sebentar lagi ketemu! Kirim peluk ke pasangan yuk 💌'
+  ],
+  '💖 Semangat': [
+    'Semangat terus hari ini! Impian kita makin dekat tiap langkahnya 🚀',
+    'Keren banget energinya hari ini! Jangan lupa minum air putih ya 💧✨',
+    'Pelan-pelan tapi pasti, kita wujudkan semua rencana masa depan! 💍'
+  ],
+  '🥹 Butuh Peluk': [
+    'Sini-sini peluk hangat dulu 🤗 Semua bakal baik-baik aja ya sayang!',
+    'Capek ya hari ini? Istirahat sebentar, kamu sudah hebat banget 💖',
+    'Peluk jauh dari ruang kita berdua — semangat pelan-pelan ya 🤍'
+  ],
+  '☕ Santai': [
+    'Waktunya ngopi santai sambil lihat wishlist jalan-jalan kita ☕🗺️',
+    'Hari yang tenang paling enak dinikmati bareng lagu favorit 🎵',
+    'Santai dulu yuk, nikmati momen kecil hari ini ✨'
+  ],
+  '🍜 Laper': [
+    'Laper nih! Mau jajan apa hari ini? Cek daftar kafe di tab Jalan yuk 🍜',
+    'Jangan telat makan ya! Biar tetap kuat mengejar masa depan kita 💖',
+    'Kopi + cemilan sore bareng kayaknya seru banget deh ☕🍰'
+  ],
+  '😴 Ngantuk': [
+    'Hoaaam... jangan begadang terus ya, istirahat yang cukup 🌙✨',
+    'Sini sandaran dulu, rebahan sebentar biar segar lagi 🤍',
+    'Selamat istirahat nanti malam, mimpi indah tentang kita ya 💕'
+  ],
+  '💼 Lagi Sibuk': [
+    'Semangat kerja & aktivitasnya! Rezeki lancar buat celengan impian 💼✨',
+    'Walau lagi sibuk, tetap saling ingat ya — kamu hebat banget! 💖',
+    'Tarik napas sebentar di sela kesibukan, jangan lupa makan siang 🍱'
+  ]
+};
+
+let chibiTalkIndex = 0;
+let isVinylSpinning = true;
+let tempQuickTape = 'polka';
+let tempQuickSticker = '💌';
+
+// Time Capsule state
+let tempCapsuleFile = null;
+let activeCapsuleId = null;
+
+// Calendar state
+let calViewYear = new Date().getFullYear();
+let calViewMonth = new Date().getMonth(); // 0..11
+let calSelectedDate = new Date().toISOString().slice(0, 10);
+
+// ================= 1. SCRAPBOOK WASHI TAPE & NOTE STICKER =================
+
+function applyTapeStyle(styleId) {
+  const s = window.state.settings || {};
+  const valid = TAPE_STYLES.some(t => t.id === (styleId || s.TapeStyle)) ? (styleId || s.TapeStyle) : 'polka';
+  document.documentElement.setAttribute('data-tape', valid);
+}
+
+function renderQuickNotePickers() {
+  const tapeWrap = document.getElementById('quickTapePicker');
+  if (tapeWrap) {
+    tapeWrap.innerHTML = TAPE_STYLES.map(t => `
+      <button type="button" onclick="selectQuickTape('${t.id}')"
+        class="cat-chip ${tempQuickTape === t.id ? 'active' : ''} text-[10px] font-bold px-2.5 py-1 rounded-full active:scale-95">
+        ${t.label}
+      </button>
+    `).join('');
+  }
+
+  const stickerWrap = document.getElementById('quickStickerPicker');
+  if (stickerWrap) {
+    stickerWrap.innerHTML = NOTE_STICKERS.map(st => `
+      <button type="button" onclick="selectQuickSticker('${st}')"
+        class="w-8 h-8 rounded-xl flex items-center justify-center text-base transition active:scale-90 ${tempQuickSticker === st ? 'btn-primary' : 'theme-soft'}">
+        ${st}
+      </button>
+    `).join('');
+  }
+}
+
+function selectQuickTape(id) {
+  tempQuickTape = id;
+  applyTapeStyle(id);
+  renderQuickNotePickers();
+}
+
+function selectQuickSticker(emoji) {
+  tempQuickSticker = emoji;
+  renderQuickNotePickers();
+}
+
+// ================= 2. LIVING INTERACTIVE CHIBI BUDDY =================
+
+function getActiveMoodAndActor() {
+  const s = window.state.settings || {};
+  const actor = getCurrentActorName();
+  const isP2 = actor === (s.Partner2 || 'Kamu');
+  const mood = isP2 ? (s.Mood2 || '💖 Semangat') : (s.Mood1 || '🥰 Bahagia');
+  const partnerName = isP2 ? (s.Partner1 || 'Aku') : (s.Partner2 || 'Kamu');
+  return { actor, partnerName, mood };
+}
+
+function renderLivingChibiBuddy(animateHop = false) {
+  const imgEl = document.getElementById('homeChibiBuddyImg');
+  const speechEl = document.getElementById('homeChibiSpeech');
+  const moodTagEl = document.getElementById('homeChibiMoodTag');
+  if (!imgEl || !speechEl) return;
+
+  const { mood } = getActiveMoodAndActor();
+  const digit = MOOD_TO_CHIBI_DIGIT[mood] || '1';
+  const url = typeof getChibiUrlForDigit === 'function' ? getChibiUrlForDigit(digit) : `./assets/chibi/chibi-${digit}.png`;
+  if (imgEl.getAttribute('src') !== url) imgEl.src = url;
+
+  const lines = CHIBI_DIALOGUES[mood] || CHIBI_DIALOGUES['🥰 Bahagia'];
+  const text = lines[chibiTalkIndex % lines.length];
+  speechEl.innerText = text;
+  if (moodTagEl) moodTagEl.innerText = mood;
+
+  if (animateHop) {
+    imgEl.classList.remove('chibi-buddy-hop');
+    void imgEl.offsetWidth;
+    imgEl.classList.add('chibi-buddy-hop');
+  }
+}
+
+function tapHomeChibiBuddy() {
+  chibiTalkIndex++;
+  renderLivingChibiBuddy(true);
+  triggerHeartBurst(['💖', '✨', '💕']);
+}
+
+// ================= 3. MINI VINYL / OUR SONG PLAYER =================
+
+function renderVinylWidget() {
+  const s = window.state.settings || {};
+  const titleEl = document.getElementById('vinylSongTitle');
+  const artistEl = document.getElementById('vinylSongArtist');
+  const discEl = document.getElementById('vinylDisc');
+  const wrapEl = document.getElementById('vinylDiscWrap');
+  const linkBtn = document.getElementById('vinylOpenLinkBtn');
+
+  const hasSong = Boolean((s.SongTitle || '').trim());
+  if (titleEl) titleEl.innerText = hasSong ? s.SongTitle : 'Pilih Lagu Favorit Kita';
+  if (artistEl) artistEl.innerText = hasSong ? (s.SongArtist || 'Soundtrack Kita berdua') : 'Ketuk ✏️ untuk pasang lagu Spotify / YouTube';
+
+  if (discEl) discEl.classList.toggle('paused', !isVinylSpinning || !hasSong);
+  if (wrapEl) wrapEl.classList.toggle('paused', !isVinylSpinning || !hasSong);
+
+  if (linkBtn) {
+    const rawUrl = (s.SongUrl || '').trim();
+    if (rawUrl && /^https?:\/\//i.test(rawUrl)) {
+      linkBtn.href = rawUrl;
+      linkBtn.classList.remove('hidden');
+    } else {
+      linkBtn.classList.add('hidden');
+    }
+  }
+}
+
+function toggleVinylSpin() {
+  const s = window.state.settings || {};
+  if (!(s.SongTitle || '').trim()) {
+    openSongModal();
+    return;
+  }
+  isVinylSpinning = !isVinylSpinning;
+  renderVinylWidget();
+  showToast(isVinylSpinning ? '🎵 Vinyl berputar...' : '⏸️ Vinyl dijeda');
+}
+
+function openSongModal() {
+  const s = window.state.settings || {};
+  document.getElementById('songTitleInput').value = s.SongTitle || '';
+  document.getElementById('songArtistInput').value = s.SongArtist || '';
+  document.getElementById('songUrlInput').value = s.SongUrl || '';
+  const m = document.getElementById('songModal');
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+  setTimeout(() => document.getElementById('songTitleInput')?.focus(), 100);
+}
+
+function closeSongModal() {
+  const m = document.getElementById('songModal');
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+}
+
+async function saveOurSong(e) {
+  e.preventDefault();
+  const title = document.getElementById('songTitleInput').value.trim();
+  const artist = document.getElementById('songArtistInput').value.trim();
+  const url = document.getElementById('songUrlInput').value.trim();
+  try {
+    await upsertSettingsKeys({ SongTitle: title, SongArtist: artist, SongUrl: url });
+    isVinylSpinning = true;
+    closeSongModal();
+    renderVinylWidget();
+    triggerHeartBurst(['🎵', '✨', '💖']);
+    showToast('Soundtrack kita tersimpan 🎵');
+  } catch (err) {
+    showToast('Gagal menyimpan lagu: ' + err.message);
+  }
+}
+
+// ================= 4. KAPSUL WAKTU (LOVE TIME CAPSULE) =================
+
+function parseTimeCapsules() {
+  try {
+    const arr = JSON.parse(window.state.settings.TimeCapsules || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function getCapsuleStatus(cap) {
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const openStr = cleanDate(cap.openDate);
+  if (cap.opened) return 'opened';
+  if (!openStr || todayStr >= openStr) return 'ready';
+  return 'locked';
+}
+
+function renderCapsuleHomeSummary() {
+  const capsules = parseTimeCapsules();
+  const statusEl = document.getElementById('homeCapsuleStatus');
+  if (!statusEl) return;
+
+  const readyCount = capsules.filter(c => getCapsuleStatus(c) === 'ready').length;
+  const lockedCount = capsules.filter(c => getCapsuleStatus(c) === 'locked').length;
+
+  if (readyCount > 0) {
+    statusEl.innerText = `✨ ${readyCount} surat siap dibuka!`;
+  } else if (lockedCount > 0) {
+    statusEl.innerText = `🔒 ${lockedCount} surat tersegel`;
+  } else if (capsules.length > 0) {
+    statusEl.innerText = `💌 ${capsules.length} surat tersimpan`;
+  } else {
+    statusEl.innerText = 'Tulis surat untuk masa depan';
+  }
+}
+
+function openCapsuleModal() {
+  renderCapsulesList();
+  const m = document.getElementById('capsuleModal');
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+}
+
+function closeCapsuleModal() {
+  const m = document.getElementById('capsuleModal');
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+}
+
+function renderCapsulesList() {
+  const listEl = document.getElementById('capsulesList');
+  if (!listEl) return;
+  const capsules = parseTimeCapsules().sort((a, b) => String(a.openDate || '').localeCompare(String(b.openDate || '')));
+
+  if (!capsules.length) {
+    listEl.innerHTML = `
+      <div class="theme-soft p-6 rounded-3xl text-center space-y-2">
+        <div class="text-3xl animate-float">💌🔒</div>
+        <p class="font-serif-romantic text-base font-bold text-strong">Belum Ada Kapsul Waktu</p>
+        <p class="text-[11px] text-muted leading-relaxed">Tulis surat rahasia hari ini dan segel sampai hari anniversary atau hari H spesial kita!</p>
+      </div>`;
+    return;
+  }
+
+  listEl.innerHTML = capsules.map(c => {
+    const status = getCapsuleStatus(c);
+    const safeId = escapeHtml(c.id);
+    const cd = typeof getCountdownDuration === 'function' ? getCountdownDuration(c.openDate) : null;
+
+    let badge = '';
+    let actionBtn = '';
+    if (status === 'locked') {
+      badge = `<span class="text-[10px] font-bold bg-amber-500/15 text-amber-600 px-2.5 py-0.5 rounded-full">🔒 ${cd ? cd.compact + ' lagi' : 'Tersegel'}</span>`;
+      actionBtn = `<button type="button" onclick="showToast('Sabar ya! Amplop baru bisa dibuka ${escapeHtml(formatPrettyDate(c.openDate))} 🔒')" class="btn-soft text-[11px] font-bold px-3 py-1.5 rounded-xl opacity-80">🔒 Masih Tersegel</button>`;
+    } else if (status === 'ready') {
+      badge = `<span class="text-[10px] font-bold theme-badge px-2.5 py-0.5 rounded-full animate-pulse">✨ Siap Dibuka!</span>`;
+      actionBtn = `<button type="button" onclick="openCapsuleLetter('${safeId}')" class="btn-primary text-[11px] font-bold px-3.5 py-1.5 rounded-xl">✨ Buka Segel Surat</button>`;
+    } else {
+      badge = `<span class="text-[10px] font-bold bg-emerald-500/15 text-emerald-600 px-2.5 py-0.5 rounded-full">📖 Sudah Dibuka</span>`;
+      actionBtn = `<button type="button" onclick="openCapsuleLetter('${safeId}')" class="btn-soft text-[11px] font-bold px-3 py-1.5 rounded-xl">📖 Baca Lagi</button>`;
+    }
+
+    return `
+      <div class="capsule-envelope ${status === 'ready' ? 'ready' : ''}">
+        <div class="capsule-flap"></div>
+        <div class="p-3.5 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="capsule-wax-seal shrink-0">${status === 'locked' ? '🔒' : (status === 'ready' ? '💗' : '💌')}</div>
+              <div class="min-w-0">
+                <h4 class="font-serif-romantic text-sm font-bold text-strong truncate">${escapeHtml(c.title)}</h4>
+                <p class="text-[10px] text-muted">Dari ${escapeHtml(c.author || 'Kita')} • Buka ${formatPrettyDate(c.openDate)}</p>
+              </div>
+            </div>
+            ${badge}
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-dashed border-theme">
+            ${actionBtn}
+            <button type="button" onclick="deleteCapsule('${safeId}')" class="text-[11px] bg-rose-500/10 text-rose-500 px-2.5 py-1.5 rounded-xl" title="Hapus">🗑️</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function openCapsuleCreateModal() {
+  tempCapsuleFile = null;
+  document.getElementById('capsuleForm').reset();
+  // Default open date: 30 hari dari hari ini
+  const nextMonth = new Date();
+  nextMonth.setDate(nextMonth.getDate() + 30);
+  document.getElementById('capOpenDate').value = nextMonth.toISOString().slice(0, 10);
+  document.getElementById('capPhotoPreview').innerHTML = '<span class="text-[11px] text-muted">📷 Sisipkan foto rahasia (opsional)</span>';
+
+  const m = document.getElementById('capsuleCreateModal');
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+}
+
+function closeCapsuleCreateModal() {
+  const m = document.getElementById('capsuleCreateModal');
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+}
+
+function handleCapsulePhotoChange(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  tempCapsuleFile = file;
+  const url = URL.createObjectURL(file);
+  document.getElementById('capPhotoPreview').innerHTML = `<img src="${url}" class="w-full h-full object-cover rounded-xl">`;
+}
+
+async function saveNewCapsule(e) {
+  e.preventDefault();
+  const title = document.getElementById('capTitle').value.trim();
+  const openDate = document.getElementById('capOpenDate').value;
+  const message = document.getElementById('capMessage').value.trim();
+  if (!title || !openDate || !message) return showToast('Lengkapi judul, tanggal buka, dan isi surat ya 💌');
+
+  const btn = document.getElementById('btnSaveCapsule');
+  btn.disabled = true;
+  btn.innerText = 'Menyegel Surat...';
+
+  try {
+    let photoPath = '';
+    if (tempCapsuleFile) {
+      photoPath = await uploadMedia(tempCapsuleFile, 'capsules', { maxDim: 1080, quality: 0.82 });
+    }
+
+    const capsules = parseTimeCapsules();
+    capsules.push({
+      id: 'cap-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      title,
+      openDate,
+      message,
+      photoPath,
+      author: getCurrentActorName(),
+      createdAt: new Date().toISOString().slice(0, 10),
+      opened: false
+    });
+
+    await upsertSettingsKeys({ TimeCapsules: JSON.stringify(capsules) });
+    closeCapsuleCreateModal();
+    renderCapsulesList();
+    renderCapsuleHomeSummary();
+    triggerHeartBurst(['💌', '🔒', '✨', '💖']);
+    showToast(`Surat disegel hingga ${formatPrettyDate(openDate)} 💌`);
+  } catch (err) {
+    console.error(err);
+    showToast('Gagal menyegel surat: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerText = 'Segel Kapsul Waktu 💌';
+  }
+}
+
+async function openCapsuleLetter(id) {
+  const capsules = parseTimeCapsules();
+  const cap = capsules.find(c => c.id === id);
+  if (!cap) return;
+
+  const status = getCapsuleStatus(cap);
+  if (status === 'locked') {
+    showToast(`Sabar ya! Baru bisa dibuka ${formatPrettyDate(cap.openDate)} 🔒`);
+    return;
+  }
+
+  activeCapsuleId = id;
+  if (!cap.opened) {
+    cap.opened = true;
+    triggerHeartBurst(['💌', '🎉', '💖', '✨', '🌸']);
+    try {
+      await upsertSettingsKeys({ TimeCapsules: JSON.stringify(capsules) });
+    } catch (_) {}
+    renderCapsulesList();
+    renderCapsuleHomeSummary();
+  }
+
+  document.getElementById('capReadTitle').innerText = cap.title;
+  document.getElementById('capReadMeta').innerText = `Ditulis oleh ${cap.author || 'Kita'} pada ${formatPrettyDate(cap.createdAt)} • Dibuka ${formatPrettyDate(cap.openDate)}`;
+  document.getElementById('capReadBody').innerText = cap.message;
+
+  const photoWrap = document.getElementById('capReadPhotoWrap');
+  const photoImg = document.getElementById('capReadPhoto');
+  if (cap.photoPath) {
+    const url = getCachedMediaUrl(cap.photoPath) || await resolveMediaUrl(cap.photoPath);
+    if (url) {
+      photoImg.src = url;
+      photoWrap.classList.remove('hidden');
+    } else {
+      photoWrap.classList.add('hidden');
+    }
+  } else {
+    photoWrap.classList.add('hidden');
+  }
+
+  const m = document.getElementById('capsuleReaderModal');
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+}
+
+function closeCapsuleReaderModal() {
+  const m = document.getElementById('capsuleReaderModal');
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+  activeCapsuleId = null;
+}
+
+async function deleteCapsule(id) {
+  const capsules = parseTimeCapsules();
+  const cap = capsules.find(c => c.id === id);
+  if (!confirm(`Hapus kapsul waktu "${cap?.title || 'surat ini'}"?`)) return;
+  try {
+    if (cap?.photoPath) await deleteMedia(cap.photoPath);
+    const next = capsules.filter(c => c.id !== id);
+    await upsertSettingsKeys({ TimeCapsules: JSON.stringify(next) });
+    renderCapsulesList();
+    renderCapsuleHomeSummary();
+    showToast('Kapsul waktu dihapus');
+  } catch (err) {
+    showToast('Gagal menghapus: ' + err.message);
+  }
+}
+
+// ================= 5. KALENDER MOMEN & MENSIVERSARY =================
+
+function parseCalendarEvents() {
+  try {
+    const arr = JSON.parse(window.state.settings.CalendarEvents || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function getNextMensiversaryInfo() {
+  const anniv = cleanDate(window.state.settings.Anniversary);
+  if (!anniv) return null;
+  const parts = anniv.split('-');
+  if (parts.length !== 3) return null;
+  const annivMonth = Number(parts[1]) - 1;
+  const annivDay = Number(parts[2]);
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  let y = today.getFullYear();
+  let m = today.getMonth();
+  let maxDay = new Date(y, m + 1, 0).getDate();
+  let candidate = new Date(y, m, Math.min(annivDay, maxDay));
+  if (candidate < today) {
+    m += 1;
+    if (m > 11) { m = 0; y += 1; }
+    maxDay = new Date(y, m + 1, 0).getDate();
+    candidate = new Date(y, m, Math.min(annivDay, maxDay));
+  }
+  const diffDays = Math.round((candidate - today) / (1000 * 60 * 60 * 24));
+  const isYearly = candidate.getMonth() === annivMonth;
+  return { date: candidate, diffDays, isYearly, dayNum: annivDay };
+}
+
+function renderCalendarHomeSummary() {
+  const el = document.getElementById('homeCalendarStatus');
+  if (!el) return;
+  const info = getNextMensiversaryInfo();
+  if (info) {
+    if (info.diffDays === 0) {
+      el.innerText = info.isYearly ? '🎉 Happy Anniversary hari ini!' : '💕 Happy Mensiversary hari ini!';
+    } else {
+      el.innerText = `${info.isYearly ? '🎉 Anniv' : '💕 Mensiv'} ${info.diffDays} hr lagi`;
+    }
+  } else {
+    const events = parseCalendarEvents();
+    el.innerText = events.length ? `📌 ${events.length} jadwal tersimpan` : 'Lihat momen & mensiversary';
+  }
+}
+
+function buildCalendarDayMap(year, month) {
+  // Returns map: 'YYYY-MM-DD' -> { mensiv, anniversary, memories:[], places:[], targets:[], capsules:[], events:[] }
+  const map = {};
+  const pad2 = n => String(n).padStart(2, '0');
+  const ymPrefix = `${year}-${pad2(month + 1)}-`;
+  const ensure = (dStr) => {
+    if (!map[dStr]) map[dStr] = { mensiv: false, anniversary: false, memories: [], places: [], targets: [], capsules: [], events: [] };
+    return map[dStr];
+  };
+
+  // 1. Mensiversary / Yearly Anniversary
+  const anniv = cleanDate(window.state.settings.Anniversary);
+  if (anniv && anniv.split('-').length === 3) {
+    const [ay, am, ad] = anniv.split('-').map(Number);
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const dStr = `${ymPrefix}${pad2(Math.min(ad, daysInMonth))}`;
+    if (year > ay || (year === ay && (month + 1) >= am)) {
+      const slot = ensure(dStr);
+      slot.mensiv = true;
+      if ((month + 1) === am && year > ay) slot.anniversary = true;
+    }
+  }
+
+  // 2. Countdown Hari H
+  const cdDate = cleanDate(window.state.settings.CountdownDate);
+  if (cdDate && cdDate.startsWith(ymPrefix)) {
+    ensure(cdDate).targets.push({
+      nama: window.state.settings.CountdownTitle || 'Hari Spesial Kita',
+      ikon: '💍',
+      isCountdown: true
+    });
+  }
+
+  // 3. Target Deadlines
+  (window.state.targets || []).forEach(t => {
+    const d = cleanDate(t.deadline);
+    if (d && d.startsWith(ymPrefix)) ensure(d).targets.push(t);
+  });
+
+  // 4. Places
+  (window.state.places || []).forEach(p => {
+    const d = cleanDate(p.tanggal_kunjungan);
+    if (d && d.startsWith(ymPrefix)) ensure(d).places.push(p);
+  });
+
+  // 5. Memories
+  (window.state.memories || []).forEach(m => {
+    const d = cleanDate(m.tanggal);
+    if (d && d.startsWith(ymPrefix)) ensure(d).memories.push(m);
+  });
+
+  // 6. Time Capsules
+  parseTimeCapsules().forEach(c => {
+    const d = cleanDate(c.openDate);
+    if (d && d.startsWith(ymPrefix)) ensure(d).capsules.push(c);
+  });
+
+  // 7. Custom Calendar Events
+  parseCalendarEvents().forEach(ev => {
+    const d = cleanDate(ev.date);
+    if (d && d.startsWith(ymPrefix)) ensure(d).events.push(ev);
+  });
+
+  return map;
+}
+
+function openCalendarModal() {
+  const now = new Date();
+  calViewYear = now.getFullYear();
+  calViewMonth = now.getMonth();
+  calSelectedDate = now.toISOString().slice(0, 10);
+  renderCalendarModal();
+  const m = document.getElementById('calendarModal');
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+}
+
+function closeCalendarModal() {
+  const m = document.getElementById('calendarModal');
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+}
+
+function shiftCalendarMonth(delta) {
+  calViewMonth += delta;
+  if (calViewMonth < 0) { calViewMonth = 11; calViewYear -= 1; }
+  if (calViewMonth > 11) { calViewMonth = 0; calViewYear += 1; }
+  renderCalendarModal();
+}
+
+function jumpCalendarToday() {
+  const now = new Date();
+  calViewYear = now.getFullYear();
+  calViewMonth = now.getMonth();
+  calSelectedDate = now.toISOString().slice(0, 10);
+  renderCalendarModal();
+}
+
+function selectCalendarDate(dateStr) {
+  calSelectedDate = dateStr;
+  renderCalendarModal();
+}
+
+function renderCalendarModal() {
+  const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  const labelEl = document.getElementById('calMonthLabel');
+  if (labelEl) labelEl.innerText = `${monthNames[calViewMonth]} ${calViewYear}`;
+
+  const pad2 = n => String(n).padStart(2, '0');
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const firstDow = new Date(calViewYear, calViewMonth, 1).getDay(); // 0=Sun
+  const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+  const dayMap = buildCalendarDayMap(calViewYear, calViewMonth);
+
+  const gridEl = document.getElementById('calendarGrid');
+  if (gridEl) {
+    let cells = '';
+    for (let i = 0; i < firstDow; i++) {
+      cells += '<div></div>';
+    }
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dStr = `${calViewYear}-${pad2(calViewMonth + 1)}-${pad2(day)}`;
+      const info = dayMap[dStr];
+      const isToday = dStr === todayStr;
+      const isSel = dStr === calSelectedDate;
+      const isMensiv = info?.mensiv;
+
+      const dots = [];
+      if (info?.mensiv) dots.push('<span class="cal-dot bg-pink-500"></span>');
+      if (info?.memories?.length) dots.push('<span class="cal-dot bg-amber-400"></span>');
+      if (info?.places?.length || info?.events?.length) dots.push('<span class="cal-dot bg-emerald-500"></span>');
+      if (info?.targets?.length || info?.capsules?.length) dots.push('<span class="cal-dot bg-violet-500"></span>');
+
+      cells += `
+        <button type="button" onclick="selectCalendarDate('${dStr}')"
+          class="cal-day-btn ${isToday ? 'today' : ''} ${isMensiv ? 'mensiv' : ''} ${isSel ? 'selected' : ''}">
+          <span>${day}</span>
+          <div class="cal-day-dots">${dots.slice(0, 4).join('')}</div>
+        </button>`;
+    }
+    gridEl.innerHTML = cells;
+  }
+
+  // Render details for selected date
+  const selLabel = document.getElementById('calSelectedDateLabel');
+  if (selLabel) selLabel.innerText = formatPrettyDate(calSelectedDate);
+
+  const detailEl = document.getElementById('calDayDetails');
+  if (!detailEl) return;
+
+  // Re-build map for calSelectedDate's month if user navigated away from selected date
+  const selParts = calSelectedDate.split('-').map(Number);
+  const selMap = (selParts.length === 3 && (selParts[0] !== calViewYear || selParts[1] - 1 !== calViewMonth))
+    ? buildCalendarDayMap(selParts[0], selParts[1] - 1)
+    : dayMap;
+  const info = selMap[calSelectedDate];
+
+  const itemsHtml = [];
+
+  if (info?.mensiv) {
+    itemsHtml.push(`
+      <div class="theme-soft p-2.5 rounded-2xl flex items-center gap-2.5">
+        <span class="text-lg">${info.anniversary ? '🎉' : '💕'}</span>
+        <div>
+          <p class="text-xs font-bold text-strong">${info.anniversary ? 'Hari Anniversary Kita!' : 'Hari Mensiversary Bulanan'}</p>
+          <p class="text-[10px] text-muted">Jangan lupa ucapin manis ke pasangan hari ini ✨</p>
+        </div>
+      </div>`);
+  }
+
+  (info?.targets || []).forEach(t => {
+    itemsHtml.push(`
+      <div class="theme-soft p-2.5 rounded-2xl flex items-center gap-2.5">
+        <span class="text-lg">${escapeHtml(t.ikon || '🎯')}</span>
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-strong truncate">${t.isCountdown ? 'Hari H: ' : 'Deadline Target: '}${escapeHtml(t.nama)}</p>
+          <p class="text-[10px] text-accent font-semibold">Target impian kita berdua</p>
+        </div>
+      </div>`);
+  });
+
+  (info?.capsules || []).forEach(c => {
+    itemsHtml.push(`
+      <div onclick="closeCalendarModal(); openCapsuleModal();" class="theme-soft p-2.5 rounded-2xl flex items-center justify-between gap-2 cursor-pointer active:scale-[0.98] transition">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="text-lg">💌</span>
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-strong truncate">Buka Kapsul: ${escapeHtml(c.title)}</p>
+            <p class="text-[10px] text-muted">Dari ${escapeHtml(c.author || 'Kita')}</p>
+          </div>
+        </div>
+        <span class="text-[10px] font-bold text-accent shrink-0">Lihat →</span>
+      </div>`);
+  });
+
+  (info?.places || []).forEach(p => {
+    itemsHtml.push(`
+      <div onclick="closeCalendarModal(); switchTab('places'); focusPlaceOnMap('${escapeHtml(p.id)}', true);" class="theme-soft p-2.5 rounded-2xl flex items-center justify-between gap-2 cursor-pointer active:scale-[0.98] transition">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="text-lg">🗺️</span>
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-strong truncate">${escapeHtml(p.nama)}</p>
+            <p class="text-[10px] text-muted">${p.status === 'visited' ? '✓ Sudah Dikunjungi' : '✨ Rencana Jalan-Jalan'}${p.lokasi ? ' • ' + escapeHtml(p.lokasi) : ''}</p>
+          </div>
+        </div>
+        <span class="text-[10px] font-bold text-accent shrink-0">Peta →</span>
+      </div>`);
+  });
+
+  (info?.memories || []).forEach(m => {
+    const imgUrl = getCachedMediaUrl(m.foto_url);
+    itemsHtml.push(`
+      <div onclick="closeCalendarModal(); openLightbox('${escapeHtml(m.id)}');" class="theme-soft p-2.5 rounded-2xl flex items-center gap-2.5 cursor-pointer active:scale-[0.98] transition">
+        <div class="w-11 h-11 rounded-xl overflow-hidden bg-pink-100 shrink-0 flex items-center justify-center">
+          ${imgUrl ? `<img src="${imgUrl}" class="w-full h-full object-cover" alt="Mem">` : '📸'}
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-xs font-bold text-strong truncate">📸 ${escapeHtml(m.judul)}</p>
+          <p class="text-[10px] text-muted truncate">${escapeHtml(m.mood || '💖')}${m.lokasi ? ' • ' + escapeHtml(m.lokasi) : ''}</p>
+        </div>
+        <span class="text-[10px] font-bold text-accent shrink-0">Buka →</span>
+      </div>`);
+  });
+
+  (info?.events || []).forEach(ev => {
+    itemsHtml.push(`
+      <div class="theme-soft p-2.5 rounded-2xl flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="text-lg">${escapeHtml(ev.icon || '📌')}</span>
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-strong truncate">${escapeHtml(ev.title)}</p>
+            <p class="text-[10px] text-muted truncate">Jadwal oleh ${escapeHtml(ev.author || 'Kita')}</p>
+          </div>
+        </div>
+        <button type="button" onclick="deleteCalendarEvent('${escapeHtml(ev.id)}')" class="text-rose-500 text-xs px-1.5" title="Hapus">✕</button>
+      </div>`);
+  });
+
+  detailEl.innerHTML = itemsHtml.length
+    ? itemsHtml.join('')
+    : '<p class="text-[11px] text-muted text-center py-2">Belum ada momen di tanggal ini. Tambahkan jadwal kencan di bawah!</p>';
+}
+
+async function addCalendarEvent(e) {
+  e.preventDefault();
+  const titleEl = document.getElementById('calEventTitleInput');
+  const iconEl = document.getElementById('calEventIconSelect');
+  const title = titleEl?.value.trim();
+  if (!title) return showToast('Tulis nama jadwal dulu ya 📅');
+
+  try {
+    const events = parseCalendarEvents();
+    events.push({
+      id: 'ev-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+      date: calSelectedDate,
+      title,
+      icon: iconEl?.value || '💖',
+      author: getCurrentActorName()
+    });
+    await upsertSettingsKeys({ CalendarEvents: JSON.stringify(events) });
+    if (titleEl) titleEl.value = '';
+    renderCalendarModal();
+    renderCalendarHomeSummary();
+    showToast('Jadwal ditambahkan ke kalender 📅✨');
+  } catch (err) {
+    showToast('Gagal menambah jadwal: ' + err.message);
+  }
+}
+
+async function deleteCalendarEvent(id) {
+  try {
+    const next = parseCalendarEvents().filter(e => e.id !== id);
+    await upsertSettingsKeys({ CalendarEvents: JSON.stringify(next) });
+    renderCalendarModal();
+    renderCalendarHomeSummary();
+    showToast('Jadwal dihapus');
+  } catch (err) {
+    showToast('Gagal menghapus: ' + err.message);
+  }
+}
+
+// ================= MASTER RENDER HOOK =================
+
+function renderHomeExtras() {
+  applyTapeStyle();
+  const stickerEl = document.getElementById('loveNoteStickerBadge');
+  if (stickerEl) stickerEl.innerText = window.state.settings.NoteSticker || '💌';
+  renderLivingChibiBuddy(false);
+  renderVinylWidget();
+  renderCapsuleHomeSummary();
+  renderCalendarHomeSummary();
+}
