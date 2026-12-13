@@ -2179,3 +2179,140 @@ body {
   position: relative;
   overflow: hidden;
 }
+
+
+/* ================= V12: WISHLIST ESTETIK, PINTEREST MASONRY & AI STUDIO PRO ================= */
+
+/* 1. Wishlist Estetik Berdua (Sticky Cards) */
+.wishlist-card {
+  position: relative;
+  background: var(--sticky-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 1.4rem;
+  padding: 13px 14px 13px 16px;
+  box-shadow: 0 10px 22px -14px var(--shadow-accent);
+  overflow: hidden;
+  transition: transform 0.18s ease, opacity 0.2s ease, border-color 0.2s ease;
+}
+
+.wishlist-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: var(--hero-grad);
+}
+
+.wishlist-card.prio-high::before {
+  background: linear-gradient(180deg, #F43F5E, #FB7185);
+}
+
+.wishlist-card.prio-medium::before {
+  background: var(--hero-grad);
+}
+
+.wishlist-card.prio-low::before {
+  background: linear-gradient(180deg, #A78BFA, #C4B5FD);
+}
+
+.wishlist-card.is-done {
+  opacity: 0.78;
+  background: var(--bg-soft);
+}
+
+.wishlist-card.is-done .wishlist-title {
+  text-decoration: line-through;
+  opacity: 0.75;
+}
+
+.wishlist-done-stamp {
+  border: 1.5px dashed rgba(16, 185, 129, 0.85);
+  color: #059669;
+  background: rgba(236, 253, 245, 0.92);
+  transform: rotate(-6deg);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 7px;
+}
+
+.wishlist-check-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  border: 2px solid var(--accent);
+  background: var(--bg-card-solid);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: #FFFFFF;
+  flex-shrink: 0;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
+}
+
+.wishlist-check-btn:active {
+  transform: scale(0.86);
+}
+
+.wishlist-check-btn.checked {
+  background: linear-gradient(135deg, #10B981, #059669);
+  border-color: #10B981;
+}
+
+/* 2. Pinterest Masonry Gallery Mode */
+.masonry-grid {
+  column-count: 2;
+  column-gap: 12px;
+}
+
+.masonry-item {
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  margin-bottom: 12px;
+  border-radius: 1.35rem;
+  overflow: hidden;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 12px 24px -14px var(--shadow-accent);
+  transition: transform 0.2s ease;
+}
+
+.masonry-item:active {
+  transform: scale(0.97);
+}
+
+/* 3. AI Studio Chibi Picker Slots */
+.studio-chibi-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: var(--bg-soft);
+  border: 2px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 3px;
+  transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.studio-chibi-btn:active {
+  transform: scale(0.92);
+}
+
+.studio-chibi-btn.selected {
+  border-color: var(--accent);
+  background: var(--bg-badge);
+}
+
+.studio-chibi-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
