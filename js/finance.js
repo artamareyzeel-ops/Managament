@@ -383,7 +383,8 @@ function renderFinance() {
               <button onclick="openTxModal('NABUNG', '${safeId}')" class="flex-1 text-xs btn-primary py-2 px-3 rounded-xl font-bold flex items-center justify-center gap-1">
                 <span>💖</span><span>+ Setor ke Celengan</span>
               </button>
-              <button onclick="openTargetModal('${safeId}')" class="text-xs btn-soft py-2 px-3 rounded-xl font-bold" title="Edit Target">✏️</button>
+              <button onclick="openSimulatorModal('${safeId}')" class="text-xs btn-soft py-2 px-2.5 rounded-xl font-bold" title="Simulasi Target">🧮</button>
+              <button onclick="openTargetModal('${safeId}')" class="text-xs btn-soft py-2 px-2.5 rounded-xl font-bold" title="Edit Target">✏️</button>
               <button onclick="deleteTarget('${safeId}')" class="text-xs bg-rose-500/10 text-rose-500 py-2 px-3 rounded-xl font-bold" title="Hapus Target">🗑️</button>
             </div>
           </div>
@@ -1083,5 +1084,283 @@ function shareSummaryWA() {
     const pct = Math.min(100, Math.round((Number(t.terkumpul) / Number(t.target_nominal)) * 100)) || 0;
     lines.push(`${t.ikon || '💖'} ${t.nama}: ${formatRp(t.terkumpul)} / ${formatRp(t.target_nominal)} (*${pct}%*)`);
   });
+  window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
+}
+
+
+
+// ============================================================================
+// SIMULASI TARGET IMPIAN (WHAT-IF CALCULATOR v11 — 100% REALTIME LOKAL)
+// ============================================================================
+
+let simState = {
+  targetId: '',
+  targetName: 'Target Impian',
+  targetNominal: 10000000,
+  savedNominal: 0,
+  deadline: '',
+  monthlyTotal: 1000000,
+  p1SplitPct: 50,
+  recommendedMonthly: 0
+};
+
+function openSimulatorModal(presetTargetId = '') {
+  const targets = window.state.targets || [];
+  const selectEl = document.getElementById('simTargetSelect');
+  if (selectEl) {
+    selectEl.innerHTML =
+      targets.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.ikon || '💖')} ${escapeHtml(t.nama)} (${formatRp(t.target_nominal)})</option>`).join('') +
+      `<option value="__custom__">✨ Simulasi Target Kustom Baru</option>`;
+
+    if (presetTargetId && targets.some(t => t.id === presetTargetId)) {
+      selectEl.value = presetTargetId;
+    } else if (targets.length) {
+      selectEl.value = targets[0].id;
+    } else {
+      selectEl.value = '__custom__';
+    }
+  }
+
+  onSimulatorTargetChange();
+  const m = document.getElementById('simulatorModal');
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+}
+
+function closeSimulatorModal() {
+  const m = document.getElementById('simulatorModal');
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+}
+
+function onSimulatorTargetChange() {
+  const selVal = document.getElementById('simTargetSelect')?.value || '__custom__';
+  const customWrap = document.getElementById('simCustomFields');
+  const targets = window.state.targets || [];
+
+  if (selVal === '__custom__') {
+    simState.targetId = '';
+    simState.targetName = 'Impian Kustom Kita';
+    simState.targetNominal = parseCurrency(document.getElementById('simCustomNominal')?.value) || 20000000;
+    simState.savedNominal = parseCurrency(document.getElementById('simCustomSaved')?.value) || 0;
+    simState.deadline = document.getElementById('simCustomDeadline')?.value || '';
+    if (customWrap) customWrap.classList.remove('hidden');
+
+    const nomEl = document.getElementById('simCustomNominal');
+    const savEl = document.getElementById('simCustomSaved');
+    if (nomEl && !nomEl.value) nomEl.value = simState.targetNominal.toLocaleString('id-ID');
+    if (savEl && !savEl.value) savEl.value = simState.savedNominal ? simState.savedNominal.toLocaleString('id-ID') : '0';
+  } else {
+    const t = targets.find(x => x.id === selVal);
+    if (customWrap) customWrap.classList.add('hidden');
+    if (t) {
+      simState.targetId = t.id;
+      simState.targetName = `${t.ikon || '💖'} ${t.nama}`;
+      simState.targetNominal = Number(t.target_nominal) || 0;
+      simState.savedNominal = Number(t.terkumpul) || 0;
+      simState.deadline = cleanDate(t.deadline);
+    }
+  }
+
+  // Atur rentang slider bulanan yang cerdas sesuai sisa target
+  const sisa = Math.max(100000, simState.targetNominal - simState.savedNominal);
+  const slider = document.getElementById('simMonthlySlider');
+  const defaultMax = Math.max(10000000, Math.ceil((sisa / 3) / 100000) * 100000);
+  const cappedMax = Math.min(100000000, defaultMax);
+
+  // Hitung saran awal agar pas deadline (atau 12 bulan jika tanpa deadline)
+  let initMonthly = Math.ceil((sisa / 12) / 50000) * 50000;
+  if (simState.deadline) {
+    const today = new Date();
+    const end = new Date(simState.deadline + 'T00:00:00');
+    if (!isNaN(end.getTime())) {
+      const months = Math.max(1, (end.getFullYear() - today.getFullYear()) * 12 + (end.getMonth() - today.getMonth()));
+      initMonthly = Math.ceil((sisa / months) / 50000) * 50000;
+    }
+  }
+  initMonthly = Math.max(100000, Math.min(cappedMax, initMonthly));
+  simState.monthlyTotal = initMonthly;
+
+  if (slider) {
+    slider.min = 100000;
+    slider.max = cappedMax;
+    slider.step = cappedMax > 25000000 ? 100000 : 50000;
+    slider.value = initMonthly;
+  }
+  const monthlyInput = document.getElementById('simMonthlyInput');
+  if (monthlyInput) monthlyInput.value = initMonthly.toLocaleString('id-ID');
+
+  const splitSlider = document.getElementById('simSplitSlider');
+  if (splitSlider) splitSlider.value = simState.p1SplitPct;
+
+  updateSimulatorView();
+}
+
+function onSimulatorCustomInput() {
+  simState.targetNominal = parseCurrency(document.getElementById('simCustomNominal')?.value) || 0;
+  simState.savedNominal = parseCurrency(document.getElementById('simCustomSaved')?.value) || 0;
+  simState.deadline = document.getElementById('simCustomDeadline')?.value || '';
+  updateSimulatorView();
+}
+
+function onSimulatorMonthlySlider(val) {
+  simState.monthlyTotal = Math.max(50000, Number(val) || 100000);
+  const input = document.getElementById('simMonthlyInput');
+  if (input) input.value = simState.monthlyTotal.toLocaleString('id-ID');
+  updateSimulatorView();
+}
+
+function onSimulatorMonthlyText(el) {
+  formatCurrencyInput(el);
+  const parsed = parseCurrency(el.value);
+  if (parsed > 0) {
+    simState.monthlyTotal = parsed;
+    const slider = document.getElementById('simMonthlySlider');
+    if (slider) {
+      if (parsed > Number(slider.max)) slider.max = Math.ceil(parsed / 100000) * 100000;
+      slider.value = parsed;
+    }
+  }
+  updateSimulatorView();
+}
+
+function onSimulatorSplitChange(val) {
+  simState.p1SplitPct = Number(val);
+  updateSimulatorView();
+}
+
+function snapSimulatorToDeadline() {
+  if (!simState.recommendedMonthly) return;
+  simState.monthlyTotal = simState.recommendedMonthly;
+  const slider = document.getElementById('simMonthlySlider');
+  if (slider) {
+    if (simState.monthlyTotal > Number(slider.max)) {
+      slider.max = Math.ceil((simState.monthlyTotal * 1.5) / 100000) * 100000;
+    }
+    slider.value = simState.monthlyTotal;
+  }
+  const input = document.getElementById('simMonthlyInput');
+  if (input) input.value = simState.monthlyTotal.toLocaleString('id-ID');
+  updateSimulatorView();
+  showToast('Disetel pas sesuai deadline 🎯');
+}
+
+function updateSimulatorView() {
+  const s = window.state.settings || {};
+  const p1 = s.Partner1 || 'Aku';
+  const p2 = s.Partner2 || 'Kamu';
+
+  const sisa = Math.max(0, simState.targetNominal - simState.savedNominal);
+  const monthly = Math.max(1, simState.monthlyTotal);
+  const monthsNeeded = sisa === 0 ? 0 : Math.ceil(sisa / monthly);
+
+  const now = new Date();
+  const etaDate = new Date(now.getFullYear(), now.getMonth() + monthsNeeded, 1);
+  const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  const etaLabel = sisa === 0
+    ? 'Sudah Tercapai! 🎉'
+    : `${monthNames[etaDate.getMonth()]} ${etaDate.getFullYear()}`;
+
+  const yrs = Math.floor(monthsNeeded / 12);
+  const remM = monthsNeeded % 12;
+  const durParts = [];
+  if (yrs > 0) durParts.push(`${yrs} thn`);
+  if (remM > 0 || durParts.length === 0) durParts.push(`${remM} bln`);
+  const durLabel = sisa === 0 ? 'Target sudah penuh 100%' : `${durParts.join(' ')} lagi • Sisa ${formatRp(sisa)}`;
+
+  const setText = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+  setText('simEtaDate', etaLabel);
+  setText('simEtaSub', durLabel);
+
+  // Deadline Comparison
+  const badgeEl = document.getElementById('simDeadlineBadge');
+  const snapBtn = document.getElementById('btnSimSnapDeadline');
+  simState.recommendedMonthly = 0;
+
+  if (badgeEl) {
+    if (sisa === 0) {
+      badgeEl.innerText = '🎉 Alhamdulillah target ini sudah lunas!';
+      badgeEl.className = 'inline-block text-[10px] font-bold bg-emerald-400/25 text-emerald-100 px-3 py-1 rounded-full';
+      snapBtn?.classList.add('hidden');
+    } else if (simState.deadline) {
+      const end = new Date(simState.deadline + 'T00:00:00');
+      if (!isNaN(end.getTime())) {
+        const deadlineMonths = Math.max(1, (end.getFullYear() - now.getFullYear()) * 12 + (end.getMonth() - now.getMonth()));
+        const diff = deadlineMonths - monthsNeeded;
+        const neededPerMonth = Math.ceil(sisa / deadlineMonths);
+        simState.recommendedMonthly = neededPerMonth;
+
+        if (diff > 0) {
+          badgeEl.innerText = `⚡ ${diff} bln lebih cepat dari deadline (${formatPrettyDate(simState.deadline)})!`;
+          badgeEl.className = 'inline-block text-[10px] font-bold bg-emerald-400/25 text-emerald-100 px-3 py-1 rounded-full';
+          snapBtn?.classList.add('hidden');
+        } else if (diff === 0) {
+          badgeEl.innerText = `🎯 Pas tepat di deadline (${formatPrettyDate(simState.deadline)})!`;
+          badgeEl.className = 'inline-block text-[10px] font-bold bg-emerald-400/25 text-emerald-100 px-3 py-1 rounded-full';
+          snapBtn?.classList.add('hidden');
+        } else {
+          const extra = Math.max(0, neededPerMonth - monthly);
+          badgeEl.innerText = `💡 Tambah ${formatRp(extra)}/bln agar pas deadline ${formatPrettyDate(simState.deadline)}`;
+          badgeEl.className = 'inline-block text-[10px] font-bold bg-amber-300/25 text-amber-100 px-3 py-1 rounded-full';
+          snapBtn?.classList.remove('hidden');
+        }
+      } else {
+        badgeEl.innerText = '✨ Atur deadline di target untuk bandingkan kecepatan';
+        badgeEl.className = 'inline-block text-[10px] font-bold bg-white/15 text-white/90 px-3 py-1 rounded-full';
+        snapBtn?.classList.add('hidden');
+      }
+    } else {
+      badgeEl.innerText = '✨ Tanpa deadline — menabung santai & konsisten';
+      badgeEl.className = 'inline-block text-[10px] font-bold bg-white/15 text-white/90 px-3 py-1 rounded-full';
+      snapBtn?.classList.add('hidden');
+    }
+  }
+
+  // Split Contribution Partner 1 & Partner 2
+  const p1Pct = simState.p1SplitPct;
+  const p2Pct = 100 - p1Pct;
+  const p1Monthly = Math.round((monthly * p1Pct) / 100);
+  const p2Monthly = monthly - p1Monthly;
+
+  setText('simSplitP1Label', `${p1} (${p1Pct}%)`);
+  setText('simSplitP2Label', `${p2} (${p2Pct}%)`);
+  setText('simSplitP1Val', `${formatRp(p1Monthly)}/bln`);
+  setText('simSplitP2Val', `${formatRp(p2Monthly)}/bln`);
+
+  // Pecahan Harian & Mingguan
+  const perWeekTotal = Math.ceil(monthly / 4);
+  const perDayTotal = Math.ceil(monthly / 30);
+  const perDayP1 = Math.ceil(p1Monthly / 30);
+  const perDayP2 = Math.ceil(p2Monthly / 30);
+
+  setText('simWeeklyTotal', formatRp(perWeekTotal));
+  setText('simDailyTotal', formatRp(perDayTotal));
+  setText('simDailySplitDesc', `${p1} ~${formatRp(perDayP1)}/hr • ${p2} ~${formatRp(perDayP2)}/hr`);
+}
+
+function goDepositFromSimulator() {
+  const targetId = simState.targetId;
+  closeSimulatorModal();
+  openTxModal('NABUNG', targetId);
+}
+
+function shareSimulatorWA() {
+  const s = window.state.settings || {};
+  const p1 = s.Partner1 || 'Aku';
+  const p2 = s.Partner2 || 'Kamu';
+  const eta = document.getElementById('simEtaDate')?.innerText || '-';
+  const p1Monthly = Math.round((simState.monthlyTotal * simState.p1SplitPct) / 100);
+  const p2Monthly = simState.monthlyTotal - p1Monthly;
+
+  const lines = [
+    `🧮 *Rencana Nabung: ${simState.targetName}*`,
+    `🎯 Target: *${formatRp(simState.targetNominal)}* (Terkumpul ${formatRp(simState.savedNominal)})`,
+    `💰 Nabung/bulan: *${formatRp(simState.monthlyTotal)}*`,
+    `• ${p1}: ${formatRp(p1Monthly)}/bln`,
+    `• ${p2}: ${formatRp(p2Monthly)}/bln`,
+    `📅 Estimasi tercapai: *${eta}* ✨`,
+    '',
+    `— ${s.AppTitle || 'Our Future'} 💖`
+  ];
   window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
 }

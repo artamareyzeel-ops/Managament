@@ -827,3 +827,296 @@ function renderHomeExtras() {
   renderCapsuleHomeSummary();
   renderCalendarHomeSummary();
 }
+
+
+
+// ============================================================================
+// 6. RODA PENENTU SERBAGUNA (CUSTOM SPIN WHEEL v11 — 60FPS HTML5 CANVAS)
+// ============================================================================
+
+const SPIN_WHEEL_PRESETS = [
+  { id: 'food', label: '🍽️ Makan Apa?', items: ['Bakso / Mie', 'Sushi / Ramen', 'Kafe Kopi', 'Nasi Goreng', 'Ayam Bakar', 'Masak Bareng'] },
+  { id: 'activity', label: '🎬 Ngapain?', items: ['Nonton Film', 'Ngopi Sore', 'Jalan Santai', 'Main Game', 'Foto Lucu', 'Kuliner Malam'] },
+  { id: 'treat', label: '☕ Siapa Traktir?', dynamic: 'treat' },
+  { id: 'wishlist', label: '🗺️ Wishlist Jalan', dynamic: 'wishlist' },
+  { id: 'custom', label: '✨ Kustom Kita', dynamic: 'custom' }
+];
+
+const SPIN_SLICE_COLORS = [
+  '#F9A8D4', '#FDE68A', '#A5F3FC', '#C4B5FD',
+  '#FDBA74', '#86EFAC', '#FDA4AF', '#93C5FD',
+  '#DDD6FE', '#FCD34D', '#FBCFE8', '#6EE7B7'
+];
+
+const spinState = {
+  presetId: 'food',
+  items: [],
+  rotation: 0, // radians
+  isSpinning: false,
+  rafId: null,
+  lastWinner: ''
+};
+
+function parseCustomSpinItems() {
+  try {
+    const arr = JSON.parse(window.state.settings.SpinWheelCustom || '[]');
+    if (Array.isArray(arr) && arr.length) return arr.map(x => String(x).trim()).filter(Boolean);
+  } catch (_) {}
+  return ['Es Kopi Susu', 'Nonton Bioskop', 'Jalan Sore', 'Makan Ramen'];
+}
+
+function getPresetSpinItems(presetId) {
+  const s = window.state.settings || {};
+  const p1 = s.Partner1 || 'Aku';
+  const p2 = s.Partner2 || 'Kamu';
+
+  if (presetId === 'treat') {
+    return [p1, p2, 'Patungan 50:50', p1, p2, 'Patungan 50:50'];
+  }
+  if (presetId === 'wishlist') {
+    const wl = (window.state.places || []).filter(p => p.status === 'wishlist').map(p => p.nama);
+    if (wl.length >= 2) return wl.slice(0, 12);
+    const allPl = (window.state.places || []).map(p => p.nama);
+    if (allPl.length >= 2) return allPl.slice(0, 12);
+    return ['Ngopi Kafe Baru', 'Pantai Sunset', 'Staycation Santai', 'Kuliner Malam'];
+  }
+  if (presetId === 'custom') {
+    return parseCustomSpinItems();
+  }
+  const found = SPIN_WHEEL_PRESETS.find(p => p.id === presetId);
+  return found && Array.isArray(found.items) ? [...found.items] : ['Pilihan 1', 'Pilihan 2'];
+}
+
+function openSpinWheelModal(presetId = null) {
+  closeQuickAddSheet();
+  if (presetId) spinState.presetId = presetId;
+  spinState.items = getPresetSpinItems(spinState.presetId);
+  spinState.lastWinner = '';
+
+  const resBox = document.getElementById('spinResultBox');
+  if (resBox) resBox.classList.add('hidden');
+
+  renderSpinWheelUI();
+  const m = document.getElementById('spinWheelModal');
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+  requestAnimationFrame(() => drawSpinWheelCanvas());
+}
+
+function closeSpinWheelModal() {
+  if (spinState.rafId) {
+    cancelAnimationFrame(spinState.rafId);
+    spinState.rafId = null;
+  }
+  spinState.isSpinning = false;
+  const m = document.getElementById('spinWheelModal');
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+}
+
+function selectSpinPreset(presetId) {
+  if (spinState.isSpinning) return;
+  spinState.presetId = presetId;
+  spinState.items = getPresetSpinItems(presetId);
+  spinState.lastWinner = '';
+  document.getElementById('spinResultBox')?.classList.add('hidden');
+  renderSpinWheelUI();
+  drawSpinWheelCanvas();
+}
+
+function renderSpinWheelUI() {
+  const presetsWrap = document.getElementById('spinPresetChips');
+  if (presetsWrap) {
+    presetsWrap.innerHTML = SPIN_WHEEL_PRESETS.map(p => `
+      <button type="button" onclick="selectSpinPreset('${p.id}')"
+        class="cat-chip ${spinState.presetId === p.id ? 'active' : ''} text-[10px] font-bold px-3 py-1.5 rounded-full active:scale-95">
+        ${p.label}
+      </button>
+    `).join('');
+  }
+
+  const itemsWrap = document.getElementById('spinItemsList');
+  if (itemsWrap) {
+    itemsWrap.innerHTML = spinState.items.map((txt, idx) => `
+      <span class="spin-option-pill">
+        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${SPIN_SLICE_COLORS[idx % SPIN_SLICE_COLORS.length]}"></span>
+        <span class="max-w-[115px] truncate">${escapeHtml(txt)}</span>
+        <button type="button" onclick="removeSpinItem(${idx})" class="text-muted hover:text-rose-500 font-bold leading-none ml-0.5" title="Hapus">×</button>
+      </span>
+    `).join('');
+  }
+
+  const centerBtn = document.getElementById('btnSpinWheelCenter');
+  const mainBtn = document.getElementById('btnSpinWheelMain');
+  if (centerBtn) centerBtn.disabled = spinState.isSpinning;
+  if (mainBtn) {
+    mainBtn.disabled = spinState.isSpinning;
+    mainBtn.innerText = spinState.isSpinning ? '🎡 Sedang Berputar...' : '🎡 Putar Roda Sekarang!';
+  }
+}
+
+async function persistSpinCustomIfNeeded() {
+  if (spinState.presetId !== 'custom') return;
+  try {
+    await upsertSettingsKeys({ SpinWheelCustom: JSON.stringify(spinState.items) });
+  } catch (_) {}
+}
+
+async function addSpinItem(e) {
+  if (e) e.preventDefault();
+  if (spinState.isSpinning) return;
+  const input = document.getElementById('spinNewItemInput');
+  const val = input?.value.trim();
+  if (!val) return showToast('Tulis pilihan dulu ya 🎡');
+  if (spinState.items.length >= 12) return showToast('Maksimal 12 pilihan agar tulisan tetap terbaca ✨');
+
+  spinState.items.push(val);
+  if (input) input.value = '';
+
+  // Jika user menambahkan item di preset lain, otomatis simpan ke Kustom Kita jika sedang di tab custom
+  await persistSpinCustomIfNeeded();
+  renderSpinWheelUI();
+  drawSpinWheelCanvas();
+}
+
+async function removeSpinItem(index) {
+  if (spinState.isSpinning) return;
+  if (spinState.items.length <= 2) {
+    return showToast('Minimal harus ada 2 pilihan di roda ya 🎡');
+  }
+  spinState.items.splice(index, 1);
+  await persistSpinCustomIfNeeded();
+  renderSpinWheelUI();
+  drawSpinWheelCanvas();
+}
+
+async function saveCurrentSpinAsCustom() {
+  if (spinState.isSpinning) return;
+  try {
+    await upsertSettingsKeys({ SpinWheelCustom: JSON.stringify(spinState.items) });
+    spinState.presetId = 'custom';
+    renderSpinWheelUI();
+    showToast('Daftar roda tersimpan ke Kustom Kita ✨');
+  } catch (err) {
+    showToast('Gagal menyimpan daftar: ' + err.message);
+  }
+}
+
+function drawSpinWheelCanvas() {
+  const canvas = document.getElementById('spinWheelCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const size = 600;
+  if (canvas.width !== size || canvas.height !== size) {
+    canvas.width = size;
+    canvas.height = size;
+  }
+
+  const cx = size / 2;
+  const cy = size / 2;
+  const radius = size / 2 - 8;
+  const items = spinState.items.length ? spinState.items : ['Pilihan 1', 'Pilihan 2'];
+  const n = items.length;
+  const sliceAngle = (Math.PI * 2) / n;
+
+  ctx.clearRect(0, 0, size, size);
+
+  for (let i = 0; i < n; i++) {
+    const startA = spinState.rotation + i * sliceAngle;
+    const endA = startA + sliceAngle;
+
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, radius, startA, endA);
+    ctx.closePath();
+    ctx.fillStyle = SPIN_SLICE_COLORS[i % SPIN_SLICE_COLORS.length];
+    ctx.fill();
+
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.stroke();
+
+    // Label teks radial
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(startA + sliceAngle / 2);
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#3B182C';
+    const fontSize = n > 8 ? 22 : (n > 5 ? 26 : 30);
+    ctx.font = `700 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
+    const rawLabel = String(items[i] || '');
+    const maxChars = n > 8 ? 11 : 13;
+    const label = rawLabel.length > maxChars ? rawLabel.slice(0, maxChars - 1) + '…' : rawLabel;
+    ctx.fillText(label, radius - 26, 0);
+    ctx.restore();
+  }
+
+  // Soft gloss highlight ring
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.lineWidth = 8;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+  ctx.stroke();
+}
+
+function spinTheWheel() {
+  if (spinState.isSpinning) return;
+  if (spinState.items.length < 2) return showToast('Tambahkan minimal 2 pilihan dulu ya!');
+
+  spinState.isSpinning = true;
+  document.getElementById('spinResultBox')?.classList.add('hidden');
+  renderSpinWheelUI();
+
+  const startRot = spinState.rotation;
+  const extraSpins = 5 + Math.random() * 3; // 5 to 8 full spins
+  const randomOffset = Math.random() * Math.PI * 2;
+  const totalDelta = extraSpins * Math.PI * 2 + randomOffset;
+  const duration = 3400; // ms
+  const startTime = performance.now();
+
+  const easeOutQuart = (t) => 1 - Math.pow(1 - t, 4);
+
+  const step = (now) => {
+    const elapsed = now - startTime;
+    const progress = Math.min(1, elapsed / duration);
+    spinState.rotation = startRot + totalDelta * easeOutQuart(progress);
+    drawSpinWheelCanvas();
+
+    if (progress < 1) {
+      spinState.rafId = requestAnimationFrame(step);
+    } else {
+      spinState.isSpinning = false;
+      spinState.rafId = null;
+      // Normalisasi rotasi agar tidak membesar terus
+      spinState.rotation = ((spinState.rotation % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      drawSpinWheelCanvas();
+
+      // Hitung slice tepat di bawah jarum atas (-PI/2)
+      const n = spinState.items.length;
+      const sliceAngle = (Math.PI * 2) / n;
+      const pointerAngle = ((-Math.PI / 2 - spinState.rotation) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+      const winIndex = Math.floor(pointerAngle / sliceAngle) % n;
+      const winner = spinState.items[winIndex] || spinState.items[0];
+      spinState.lastWinner = winner;
+
+      const resBox = document.getElementById('spinResultBox');
+      const resText = document.getElementById('spinWinnerText');
+      if (resText) resText.innerText = winner;
+      if (resBox) resBox.classList.remove('hidden');
+
+      renderSpinWheelUI();
+      triggerHeartBurst(['🎡', '🎉', '✨', '💖']);
+    }
+  };
+
+  spinState.rafId = requestAnimationFrame(step);
+}
+
+function shareSpinWinnerWA() {
+  if (!spinState.lastWinner) return;
+  const preset = SPIN_WHEEL_PRESETS.find(p => p.id === spinState.presetId);
+  const title = window.state.settings.AppTitle || 'Our Future';
+  const text = `🎡 *Hasil Roda Penentu (${preset?.label || 'Pilihan Kita'})*\n\nTakdir memilih: *${spinState.lastWinner}* ✨\n\n— ${title} 💖`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+}
