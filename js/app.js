@@ -177,29 +177,19 @@ function applyPinKeypadChibis() {
   const useChibi = window.state.settings.UsePinChibi !== 'false';
   const grid = document.getElementById('pinKeypadGrid');
   if (grid) {
-    grid.className = useChibi
-      ? 'relative z-10 grid grid-cols-3 gap-x-4 gap-y-3 pb-1'
-      : 'relative z-10 grid grid-cols-3 gap-x-5 gap-y-3.5 pb-2';
+    grid.className = 'relative z-10 grid grid-cols-3 gap-x-7 gap-y-3.5 pb-1';
   }
 
   PIN_DIGIT_ORDER.forEach(digit => {
     const btn = document.getElementById(`pinKey_${digit}`);
     if (!btn) return;
-    if (useChibi) {
-      const url = getChibiUrlForDigit(digit);
-      btn.classList.add('has-chibi');
-      btn.innerHTML = `
-        <span class="pin-digit-badge">${digit}</span>
-        <img src="${url}" class="pin-chibi-img" alt="PIN ${digit}" loading="eager" onerror="this.style.display='none'">
-      `;
-    } else {
-      btn.classList.remove('has-chibi');
-      btn.innerHTML = `<span class="pin-key-num">${digit}</span><span class="pin-key-sub">${PIN_KEY_LETTERS[digit] || ''}</span>`;
-    }
-  });
-
-  ['pinResetBtn', 'pinClearBtn'].forEach(id => {
-    document.getElementById(id)?.classList.toggle('chibi-mode', useChibi);
+    const url = getChibiUrlForDigit(digit);
+    btn.classList.toggle('has-chibi', useChibi);
+    btn.innerHTML = `
+      <span class="pin-bubble-glass"></span>
+      <span class="pin-key-num">${digit}</span>
+      ${useChibi ? `<img src="${url}" class="pin-chibi-edge" alt="Chibi ${digit}" loading="eager" onerror="this.style.display='none'">` : ''}
+    `;
   });
 }
 
