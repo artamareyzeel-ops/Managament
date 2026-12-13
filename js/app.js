@@ -15,6 +15,9 @@ let tempChibiResetAll = false;
 let singleChibiTargetDigit = '1';
 let pinClockInterval = null;
 let tempSelectedTheme = 'sakura';
+let tempSettingsTape = 'polka';
+let tempSettingsSticker = '💌';
+let currentSettingsPage = 'home';
 let editingMoodSlot = 'Mood1';
 let realtimeChannel = null;
 
@@ -867,30 +870,211 @@ function closeQuickAddSheet() {
 
 // ================= PUSAT PENGATURAN LENGKAP =================
 
+const SETTINGS_PAGE_TITLES = {
+  home: 'Pengaturan ⚙️',
+  profile: 'Profil & Hari Spesial 💕',
+  personalize: 'Tampilan & Personalisasi 🎀',
+  song: 'Soundtrack Lagu Kita 🎵',
+  security: 'Keamanan & Layar Kunci 🔐',
+  email: 'Notifikasi Email Otomatis 📧',
+  system: 'Sistem & Akun 🛠️'
+};
+
+function openThemeModal() {
+  tempSelectedTheme = window.state.settings.Theme || 'sakura';
+  renderThemeSwatches();
+  const m = document.getElementById('themeModal');
+  if (!m) return;
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+}
+
+function closeThemeModal() {
+  const m = document.getElementById('themeModal');
+  if (!m) return;
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+}
+
 function renderThemeSwatches() {
   const container = document.getElementById('themeSwatchGrid');
   if (!container) return;
-  container.innerHTML = window.THEMES.map(t => `
-    <button type="button" onclick="selectThemeOption('${t.id}')"
-      class="theme-swatch theme-soft p-2.5 rounded-2xl text-left flex flex-col gap-1.5 ${tempSelectedTheme === t.id ? 'selected' : ''}">
-      <div class="flex items-center justify-between">
-        <span class="text-base">${t.emoji}</span>
-        <div class="flex -space-x-1">
-          ${t.colors.map(c => `<span class="w-3.5 h-3.5 rounded-full border border-white/60" style="background:${c}"></span>`).join('')}
+  const activeId = window.state.settings.Theme || tempSelectedTheme || 'sakura';
+  container.innerHTML = window.THEMES.map(t => {
+    const isSel = activeId === t.id;
+    return `
+      <button type="button" onclick="selectThemeOption('${t.id}')"
+        class="theme-picker-tile ${isSel ? 'selected' : ''}">
+        <div class="flex items-center justify-between w-full">
+          <span class="text-lg leading-none">${t.emoji}</span>
+          <div class="flex -space-x-1">
+            ${t.colors.map(c => `<span class="w-3.5 h-3.5 rounded-full border border-white/60 shadow-sm" style="background:${c}"></span>`).join('')}
+          </div>
         </div>
-      </div>
-      <span class="text-[11px] font-bold text-strong truncate">${t.name}</span>
-    </button>
-  `).join('');
+        <div class="flex items-center justify-between gap-1 w-full">
+          <span class="text-[11px] font-bold text-strong truncate">${t.name}</span>
+          <span class="text-[9px] font-bold ${isSel ? 'text-accent' : 'text-muted'} shrink-0">${isSel ? '✓ Aktif' : (t.dark ? 'Gelap' : 'Terang')}</span>
+        </div>
+      </button>`;
+  }).join('');
 }
 
-function selectThemeOption(themeId) {
+async function selectThemeOption(themeId) {
   tempSelectedTheme = themeId;
   applyTheme(themeId);
-  renderThemeSwatches();
+  const tObj = window.THEMES.find(t => t.id === themeId);
+  try {
+    await upsertSettingsKeys({ Theme: themeId });
+    renderThemeSwatches();
+    if (window.state.currentTab === 'finance' && window.state.financeSubTab === 'report') {
+      renderHistoryAndChart();
+    }
+    if (tObj) showToast(`Tema aktif: ${tObj.emoji} ${tObj.name}`);
+  } catch (err) {
+    renderThemeSwatches();
+    showToast('Gagal menyimpan tema: ' + err.message);
+  }
 }
 
-function toggleSettingsModal(show) {
+function renderSettingsHomeSummary() {
+  const s = window.state.settings || {};
+  const p1 = s.Partner1 || 'Aku';
+  const p2 = s.Partner2 || 'Kamu';
+  const photoUrl = getCachedMediaUrl(s.CouplePhoto);
+
+  const av = document.getElementById('settingsHomeAvatar');
+  if (av) {
+    av.innerHTML = photoUrl
+      ? `<img src="${photoUrl}" class="w-full h-full rounded-[14px] object-cover" alt="Couple">`
+      : `<div class="w-full h-full rounded-[14px] flex items-center justify-center text-xl theme-soft">👩‍❤️‍👨</div>`;
+  }
+  const namesEl = document.getElementById('settingsHomeNames');
+  if (namesEl) namesEl.innerText = `${p1} & ${p2}`;
+  const subEl = document.getElementById('settingsHomeSubtitle');
+  if (subEl) subEl.innerText = `${s.AppTitle || 'Our Future'} • Ruang Kita`;
+
+  const emailTxt = window.state.session?.user?.email || '-';
+  const emailHome = document.getElementById('loggedInEmailDisplay');
+  if (emailHome) emailHome.innerText = emailTxt;
+  const emailSys = document.getElementById('settingsSystemEmail');
+  if (emailSys) emailSys.innerText = emailTxt;
+
+  const songPrev = document.getElementById('settingsSongPreview');
+  if (songPrev) {
+    songPrev.innerText = (s.SongTitle || '').trim()
+      ? `♪ ${s.SongTitle}${s.SongArtist ? ' — ' + s.SongArtist : ''}`
+      : 'Belum ada lagu dipasang';
+  }
+  const secPrev = document.getElementById('settingsSecurityPreview');
+  if (secPrev) {
+    secPrev.innerText = s.RequirePIN === 'true'
+      ? 'PIN 6 digit aktif • Wallpaper, chibi & animasi'
+      : 'PIN belum aktif • Wallpaper, chibi & animasi';
+  }
+  const mailPrev = document.getElementById('settingsEmailPreview');
+  if (mailPrev) {
+    mailPrev.innerText = s.EmailNotifEnabled === 'true'
+      ? 'Aktif • Email otomatis ke pasangan menyala'
+      : 'Nonaktif • Ketuk untuk atur kurir Gmail';
+  }
+}
+
+function renderSettingsPersonalizePickers() {
+  const tapes = typeof TAPE_STYLES !== 'undefined' ? TAPE_STYLES : [
+    { id: 'pastel', label: '🌸 Polos' },
+    { id: 'polka', label: '🫧 Polkadot' },
+    { id: 'gingham', label: '🎀 Kotak' },
+    { id: 'stripes', label: '🍬 Garis' },
+    { id: 'ribbon', label: '✨ Pita' }
+  ];
+  const stickers = typeof NOTE_STICKERS !== 'undefined' ? NOTE_STICKERS : ['💌', '🎀', '🧸', '🌸', '🍓', '🦋', '💍', '✨'];
+
+  const tapeWrap = document.getElementById('settingsTapePicker');
+  if (tapeWrap) {
+    tapeWrap.innerHTML = tapes.map(t => `
+      <button type="button" onclick="selectSettingsTape('${t.id}')"
+        class="cat-chip ${tempSettingsTape === t.id ? 'active' : ''} text-[10px] font-bold px-2.5 py-1 rounded-full active:scale-95">
+        ${t.label}
+      </button>
+    `).join('');
+  }
+  const stWrap = document.getElementById('settingsStickerPicker');
+  if (stWrap) {
+    stWrap.innerHTML = stickers.map(st => `
+      <button type="button" onclick="selectSettingsSticker('${st}')"
+        class="w-8 h-8 rounded-xl flex items-center justify-center text-base transition active:scale-90 ${tempSettingsSticker === st ? 'btn-primary' : 'theme-card'}">
+        ${st}
+      </button>
+    `).join('');
+  }
+}
+
+function selectSettingsTape(id) {
+  tempSettingsTape = id;
+  if (typeof applyTapeStyle === 'function') applyTapeStyle(id);
+  renderSettingsPersonalizePickers();
+}
+
+function selectSettingsSticker(emoji) {
+  tempSettingsSticker = emoji;
+  renderSettingsPersonalizePickers();
+}
+
+function openSettingsPage(pageId = 'home') {
+  currentSettingsPage = pageId;
+  const pages = ['home', 'profile', 'personalize', 'song', 'security', 'email', 'system'];
+  pages.forEach(p => {
+    document.getElementById('settingsView_' + p)?.classList.toggle('hidden', p !== pageId);
+  });
+
+  const titleEl = document.getElementById('settingsHeaderTitle');
+  if (titleEl) titleEl.innerText = SETTINGS_PAGE_TITLES[pageId] || 'Pengaturan ⚙️';
+
+  const backBtn = document.getElementById('settingsBackBtn');
+  if (backBtn) backBtn.classList.toggle('hidden', pageId === 'home');
+
+  const footerBar = document.getElementById('settingsFooterBar');
+  const showSaveBar = ['profile', 'personalize', 'song', 'security', 'email'].includes(pageId);
+  if (footerBar) footerBar.classList.toggle('hidden', !showSaveBar);
+
+  if (pageId === 'home') renderSettingsHomeSummary();
+  if (pageId === 'profile') renderSettingsPhotoPreview();
+  if (pageId === 'personalize') renderSettingsPersonalizePickers();
+  if (pageId === 'security') {
+    renderSettingsLockBgPreview();
+    renderSettingsChibiGrid();
+  }
+  if (pageId === 'system') {
+    const cfg = getSupabaseConfig();
+    const uEl = document.getElementById('setSysSupabaseUrl');
+    const kEl = document.getElementById('setSysSupabaseKey');
+    if (uEl) uEl.value = cfg.url.includes('GANTI-') ? '' : cfg.url;
+    if (kEl) kEl.value = cfg.key.includes('GANTI-') ? '' : cfg.key;
+  }
+
+  document.getElementById('settingsScrollBody')?.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+function clearLocalAppCache() {
+  localStorage.removeItem('ourFutureMediaCache');
+  localStorage.removeItem('ourFutureGeoCache');
+  window.state.mediaCache = {};
+  showToast('Cache lokal dibersihkan! Memuat ulang data... 🧹');
+  loadAllData(true);
+}
+
+function saveSettingsSupabaseConfig() {
+  const url = normalizeSupabaseUrl(document.getElementById('setSysSupabaseUrl')?.value || '');
+  const key = (document.getElementById('setSysSupabaseKey')?.value || '').trim();
+  if (!url.startsWith('https://') || key.length < 20) {
+    return showToast('URL atau Anon Key Supabase tidak valid!');
+  }
+  localStorage.setItem('ourFutureSupabaseCfg', JSON.stringify({ url, key }));
+  showToast('Koneksi Supabase disimpan! Memuat ulang... 🔌');
+  setTimeout(() => window.location.reload(), 650);
+}
+
+function toggleSettingsModal(show, initialPage = 'home') {
   const m = document.getElementById('settingsModal');
   if (show) {
     const s = window.state.settings;
@@ -901,7 +1085,8 @@ function toggleSettingsModal(show) {
     tempChibiBlobs = {};
     tempChibiPreviewUrls = {};
     tempChibiResetAll = false;
-    tempSelectedTheme = s.Theme || 'sakura';
+    tempSettingsTape = s.TapeStyle || 'polka';
+    tempSettingsSticker = s.NoteSticker || '💌';
 
     document.getElementById('setAppTitle').value = s.AppTitle || 'Our Future';
     document.getElementById('setPartner1').value = s.Partner1 || 'Aku';
@@ -916,7 +1101,18 @@ function toggleSettingsModal(show) {
     document.getElementById('setRequirePin').checked = s.RequirePIN === 'true';
     document.getElementById('setPin').value = s.PIN || '123456';
     document.getElementById('setShowAmbient').checked = s.ShowAmbient !== 'false';
-    document.getElementById('loggedInEmailDisplay').innerText = window.state.session?.user?.email || '-';
+
+    const wlPaperSel = document.getElementById('setWishlistPaper');
+    if (wlPaperSel) wlPaperSel.value = s.WishlistPaper || 'cream';
+    const albumSel = document.getElementById('setAlbumLayout');
+    if (albumSel) albumSel.value = s.AlbumLayout || 'magazine';
+
+    const songTitleEl = document.getElementById('setSongTitle');
+    if (songTitleEl) songTitleEl.value = s.SongTitle || '';
+    const songArtistEl = document.getElementById('setSongArtist');
+    if (songArtistEl) songArtistEl.value = s.SongArtist || '';
+    const songUrlEl = document.getElementById('setSongUrl');
+    if (songUrlEl) songUrlEl.value = s.SongUrl || '';
 
     const blurSel = document.getElementById('setLockBgBlur');
     if (blurSel) blurSel.value = s.LockBgBlur || 'soft';
@@ -943,12 +1139,16 @@ function toggleSettingsModal(show) {
       });
     }
 
-    renderThemeSwatches();
+    renderSettingsHomeSummary();
     renderSettingsPhotoPreview();
     renderSettingsLockBgPreview();
     renderSettingsChibiGrid();
+    renderSettingsPersonalizePickers();
+    openSettingsPage(initialPage || 'home');
   } else {
-    applyTheme(window.state.settings.Theme || 'sakura');
+    if (typeof applyTapeStyle === 'function') {
+      applyTapeStyle(window.state.settings.TapeStyle || 'polka');
+    }
   }
   m.classList.toggle('hidden', !show);
   m.classList.toggle('flex', show);
@@ -960,7 +1160,7 @@ function handleCouplePhotoUpload(event) {
   tempCouplePhotoFile = file;
   tempCouplePhotoRemoved = false;
   renderSettingsPhotoPreview();
-  showToast('Foto pasangan siap! Klik Simpan Semua ✨');
+  showToast('Foto pasangan siap! Klik Simpan Perubahan ✨');
 }
 
 function removeCouplePhoto() {
@@ -994,7 +1194,7 @@ function handleLockBgUpload(event) {
   tempLockBgFile = file;
   tempLockBgRemoved = false;
   renderSettingsLockBgPreview();
-  showToast('Wallpaper layar PIN siap! Klik Simpan Semua ✨');
+  showToast('Wallpaper layar PIN siap! Klik Simpan Perubahan ✨');
 }
 
 function removeLockBg() {
@@ -1186,7 +1386,7 @@ async function handleChibiGridUpload(event) {
     const toggle = document.getElementById('setUsePinChibi');
     if (toggle) toggle.checked = true;
     renderSettingsChibiGrid();
-    showToast('10 chibi siap! Klik Simpan Semua ✨');
+    showToast('10 chibi siap! Klik Simpan Perubahan ✨');
   } catch (err) {
     console.error(err);
     showToast('Gagal memotong grid chibi: ' + err.message);
@@ -1222,7 +1422,7 @@ async function handleSingleChibiUpload(event) {
     const toggle = document.getElementById('setUsePinChibi');
     if (toggle) toggle.checked = true;
     renderSettingsChibiGrid();
-    showToast(`Chibi angka ${singleChibiTargetDigit} siap! Klik Simpan Semua ✨`);
+    showToast(`Chibi angka ${singleChibiTargetDigit} siap! Klik Simpan Perubahan ✨`);
   } catch (err) {
     showToast('Gagal memproses gambar: ' + err.message);
   }
@@ -1233,7 +1433,7 @@ function resetChibiPackToDefault() {
   tempChibiPreviewUrls = {};
   tempChibiResetAll = true;
   renderSettingsChibiGrid();
-  showToast('Dikembalikan ke Chibi bawaan. Klik Simpan Semua ✨');
+  showToast('Dikembalikan ke Chibi bawaan. Klik Simpan Perubahan ✨');
 }
 
 function renderSettingsChibiGrid() {
@@ -1325,7 +1525,13 @@ async function saveSettings(e) {
       PinChibiPack: JSON.stringify(chibiPack),
       UnlockAnim: document.getElementById('setUnlockAnim')?.value || 'curtain',
       FrameStyle: document.getElementById('setFrameStyle').value,
-      Theme: tempSelectedTheme,
+      TapeStyle: tempSettingsTape || (window.state.settings.TapeStyle || 'polka'),
+      NoteSticker: tempSettingsSticker || (window.state.settings.NoteSticker || '💌'),
+      WishlistPaper: document.getElementById('setWishlistPaper')?.value || (window.state.settings.WishlistPaper || 'cream'),
+      AlbumLayout: document.getElementById('setAlbumLayout')?.value || (window.state.settings.AlbumLayout || 'magazine'),
+      SongTitle: (document.getElementById('setSongTitle')?.value || '').trim(),
+      SongArtist: (document.getElementById('setSongArtist')?.value || '').trim(),
+      SongUrl: (document.getElementById('setSongUrl')?.value || '').trim(),
       RequirePIN: String(requirePin),
       PIN: /^\d{6}$/.test(pin) ? pin : (window.state.settings.PIN || '123456'),
       ShowAmbient: String(document.getElementById('setShowAmbient').checked),
@@ -1347,15 +1553,16 @@ async function saveSettings(e) {
     };
 
     await upsertSettingsKeys(updates);
-    toggleSettingsModal(false);
     renderAll();
-    showToast('Semua pengaturan tersimpan 💖');
+    renderSettingsHomeSummary();
+    openSettingsPage('home');
+    showToast('Pengaturan tersimpan 💖');
   } catch (err) {
     console.error(err);
     showToast('Gagal menyimpan pengaturan: ' + err.message);
   } finally {
     btn.disabled = false;
-    btn.innerText = 'Simpan Semua';
+    btn.innerText = 'Simpan Perubahan';
   }
 }
 
