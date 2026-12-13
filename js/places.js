@@ -45,7 +45,10 @@ let rouletteTimer = null;
 let placesMap = null;
 let placesTileLayer = null;
 let placesMarkersLayer = null;
+let placesRouteLayer = null;
 let placeMarkersById = {};
+let isItineraryMode = false;
+let itineraryScope = 'wishlist'; // 'wishlist' | 'all'
 let mapStyleMode = 'street'; // 'street' (OSM) | 'satellite' (Esri)
 
 // Picker Map inside Modal
@@ -266,15 +269,16 @@ function togglePlacesMapStyle() {
   showToast(toastLabels[mapStyleMode] || 'Gaya peta diperbarui');
 }
 
-function createPinIcon(iconEmoji, { visited = false, active = false, picker = false } = {}) {
+function createPinIcon(iconEmoji, { visited = false, active = false, picker = false, orderNum = null } = {}) {
   const cls = ['couple-pin'];
   if (visited) cls.push('visited');
   if (active) cls.push('active');
   if (picker) cls.push('picker');
+  const orderBadge = orderNum ? `<span class="couple-pin-order">${orderNum}</span>` : '';
 
   return L.divIcon({
     className: 'couple-pin-wrapper',
-    html: `<div class="${cls.join(' ')}">${escapeHtml(iconEmoji || '📍')}</div>`,
+    html: `<div class="${cls.join(' ')}">${orderBadge}${escapeHtml(iconEmoji || '📍')}</div>`,
     iconSize: [36, 44],
     iconAnchor: [18, 42],
     popupAnchor: [0, -40]
@@ -294,6 +298,7 @@ function ensurePlacesMapInitialized() {
 
     placesTileLayer = createReliableTileLayer(mapStyleMode).addTo(placesMap);
 
+    placesRouteLayer = L.layerGroup().addTo(placesMap);
     placesMarkersLayer = L.layerGroup().addTo(placesMap);
   }
   return true;
@@ -308,6 +313,213 @@ function refreshPlacesMapView() {
   if (!ensurePlacesMapInitialized()) return;
   placesMap.invalidateSize();
   renderLeafletMarkers(true);
+}
+
+
+// ================= GARIS RUTE ITINERARY LIBURAN (v10) =================
+
+function parsePlaceItineraryOrder() {
+  try {
+    const arr = JSON.parse(window.state.settings.PlaceItinerary || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function haversineKm(c1, c2) {
+  const R = 6371;
+  const toRad = d => (d * Math.PI) / 180;
+  const dLat = toRad(c2.lat - c1.lat);
+  const dLng = toRad(c2.lng - c1.lng);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(c1.lat)) * Math.cos(toRad(c2.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function getOrderedItineraryPlaces() {
+  const places = window.state.places || [];
+  let candidates = places.filter(p => Boolean(getStoredCoords(p)));
+  if (itineraryScope === 'wishlist') {
+    const wl = candidates.filter(p => p.status === 'wishlist');
+    if (wl.length) candidates = wl;
+  }
+
+  const savedOrder = parsePlaceItineraryOrder(); // array of { id, excluded }
+  const orderIdxMap = {};
+  const excludedSet = new Set();
+  savedOrder.forEach((entry, idx) => {
+    const id = typeof entry === 'string' ? entry : entry.id;
+    orderIdxMap[id] = idx;
+    if (typeof entry === 'object' && entry.excluded) excludedSet.add(id);
+  });
+
+  const sorted = [...candidates].sort((a, b) => {
+    const ia = orderIdxMap[a.id] !== undefined ? orderIdxMap[a.id] : 9999;
+    const ib = orderIdxMap[b.id] !== undefined ? orderIdxMap[b.id] : 9999;
+    if (ia !== ib) return ia - ib;
+    return String(a.tanggal_kunjungan || '9999').localeCompare(String(b.tanggal_kunjungan || '9999'));
+  });
+
+  return sorted.map(p => ({
+    place: p,
+    coords: getStoredCoords(p),
+    included: !excludedSet.has(p.id)
+  }));
+}
+
+function buildMultiStopGoogleMapsUrl(activeStops) {
+  if (activeStops.length < 2) {
+    return activeStops[0] ? buildGoogleMapsDirectionsUrl(activeStops[0].place) : '#';
+  }
+  const fmt = s => `${s.coords.lat},${s.coords.lng}`;
+  const origin = fmt(activeStops[0]);
+  const destination = fmt(activeStops[activeStops.length - 1]);
+  const waypoints = activeStops.slice(1, -1).map(fmt).join('|');
+  let url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}`;
+  if (waypoints) url += `&waypoints=${encodeURIComponent(waypoints)}`;
+  return url;
+}
+
+function toggleItineraryMode() {
+  isItineraryMode = !isItineraryMode;
+  const btn = document.getElementById('btnToggleItinerary');
+  if (btn) {
+    btn.classList.toggle('btn-primary', isItineraryMode);
+    btn.classList.toggle('theme-soft', !isItineraryMode);
+    btn.classList.toggle('text-strong', !isItineraryMode);
+  }
+  const panel = document.getElementById('placesItineraryPanel');
+  if (panel) panel.classList.toggle('hidden', !isItineraryMode);
+
+  if (isItineraryMode && !isPlacesMapExpanded) togglePlacesMap();
+  renderLeafletMarkers(true);
+  if (isItineraryMode) showToast('🧭 Mode Rute Itinerary aktif!');
+}
+
+function setItineraryScope(scope) {
+  itineraryScope = scope;
+  renderLeafletMarkers(true);
+}
+
+async function moveItineraryStop(placeId, dir) {
+  const list = getOrderedItineraryPlaces();
+  const idx = list.findIndex(x => x.place.id === placeId);
+  const targetIdx = idx + dir;
+  if (idx < 0 || targetIdx < 0 || targetIdx >= list.length) return;
+
+  const swapped = [...list];
+  [swapped[idx], swapped[targetIdx]] = [swapped[targetIdx], swapped[idx]];
+  const payload = swapped.map(x => ({ id: x.place.id, excluded: !x.included }));
+
+  try {
+    await upsertSettingsKeys({ PlaceItinerary: JSON.stringify(payload) });
+    renderLeafletMarkers(false);
+  } catch (err) {
+    showToast('Gagal menyimpan urutan rute: ' + err.message);
+  }
+}
+
+async function toggleItineraryStopInclude(placeId) {
+  const list = getOrderedItineraryPlaces();
+  const payload = list.map(x => ({
+    id: x.place.id,
+    excluded: x.place.id === placeId ? x.included : !x.included
+  }));
+  try {
+    await upsertSettingsKeys({ PlaceItinerary: JSON.stringify(payload) });
+    renderLeafletMarkers(false);
+  } catch (err) {
+    showToast('Gagal memperbarui rute: ' + err.message);
+  }
+}
+
+function renderItineraryOverlayAndPanel() {
+  if (placesRouteLayer) placesRouteLayer.clearLayers();
+  const panel = document.getElementById('placesItineraryPanel');
+  if (!isItineraryMode) {
+    if (panel) panel.classList.add('hidden');
+    return;
+  }
+
+  const allStops = getOrderedItineraryPlaces();
+  const activeStops = allStops.filter(x => x.included);
+
+  // Draw dashed route polyline on Leaflet map
+  if (placesRouteLayer && activeStops.length >= 2) {
+    const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#DB2777';
+    const latlngs = activeStops.map(x => [x.coords.lat, x.coords.lng]);
+    L.polyline(latlngs, {
+      color: '#FFFFFF',
+      weight: 6,
+      opacity: 0.72,
+      dashArray: '8, 10',
+      lineCap: 'round'
+    }).addTo(placesRouteLayer);
+    L.polyline(latlngs, {
+      color: accentColor,
+      weight: 3.5,
+      opacity: 0.95,
+      dashArray: '8, 10',
+      lineCap: 'round'
+    }).addTo(placesRouteLayer);
+  }
+
+  // Compute total straight-line distance & total budget
+  let totalKm = 0;
+  for (let i = 1; i < activeStops.length; i++) {
+    totalKm += haversineKm(activeStops[i - 1].coords, activeStops[i].coords);
+  }
+  const totalBudget = activeStops.reduce((sum, x) => sum + Number(x.place.estimasi_biaya || 0), 0);
+
+  if (!panel) return;
+  panel.classList.remove('hidden');
+
+  const multiUrl = buildMultiStopGoogleMapsUrl(activeStops);
+  panel.innerHTML = `
+    <div class="theme-soft rounded-2xl p-3 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <p class="text-[11px] font-bold text-strong">🧭 Rencana Rute Liburan</p>
+          <p class="text-[10px] text-muted">${activeStops.length} titik • ~${totalKm.toFixed(1)} km • Est. <b class="text-accent">${formatRp(totalBudget)}</b></p>
+        </div>
+        <div class="flex gap-1 shrink-0">
+          <button type="button" onclick="setItineraryScope('wishlist')" class="text-[10px] font-bold px-2 py-1 rounded-lg ${itineraryScope === 'wishlist' ? 'btn-primary' : 'theme-card text-muted'}">Wishlist</button>
+          <button type="button" onclick="setItineraryScope('all')" class="text-[10px] font-bold px-2 py-1 rounded-lg ${itineraryScope === 'all' ? 'btn-primary' : 'theme-card text-muted'}">Semua</button>
+        </div>
+      </div>
+
+      ${allStops.length ? `
+        <div class="space-y-1.5 max-h-40 overflow-y-auto pr-0.5">
+          ${allStops.map((s, idx) => {
+            const activeNum = s.included ? activeStops.findIndex(a => a.place.id === s.place.id) + 1 : null;
+            const icon = PLACE_CATEGORY_ICONS[s.place.kategori] || '📍';
+            const sid = escapeHtml(s.place.id);
+            return `
+              <div class="theme-card-solid px-2.5 py-1.5 rounded-xl flex items-center justify-between gap-2 ${s.included ? '' : 'opacity-50'}">
+                <div class="flex items-center gap-2 min-w-0">
+                  <input type="checkbox" ${s.included ? 'checked' : ''} onchange="toggleItineraryStopInclude('${sid}')" class="w-3.5 h-3.5 accent-pink-600 shrink-0 cursor-pointer">
+                  <span class="text-[10px] font-extrabold text-accent shrink-0">${activeNum ? `Hari/Stop ${activeNum}` : '—'}</span>
+                  <span onclick="focusPlaceOnMap('${sid}', false)" class="text-[11px] font-bold text-strong truncate cursor-pointer">${icon} ${escapeHtml(s.place.nama)}</span>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  ${s.place.estimasi_biaya ? `<span class="text-[9px] font-semibold text-muted">${formatCompactRp(s.place.estimasi_biaya)}</span>` : ''}
+                  <button type="button" onclick="moveItineraryStop('${sid}', -1)" ${idx === 0 ? 'disabled' : ''} class="text-[10px] btn-soft px-1.5 py-0.5 rounded disabled:opacity-30">↑</button>
+                  <button type="button" onclick="moveItineraryStop('${sid}', 1)" ${idx === allStops.length - 1 ? 'disabled' : ''} class="text-[10px] btn-soft px-1.5 py-0.5 rounded disabled:opacity-30">↓</button>
+                </div>
+              </div>`;
+          }).join('')}
+        </div>
+      ` : '<p class="text-[10px] text-muted text-center py-1">Tambahkan minimal 2 tempat dengan pin peta untuk membuat rute.</p>'}
+
+      ${activeStops.length >= 2 ? `
+        <a href="${escapeHtml(multiUrl)}" target="_blank" rel="noopener"
+          class="btn-primary w-full py-2 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5">
+          <span>🗺️</span><span>Buka Rute Multi-Tujuan di Google Maps</span>
+        </a>
+      ` : ''}
+    </div>`;
 }
 
 function renderLeafletMarkers(shouldAutoFit = true) {
@@ -331,8 +543,16 @@ function renderLeafletMarkers(shouldAutoFit = true) {
     const isActive = p.id === selectedMapPlaceId;
     const dirHref = buildGoogleMapsDirectionsUrl(p);
 
+    const routeOrderNum = isItineraryMode
+      ? (() => {
+          const activeStops = getOrderedItineraryPlaces().filter(x => x.included);
+          const idx = activeStops.findIndex(x => x.place.id === p.id);
+          return idx >= 0 ? idx + 1 : null;
+        })()
+      : null;
+
     const marker = L.marker([coords.lat, coords.lng], {
-      icon: createPinIcon(iconEmoji, { visited: isVisited, active: isActive })
+      icon: createPinIcon(iconEmoji, { visited: isVisited, active: isActive, orderNum: routeOrderNum })
     });
 
     const popupHtml = `
@@ -355,7 +575,8 @@ function renderLeafletMarkers(shouldAutoFit = true) {
     marker.bindPopup(popupHtml, { closeButton: true, autoPanPaddingTopLeft: [16, 16], autoPanPaddingBottomRight: [16, 75] });
     marker.on('click', () => {
       selectedMapPlaceId = p.id;
-      updateMapOverlayAndChips(mappedCount);
+      renderItineraryOverlayAndPanel();
+  updateMapOverlayAndChips(mappedCount);
       highlightActiveMarker();
     });
 
@@ -387,9 +608,17 @@ function highlightActiveMarker() {
   Object.entries(placeMarkersById).forEach(([id, entry]) => {
     const p = entry.place;
     const iconEmoji = PLACE_CATEGORY_ICONS[p.kategori] || '📍';
+    const routeOrderNum = isItineraryMode
+      ? (() => {
+          const activeStops = getOrderedItineraryPlaces().filter(x => x.included);
+          const idx = activeStops.findIndex(x => x.place.id === p.id);
+          return idx >= 0 ? idx + 1 : null;
+        })()
+      : null;
     entry.marker.setIcon(createPinIcon(iconEmoji, {
       visited: p.status === 'visited',
-      active: id === selectedMapPlaceId
+      active: id === selectedMapPlaceId,
+      orderNum: routeOrderNum
     }));
   });
 }

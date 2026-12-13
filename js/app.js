@@ -478,6 +478,7 @@ async function selectMood(moodText) {
   try {
     await upsertSettingsKeys({ [editingMoodSlot]: moodText });
     applyBrandingAndHero();
+    if (typeof renderHomeExtras === 'function') renderHomeExtras();
     showToast(`Mood diperbarui: ${moodText}`);
   } catch (err) {
     showToast('Gagal memperbarui mood: ' + err.message);
@@ -509,6 +510,11 @@ async function sendCoupleHug() {
 
 function openQuickNoteModal() {
   document.getElementById('quickNoteInput').value = window.state.settings.Quote || '';
+  if (typeof renderQuickNotePickers === 'function') {
+    tempQuickTape = window.state.settings.TapeStyle || 'polka';
+    tempQuickSticker = window.state.settings.NoteSticker || '💌';
+    renderQuickNotePickers();
+  }
   const m = document.getElementById('quickNoteModal');
   m.classList.remove('hidden');
   m.classList.add('flex');
@@ -516,6 +522,9 @@ function openQuickNoteModal() {
 }
 
 function closeQuickNoteModal() {
+  if (typeof applyTapeStyle === 'function') {
+    applyTapeStyle(window.state.settings.TapeStyle || 'polka');
+  }
   const m = document.getElementById('quickNoteModal');
   m.classList.add('hidden');
   m.classList.remove('flex');
@@ -526,11 +535,15 @@ async function saveQuickNote(e) {
   const val = document.getElementById('quickNoteInput').value.trim();
   if (!val) return showToast('Tulis catatan kecil dulu ya 💌');
   try {
-    await upsertSettingsKeys({ Quote: val });
+    const updates = { Quote: val };
+    if (typeof tempQuickTape !== 'undefined') updates.TapeStyle = tempQuickTape;
+    if (typeof tempQuickSticker !== 'undefined') updates.NoteSticker = tempQuickSticker;
+    await upsertSettingsKeys(updates);
     closeQuickNoteModal();
     applyBrandingAndHero();
-    triggerHeartBurst(['💌', '✨', '💖']);
-    showToast('Love Note diperbarui 💌');
+    if (typeof renderHomeExtras === 'function') renderHomeExtras();
+    triggerHeartBurst([updates.NoteSticker || '💌', '✨', '💖']);
+    showToast('Love Note & Washi Tape diperbarui 💌');
   } catch (err) {
     showToast('Gagal menyimpan catatan: ' + err.message);
   }
@@ -588,10 +601,17 @@ async function loadAllData(silent = false) {
       chibiPaths = Object.values(parsedPack || {}).filter(Boolean);
     } catch (_) {}
 
+    let capsulePaths = [];
+    try {
+      const parsedCaps = JSON.parse(settingsObj.TimeCapsules || '[]');
+      capsulePaths = (Array.isArray(parsedCaps) ? parsedCaps : []).map(c => c.photoPath).filter(Boolean);
+    } catch (_) {}
+
     const allMediaPaths = [
       settingsObj.CouplePhoto,
       settingsObj.LockBgPhoto,
       ...chibiPaths,
+      ...capsulePaths,
       ...window.state.places.map(p => p.foto_url),
       ...window.state.memories.map(m => m.foto_url)
     ];
@@ -782,6 +802,7 @@ function renderAll() {
   try { if (typeof renderFinance === 'function') renderFinance(); } catch (e) { console.error('Finance render error:', e); }
   try { if (typeof renderPlaces === 'function') renderPlaces(); } catch (e) { console.error('Places render error:', e); }
   try { if (typeof renderMemories === 'function') renderMemories(); } catch (e) { console.error('Memories render error:', e); }
+  try { if (typeof renderHomeExtras === 'function') renderHomeExtras(); } catch (e) { console.error('Extras render error:', e); }
 }
 
 // ================= NAVIGASI & QUICK ACTION SHEET =================

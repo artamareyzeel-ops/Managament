@@ -19,6 +19,83 @@ function toggleHideBalance() {
   showToast(isBalanceHidden ? '🙈 Saldo disembunyikan' : '👁️ Saldo ditampilkan');
 }
 
+
+// ================= CHECKLIST PERSIAPAN IMPIAN (v10) =================
+
+const openChecklistTargetIds = new Set();
+
+const CHECKLIST_SUGGESTIONS = {
+  wedding: ['Cincin nikah & mahar', 'Booking gedung / tempat akad', 'Katering & dekorasi', 'Undangan & dokumentasi'],
+  travel: ['Tiket pesawat / transport', 'Booking penginapan / vila', 'Susun itinerary jalan', 'Packing outfit berdua'],
+  house: ['Survei lokasi strategis', 'Siapkan dana DP & akad', 'Cek legalitas SHM', 'List perabot utama'],
+  general: ['Tentukan nominal rutin bulanan', 'Cek progres tiap akhir bulan', 'Rayakan milestone 50%']
+};
+
+function parseTargetChecklists() {
+  try {
+    const obj = JSON.parse(window.state.settings.TargetChecklists || '{}');
+    return obj && typeof obj === 'object' ? obj : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function toggleTargetChecklist(targetId) {
+  if (openChecklistTargetIds.has(targetId)) openChecklistTargetIds.delete(targetId);
+  else openChecklistTargetIds.add(targetId);
+  renderFinance();
+}
+
+async function addChecklistItem(targetId, presetText = '') {
+  const input = document.getElementById(`chkInput_${targetId}`);
+  const text = (presetText || input?.value || '').trim();
+  if (!text) return showToast('Tulis item persiapan dulu ya ✅');
+
+  const map = parseTargetChecklists();
+  if (!Array.isArray(map[targetId])) map[targetId] = [];
+  map[targetId].push({
+    id: 'chk-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+    text,
+    done: false
+  });
+  openChecklistTargetIds.add(targetId);
+  try {
+    await upsertSettingsKeys({ TargetChecklists: JSON.stringify(map) });
+    renderFinance();
+    showToast('Masuk checklist persiapan ✅');
+  } catch (err) {
+    showToast('Gagal menyimpan checklist: ' + err.message);
+  }
+}
+
+async function toggleChecklistItem(targetId, itemId) {
+  const map = parseTargetChecklists();
+  const list = map[targetId];
+  if (!Array.isArray(list)) return;
+  const item = list.find(x => x.id === itemId);
+  if (!item) return;
+  item.done = !item.done;
+  try {
+    await upsertSettingsKeys({ TargetChecklists: JSON.stringify(map) });
+    renderFinance();
+    if (item.done) triggerHeartBurst(['✅', '✨', '💖']);
+  } catch (err) {
+    showToast('Gagal memperbarui checklist: ' + err.message);
+  }
+}
+
+async function deleteChecklistItem(targetId, itemId) {
+  const map = parseTargetChecklists();
+  if (!Array.isArray(map[targetId])) return;
+  map[targetId] = map[targetId].filter(x => x.id !== itemId);
+  try {
+    await upsertSettingsKeys({ TargetChecklists: JSON.stringify(map) });
+    renderFinance();
+  } catch (err) {
+    showToast('Gagal menghapus item: ' + err.message);
+  }
+}
+
 function getTargetVisualMeta(targetName, ikon, pct) {
   const name = String(targetName || '').toLowerCase();
   let theme = 'general';
@@ -259,6 +336,48 @@ function renderFinance() {
                 </div>
               </div>
             </div>
+
+            ${(() => {
+              const allChk = parseTargetChecklists();
+              const chkItems = Array.isArray(allChk[t.id]) ? allChk[t.id] : [];
+              const doneCnt = chkItems.filter(x => x.done).length;
+              const isOpen = openChecklistTargetIds.has(t.id);
+              const suggestions = CHECKLIST_SUGGESTIONS[meta.theme] || CHECKLIST_SUGGESTIONS.general;
+              return `
+                <div class="space-y-2">
+                  <button type="button" onclick="toggleTargetChecklist('${safeId}')"
+                    class="w-full py-1.5 px-3 rounded-xl theme-soft flex items-center justify-between text-[11px] font-bold text-strong active:scale-[0.99] transition">
+                    <span>✅ Checklist Persiapan ${chkItems.length ? `(${doneCnt}/${chkItems.length})` : ''}</span>
+                    <span class="text-accent text-[10px]">${isOpen ? 'Tutup ▲' : 'Buka ▼'}</span>
+                  </button>
+                  ${isOpen ? `
+                    <div class="checklist-panel space-y-2">
+                      ${chkItems.length ? `
+                        <div class="space-y-1.5">
+                          ${chkItems.map(ci => `
+                            <div class="checklist-item-row ${ci.done ? 'done' : ''}">
+                              <input type="checkbox" ${ci.done ? 'checked' : ''} onchange="toggleChecklistItem('${safeId}', '${escapeHtml(ci.id)}')" class="w-4 h-4 accent-pink-600 shrink-0 cursor-pointer">
+                              <span class="checklist-text text-[11px] font-medium text-strong flex-1 min-w-0 break-words">${escapeHtml(ci.text)}</span>
+                              <button type="button" onclick="deleteChecklistItem('${safeId}', '${escapeHtml(ci.id)}')" class="text-muted hover:text-rose-500 text-xs px-1 shrink-0">✕</button>
+                            </div>
+                          `).join('')}
+                        </div>
+                      ` : `
+                        <div class="flex flex-wrap gap-1">
+                          ${suggestions.map(sg => `
+                            <button type="button" onclick="addChecklistItem('${safeId}', '${escapeHtml(sg)}')"
+                              class="text-[10px] btn-soft px-2 py-1 rounded-full font-semibold active:scale-95 transition">+ ${escapeHtml(sg)}</button>
+                          `).join('')}
+                        </div>
+                      `}
+                      <div class="flex gap-1.5 pt-0.5">
+                        <input type="text" id="chkInput_${safeId}" placeholder="Tambah persiapan..." onkeydown="if(event.key==='Enter'){event.preventDefault();addChecklistItem('${safeId}');}" class="theme-input flex-1 px-2.5 py-1.5 rounded-xl text-[11px]">
+                        <button type="button" onclick="addChecklistItem('${safeId}')" class="btn-primary text-[10px] font-bold px-3 py-1.5 rounded-xl shrink-0">+ Tambah</button>
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>`;
+            })()}
 
             <div class="flex items-center justify-between gap-2 pt-0.5">
               <button onclick="openTxModal('NABUNG', '${safeId}')" class="flex-1 text-xs btn-primary py-2 px-3 rounded-xl font-bold flex items-center justify-center gap-1">
