@@ -20,8 +20,8 @@
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <link rel="stylesheet" href="./css/themes.css?v=8.1">
-  <link rel="stylesheet" href="./css/animations.css?v=8.1">
+  <link rel="stylesheet" href="./css/themes.css?v=9.0">
+  <link rel="stylesheet" href="./css/animations.css?v=9.0">
 </head>
 <body class="min-h-screen flex justify-center">
 
@@ -258,9 +258,12 @@
               <p class="text-[11px] text-white/85 tracking-wide">Total Tabungan Masa Depan</p>
               <h3 id="homeTotalTabungan" class="text-3xl font-bold mt-0.5 tracking-tight">Rp 0</h3>
             </div>
-            <button onclick="switchTab('finance')" class="text-[10px] bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white px-2.5 py-1 rounded-full font-semibold active:scale-95 transition shrink-0">
-              Detail →
-            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" id="homeHideBalanceBtn" onclick="toggleHideBalance()" class="w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white text-xs flex items-center justify-center active:scale-90 transition" title="Sembunyikan/Tampilkan Saldo">👁️</button>
+              <button onclick="switchTab('finance')" class="text-[10px] bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white px-2.5 py-1 rounded-full font-semibold active:scale-95 transition">
+                Detail →
+              </button>
+            </div>
           </div>
 
           <!-- Overall Progress Bar -->
@@ -307,48 +310,92 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 2: TABUNGAN & LAPORAN ==================== -->
+      <!-- ==================== TAB 2: TABUNGAN & LAPORAN (COUPLE DREAM VAULT) ==================== -->
       <section id="tab-finance" class="tab-content space-y-4 pt-1">
-        <div class="hero-savings-card rounded-[2rem] p-5 text-white">
-          <div class="flex justify-between items-start relative z-10">
-            <div>
-              <p class="text-[11px] text-white/85">Total Tabungan Terkumpul</p>
-              <h2 id="totalTabungan" class="text-3xl font-bold mt-1">Rp 0</h2>
+
+        <!-- 1. Couple Dream Vault — Black-Rose / Metallic Card -->
+        <div class="couple-vault-card rounded-[2rem] p-5 text-white space-y-4">
+          <!-- Top Bar: Gold EMV Chip + Couple Name + Controls -->
+          <div class="flex items-center justify-between gap-2 relative z-10">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="vault-chip shrink-0"></div>
+              <div class="min-w-0">
+                <p class="text-[9px] uppercase tracking-[0.22em] text-white/75 font-bold">Couple Dream Vault</p>
+                <p id="vaultCoupleNames" class="text-[11px] font-bold text-amber-200 tracking-wider truncate">AKU ♥ KAMU</p>
+              </div>
             </div>
-            <button onclick="shareSummaryWA()" class="text-[11px] bg-white/20 backdrop-blur-sm text-white px-3 py-1.5 rounded-full font-medium active:scale-95 transition">📲 WA</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" id="vaultHideBalanceBtn" onclick="toggleHideBalance()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-sm text-xs flex items-center justify-center active:scale-90 transition" title="Sembunyikan/Tampilkan Saldo">👁️</button>
+              <button type="button" onclick="shareSummaryWA()" class="text-[11px] bg-white/15 hover:bg-white/25 backdrop-blur-sm text-white px-3 py-1.5 rounded-full font-semibold active:scale-95 transition">📲 WA</button>
+            </div>
           </div>
-          <div class="grid grid-cols-3 gap-2 mt-5 pt-3.5 border-t border-white/15 relative z-10">
+
+          <!-- Middle: Balance + SVG Overall Progress Ring + Peeking Chibi -->
+          <div class="flex items-center justify-between gap-2 relative z-10">
+            <div class="min-w-0 space-y-1">
+              <p class="text-[11px] text-white/80">Total Celengan Masa Depan</p>
+              <h2 id="totalTabungan" class="text-3xl font-bold tracking-tight leading-none">Rp 0</h2>
+              <p id="vaultOverallSub" class="text-[10px] text-white/75 pt-0.5 truncate">Belum ada target impian</p>
+              <span id="vaultStreakBadge" class="inline-block text-[10px] font-bold bg-white/15 backdrop-blur-sm text-amber-200 px-2.5 py-0.5 rounded-full mt-1">✨ Yuk setor bulan ini</span>
+            </div>
+
+            <div class="flex items-center gap-1 shrink-0">
+              <!-- Overall Ring -->
+              <div class="relative w-14 h-14 flex items-center justify-center">
+                <svg class="w-14 h-14 -rotate-90" viewBox="0 0 56 56">
+                  <circle class="vault-ring-track" cx="28" cy="28" r="22"></circle>
+                  <circle id="vaultRingProgress" class="vault-ring-fill" cx="28" cy="28" r="22" stroke-dasharray="138.23" stroke-dashoffset="138.23"></circle>
+                </svg>
+                <span id="vaultOverallPct" class="absolute text-[11px] font-extrabold text-white">0%</span>
+              </div>
+              <!-- Peeking Couple Chibi -->
+              <img id="vaultChibiImg" src="./assets/chibi/chibi-4.png" class="vault-chibi-peek -mr-1" alt="Couple Chibi">
+            </div>
+          </div>
+
+          <!-- 3 Mini Flow Stats -->
+          <div class="grid grid-cols-3 gap-2 pt-3 border-t border-white/15 relative z-10">
             <div>
-              <p class="text-[10px] text-white/75">Pemasukan</p>
-              <p id="statMasuk" class="text-xs font-bold text-emerald-200 mt-0.5">+ Rp 0</p>
+              <p class="text-[10px] text-white/70">Pemasukan</p>
+              <p id="statMasuk" class="text-xs font-bold text-emerald-200 mt-0.5 truncate">+ Rp 0</p>
             </div>
             <div>
-              <p class="text-[10px] text-white/75">Nabung</p>
-              <p id="statNabung" class="text-xs font-bold text-amber-200 mt-0.5">Rp 0</p>
+              <p class="text-[10px] text-white/70">Nabung</p>
+              <p id="statNabung" class="text-xs font-bold text-amber-200 mt-0.5 truncate">Rp 0</p>
             </div>
             <div>
-              <p class="text-[10px] text-white/75">Pengeluaran</p>
-              <p id="statKeluar" class="text-xs font-bold text-rose-200 mt-0.5">- Rp 0</p>
+              <p class="text-[10px] text-white/70">Pengeluaran</p>
+              <p id="statKeluar" class="text-xs font-bold text-rose-200 mt-0.5 truncate">- Rp 0</p>
             </div>
+          </div>
+
+          <!-- 3 Quick Action Pills -->
+          <div class="grid grid-cols-3 gap-2 relative z-10">
+            <button type="button" onclick="openTxModal('NABUNG')" class="py-2 rounded-xl bg-white/22 hover:bg-white/30 backdrop-blur-sm text-white text-[11px] font-bold active:scale-95 transition">💖 Nabung</button>
+            <button type="button" onclick="openTxModal('MASUK')" class="py-2 rounded-xl bg-white/14 hover:bg-white/24 backdrop-blur-sm text-white text-[11px] font-semibold active:scale-95 transition">💵 Masuk</button>
+            <button type="button" onclick="openTxModal('KELUAR')" class="py-2 rounded-xl bg-white/14 hover:bg-white/24 backdrop-blur-sm text-white text-[11px] font-semibold active:scale-95 transition">💸 Keluar</button>
           </div>
         </div>
 
+        <!-- 2. Sub-Tab Switcher -->
         <div class="grid grid-cols-2 gap-1.5 p-1 theme-soft rounded-2xl">
-          <button id="btnSubTargets" onclick="switchFinanceSubTab('targets')" class="pill-tab active py-2 rounded-xl text-xs font-bold">🎯 Target Kita</button>
+          <button id="btnSubTargets" onclick="switchFinanceSubTab('targets')" class="pill-tab active py-2 rounded-xl text-xs font-bold">🏺 Celengan Impian</button>
           <button id="btnSubReport" onclick="switchFinanceSubTab('report')" class="pill-tab py-2 rounded-xl text-xs font-bold">📊 Laporan & Riwayat</button>
         </div>
 
+        <!-- 3. Sub-Tab: Targets (Dream Jar + Journey Cards) -->
         <div id="financeSubTargets" class="space-y-3.5">
           <div class="flex justify-between items-center">
-            <h3 class="text-sm font-bold text-strong">Daftar Target Impian</h3>
-            <div class="flex gap-1.5">
-              <button onclick="openTxModal('NABUNG')" class="text-xs btn-soft px-3 py-1.5 rounded-xl font-bold">+ Transaksi</button>
-              <button onclick="openTargetModal()" class="text-xs btn-primary px-3 py-1.5 rounded-xl font-bold">+ Target</button>
+            <div>
+              <h3 class="font-serif-romantic text-base font-bold text-strong leading-tight">Peta Impian Kita ✨</h3>
+              <p class="text-[10px] text-muted">Setiap setoran mengisi celengan & mendekatkan tujuan</p>
             </div>
+            <button onclick="openTargetModal()" class="text-xs btn-primary px-3.5 py-2 rounded-2xl font-bold shrink-0">+ Target</button>
           </div>
-          <div id="allTargetsList" class="space-y-3"></div>
+          <div id="allTargetsList" class="space-y-3.5"></div>
         </div>
 
+        <!-- 4. Sub-Tab: Laporan & Riwayat -->
         <div id="financeSubReport" class="hidden space-y-4">
           <div class="flex items-center gap-2">
             <input type="month" id="filterMonth" onchange="renderHistoryAndChart()" class="theme-input flex-1 text-xs px-3 py-2 rounded-xl font-semibold">
@@ -359,27 +406,28 @@
           <div class="grid grid-cols-3 gap-2">
             <div class="theme-card p-3 rounded-2xl text-center">
               <p class="text-[10px] text-muted font-semibold">Masuk</p>
-              <p id="filterSumMasuk" class="text-xs font-bold text-emerald-500 mt-0.5">Rp 0</p>
+              <p id="filterSumMasuk" class="text-xs font-bold text-emerald-500 mt-0.5 truncate">Rp 0</p>
             </div>
             <div class="theme-card p-3 rounded-2xl text-center">
               <p class="text-[10px] text-muted font-semibold">Nabung</p>
-              <p id="filterSumNabung" class="text-xs font-bold text-accent mt-0.5">Rp 0</p>
+              <p id="filterSumNabung" class="text-xs font-bold text-accent mt-0.5 truncate">Rp 0</p>
             </div>
             <div class="theme-card p-3 rounded-2xl text-center">
               <p class="text-[10px] text-muted font-semibold">Keluar</p>
-              <p id="filterSumKeluar" class="text-xs font-bold text-rose-500 mt-0.5">Rp 0</p>
+              <p id="filterSumKeluar" class="text-xs font-bold text-rose-500 mt-0.5 truncate">Rp 0</p>
             </div>
           </div>
 
-          <div class="theme-card p-4 rounded-3xl shadow-sm">
-            <p class="text-xs font-bold text-strong mb-3">Grafik Pengeluaran</p>
+          <div class="theme-card p-4 rounded-3xl shadow-sm space-y-3">
+            <p class="text-xs font-bold text-strong">Ringkasan & Grafik Pengeluaran</p>
             <div class="relative h-44 flex items-center justify-center">
               <canvas id="expenseChart"></canvas>
               <p id="emptyChartMsg" class="text-xs text-muted hidden">Belum ada data pengeluaran di periode ini.</p>
             </div>
+            <div id="reportInsightBox" class="hidden grid grid-cols-2 gap-2 pt-1"></div>
           </div>
 
-          <div id="historyList" class="space-y-2.5"></div>
+          <div id="historyList" class="space-y-1"></div>
         </div>
       </section>
 
@@ -1164,10 +1212,10 @@
   </div>
 
   <!-- App Modules -->
-  <script src="./js/config.js?v=8.1"></script>
-  <script src="./js/finance.js?v=8.1"></script>
-  <script src="./js/places.js?v=8.1"></script>
-  <script src="./js/memories.js?v=8.1"></script>
-  <script src="./js/app.js?v=8.1"></script>
+  <script src="./js/config.js?v=9.0"></script>
+  <script src="./js/finance.js?v=9.0"></script>
+  <script src="./js/places.js?v=9.0"></script>
+  <script src="./js/memories.js?v=9.0"></script>
+  <script src="./js/app.js?v=9.0"></script>
 </body>
 </html>
