@@ -287,8 +287,7 @@ async function analyzeMemoriesInBackground() {
       } catch (_) {}
     }
     if (analyzedCount > 0 && window.state.currentTab === 'memories') {
-      renderHomeMemoriesStrip();
-  renderMemoriesGalleryOnly();
+      renderMemoriesGalleryOnly();
     }
   } finally {
     isAnalyzingMeta = false;
@@ -325,6 +324,53 @@ function quickAddMemoryIdea(judul, mood) {
 
 // ================= RENDER ALBUM & HOME PREVIEW =================
 
+function renderHomeMemoriesStrip() {
+  const stripEl = document.getElementById('homeMemoriesStrip');
+  if (!stripEl) return;
+  const memories = window.state.memories || [];
+
+  if (!memories.length) {
+    stripEl.innerHTML = `
+      <div onclick="openMemoryModal()" class="garland-polaroid cursor-pointer" style="width: 210px;">
+        <span class="garland-clip">💗</span>
+        <div class="flex items-center gap-2.5 px-1 py-1.5">
+          <span class="text-2xl shrink-0">📸</span>
+          <div class="min-w-0">
+            <p class="font-handwriting text-lg font-bold leading-tight truncate">Gantung Foto Pertama</p>
+            <p class="text-[10px] opacity-70 truncate">Ketuk untuk abadikan momen!</p>
+          </div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const clips = ['💗', '🎀', '✨', '🌸', '💕', '🧸', '🍓', '💖'];
+  const cards = memories.slice(0, 8).map((m, idx) => {
+    const imgUrl = getCachedMediaUrl(m.foto_url);
+    const clipEmoji = clips[idx % clips.length];
+    return `
+      <div onclick="openLightbox('${escapeHtml(m.id)}')" class="garland-polaroid cursor-pointer">
+        <span class="garland-clip">${clipEmoji}</span>
+        <div class="aspect-square w-full rounded-lg overflow-hidden bg-pink-50/70 relative">
+          ${imgUrl ? `<img src="${imgUrl}" loading="lazy" class="w-full h-full object-cover" alt="${escapeHtml(m.judul)}">` : '<div class="w-full h-full flex items-center justify-center text-2xl">📸</div>'}
+          <span class="absolute bottom-1 right-1 text-[9px] bg-white/90 px-1.5 py-0.5 rounded-full shadow-sm">${escapeHtml((m.mood || '💖').split(' ')[0])}</span>
+        </div>
+        <p class="font-handwriting text-base font-bold leading-tight truncate pt-1.5">${escapeHtml(m.judul)}</p>
+        <p class="text-[9px] opacity-65 truncate">${formatPrettyDate(m.tanggal)}</p>
+      </div>`;
+  }).join('');
+
+  const endMoreCard = `
+    <button type="button" onclick="switchTab('memories')" class="garland-more-card">
+      <span class="garland-clip">📸</span>
+      <span class="text-2xl">🎞️</span>
+      <span class="font-handwriting text-lg font-bold text-strong leading-tight">Lihat Semua</span>
+      <span class="text-[9px] font-bold text-accent">${memories.length} foto →</span>
+    </button>`;
+
+  stripEl.innerHTML = cards + endMoreCard;
+}
+
 function renderMemories() {
   const memories = window.state.memories || [];
   const s = window.state.settings || {};
@@ -341,40 +387,6 @@ function renderMemories() {
   setText('memoryTotalCount', memories.length);
   setText('memoryLocationCount', uniqueLocations);
   setText('memoryTopMood', topMood.split(' ')[0] || '🥰');
-
-function renderHomeMemoriesStrip() {
-  const stripEl = document.getElementById('homeMemoriesStrip');
-  if (!stripEl) return;
-  const memories = window.state.memories || [];
-
-  if (!memories.length) {
-    stripEl.innerHTML = `
-      <div onclick="openMemoryModal()" class="w-full polaroid-card cursor-pointer flex items-center justify-between gap-3 px-4 py-3">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span class="text-2xl shrink-0">📸</span>
-          <div class="min-w-0">
-            <p class="font-handwriting text-lg font-bold leading-tight truncate">Belum ada foto kebersamaan</p>
-            <p class="text-[10px] opacity-70 truncate">Ketuk untuk abadikan momen pertama kalian!</p>
-          </div>
-        </div>
-        <span class="text-xs font-bold text-accent shrink-0">+ Foto</span>
-      </div>`;
-    return;
-  }
-
-  stripEl.innerHTML = memories.slice(0, 6).map(m => {
-    const imgUrl = getCachedMediaUrl(m.foto_url);
-    return `
-      <div onclick="openLightbox('${escapeHtml(m.id)}')" class="home-mini-polaroid cursor-pointer">
-        <div class="aspect-square w-full rounded-lg overflow-hidden bg-pink-50/70 relative">
-          ${imgUrl ? `<img src="${imgUrl}" loading="lazy" class="w-full h-full object-cover" alt="${escapeHtml(m.judul)}">` : '<div class="w-full h-full flex items-center justify-center text-2xl">📸</div>'}
-          <span class="absolute bottom-1 right-1 text-[9px] bg-white/90 px-1.5 py-0.5 rounded-full shadow-sm">${escapeHtml((m.mood || '💖').split(' ')[0])}</span>
-        </div>
-        <p class="font-handwriting text-base font-bold leading-tight truncate pt-1.5">${escapeHtml(m.judul)}</p>
-        <p class="text-[9px] opacity-65 truncate">${formatPrettyDate(m.tanggal)}</p>
-      </div>`;
-  }).join('');
-}
 
   // Preview 2 Polaroid Terbaru di Beranda
   const homeMemEl = document.getElementById('homeLatestMemory');
@@ -432,6 +444,7 @@ function renderHomeMemoriesStrip() {
     `).join('');
   }
 
+  renderHomeMemoriesStrip();
   renderMemoriesGalleryOnly();
   analyzeMemoriesInBackground();
 }
@@ -1987,6 +2000,7 @@ async function saveStudioToAlbum() {
       throw insErr;
     }
 
+    if (typeof recordCoupleActivity === 'function') await recordCoupleActivity('memory', `membuat kolase kenangan "${payload.judul}"`, 'Kolase baru siap dilihat di Album Kenangan kita!');
     closeCollageStudio();
     await loadAllData(true);
     triggerHeartBurst(['💖', '📸', '✨']);
@@ -2062,6 +2076,7 @@ async function saveMemory(e) {
       throw error;
     }
 
+    if (typeof recordCoupleActivity === 'function') await recordCoupleActivity('memory', `mengabadikan foto "${judul}"`, payload.cerita || (payload.lokasi ? 'Lokasi: ' + payload.lokasi : 'Buka Album Kenangan untuk melihat fotonya!'));
     closeMemoryModal();
     await loadAllData(true);
     triggerHeartBurst();

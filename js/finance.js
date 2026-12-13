@@ -731,6 +731,10 @@ async function submitTransaksi(e) {
     if (error) throw error;
 
     lastSavedTx = { ...record, sumberDanaNama };
+    if (typeof recordCoupleActivity === 'function') {
+      const verb = tipe === 'NABUNG' ? 'menabung' : (tipe === 'MASUK' ? 'mencatat pemasukan' : 'mencatat pengeluaran');
+      await recordCoupleActivity('finance', `${verb} ${formatRp(nominal)} (${kategori})`, record.catatan ? `Catatan: "${record.catatan}"` : 'Cek perkembangan celengan impian kita di tab Tabungan!');
+    }
     closeTxModal();
     await loadAllData(true);
 

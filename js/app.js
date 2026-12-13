@@ -925,6 +925,20 @@ function toggleSettingsModal(show) {
     const chibiToggle = document.getElementById('setUsePinChibi');
     if (chibiToggle) chibiToggle.checked = s.UsePinChibi !== 'false';
 
+    const emailOn = document.getElementById('setEmailNotifEnabled');
+    if (emailOn) emailOn.checked = s.EmailNotifEnabled === 'true';
+    const emailUrlEl = document.getElementById('setEmailWebhookUrl');
+    if (emailUrlEl) emailUrlEl.value = s.EmailWebhookUrl || '';
+    const emailSecEl = document.getElementById('setEmailSecretToken');
+    if (emailSecEl) emailSecEl.value = s.EmailSecretToken || '';
+    if (typeof parseEmailTriggers === 'function') {
+      const tr = parseEmailTriggers();
+      ['hug', 'finance', 'memory', 'wishlist', 'capsule', 'place', 'note', 'mood'].forEach(k => {
+        const cb = document.getElementById('setEmailTrig_' + k);
+        if (cb) cb.checked = Boolean(tr[k]);
+      });
+    }
+
     renderThemeSwatches();
     renderSettingsPhotoPreview();
     renderSettingsLockBgPreview();
@@ -1310,7 +1324,20 @@ async function saveSettings(e) {
       Theme: tempSelectedTheme,
       RequirePIN: String(requirePin),
       PIN: /^\d{6}$/.test(pin) ? pin : (window.state.settings.PIN || '123456'),
-      ShowAmbient: String(document.getElementById('setShowAmbient').checked)
+      ShowAmbient: String(document.getElementById('setShowAmbient').checked),
+      EmailNotifEnabled: String(Boolean(document.getElementById('setEmailNotifEnabled')?.checked)),
+      EmailWebhookUrl: (document.getElementById('setEmailWebhookUrl')?.value || '').trim(),
+      EmailSecretToken: (document.getElementById('setEmailSecretToken')?.value || '').trim(),
+      EmailTriggers: JSON.stringify({
+        hug: Boolean(document.getElementById('setEmailTrig_hug')?.checked),
+        finance: Boolean(document.getElementById('setEmailTrig_finance')?.checked),
+        memory: Boolean(document.getElementById('setEmailTrig_memory')?.checked),
+        wishlist: Boolean(document.getElementById('setEmailTrig_wishlist')?.checked),
+        capsule: Boolean(document.getElementById('setEmailTrig_capsule')?.checked),
+        place: Boolean(document.getElementById('setEmailTrig_place')?.checked),
+        note: Boolean(document.getElementById('setEmailTrig_note')?.checked),
+        mood: Boolean(document.getElementById('setEmailTrig_mood')?.checked)
+      })
     };
 
     await upsertSettingsKeys(updates);

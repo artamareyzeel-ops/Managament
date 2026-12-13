@@ -1212,6 +1212,28 @@ function renderHomeSpotlightUI() {
   renderHomePriorityWishlist();
 }
 
+const WISHLIST_PAPER_STYLES = [
+  { id: 'cream', label: 'Krem', color: '#FFFBF0' },
+  { id: 'pink', label: 'Pink', color: '#FFE4EE' },
+  { id: 'blue', label: 'Biru', color: '#E6F0FF' }
+];
+
+const DIARY_CAT_PILL_STYLE = {
+  buy: 'background:#FCE7F3; color:#BE185D;',
+  do: 'background:#FEF3C7; color:#B45309;',
+  watch: 'background:#E0E7FF; color:#4338CA;',
+  try: 'background:#DCFCE7; color:#15803D;',
+  other: 'background:#F3E8FF; color:#7E22CE;'
+};
+
+async function setWishlistPaper(paperId) {
+  window.state.settings.WishlistPaper = paperId;
+  renderWishlistPage();
+  try {
+    await upsertSettingsKeys({ WishlistPaper: paperId });
+  } catch (_) {}
+}
+
 function renderHomePriorityWishlist() {
   const wrap = document.getElementById('homePriorityWishlist');
   if (!wrap) return;
@@ -1231,30 +1253,30 @@ function renderHomePriorityWishlist() {
   if (!pendingTop.length) {
     const allDone = list.length > 0;
     wrap.innerHTML = `
-      <div onclick="switchTab('wishlist')" class="theme-card p-5 rounded-3xl text-center space-y-1.5 cursor-pointer border-dashed border-2 border-theme active:scale-[0.98] transition">
-        <div class="text-2xl">${allDone ? '🎉✨' : '🛍️✨'}</div>
-        <p class="text-xs font-bold text-strong">${allDone ? `Semua ${list.length} wishlist sudah terwujud!` : 'Belum ada wishlist yang dicatat'}</p>
-        <p class="text-[11px] text-muted">${allDone ? 'Ketuk untuk tambah keinginan seru berikutnya!' : 'Ketuk untuk tulis hal seru, barang, atau film impian kita!'}</p>
+      <div onclick="switchTab('wishlist')" class="home-diary-mini p-4 text-center space-y-1 cursor-pointer active:scale-[0.98] transition">
+        <div class="text-2xl">${allDone ? '🎉💖' : '📖✨'}</div>
+        <p class="font-handwriting text-xl font-bold leading-tight">${allDone ? `Semua ${list.length} catatan impian terwujud!` : 'Buku Catatan Impian Masih Kosong'}</p>
+        <p class="text-[11px] opacity-75">${allDone ? 'Ketuk untuk tulis keinginan manis berikutnya!' : 'Ketuk untuk tulis wishlist seru berdua!'}</p>
       </div>`;
     return;
   }
 
   wrap.innerHTML = pendingTop.map(item => {
     const catMeta = getWishlistCatMeta(item.cat);
-    const prioMeta = WISHLIST_PRIORITIES[item.priority] || WISHLIST_PRIORITIES.medium;
+    const pillStyle = DIARY_CAT_PILL_STYLE[item.cat] || DIARY_CAT_PILL_STYLE.other;
     const safeId = escapeHtml(item.id);
     return `
-      <div class="wishlist-note-card ${prioMeta.cardCls} flex items-center gap-3">
-        <button type="button" onclick="toggleWishlistDone('${safeId}')" class="wishlist-check-btn" title="Tandai Terwujud"></button>
+      <div class="home-diary-mini flex items-center gap-3">
+        <button type="button" onclick="toggleWishlistDone('${safeId}')" class="diary-heart-btn" title="Tandai Terwujud">♡</button>
         <div onclick="switchTab('wishlist')" class="flex-1 min-w-0 cursor-pointer space-y-0.5">
-          <div class="flex items-center gap-1.5">
-            <span class="text-[9px] font-bold theme-soft px-2 py-0.5 rounded-full text-strong">${catMeta.icon} ${catMeta.label}</span>
-            <span class="text-[9px] font-bold ${prioMeta.cls} px-2 py-0.5 rounded-full">${prioMeta.label}</span>
+          <div class="flex flex-wrap items-center gap-1">
+            <span class="text-[9px] font-bold px-2 py-0.5 rounded-full" style="${pillStyle}">${catMeta.icon} ${catMeta.label}</span>
+            ${item.priority === 'high' ? '<span class="text-[9px] font-bold px-2 py-0.5 rounded-full" style="background:#FFE4E6;color:#E11D48;">🔥 Pengen Banget</span>' : ''}
           </div>
-          <p class="text-xs font-bold text-strong truncate">${escapeHtml(item.title)}</p>
-          ${item.price > 0 ? `<p class="text-[10px] font-bold text-accent">💰 ${formatRp(item.price)}</p>` : (item.note ? `<p class="text-[10px] text-muted truncate">"${escapeHtml(item.note)}"</p>` : '')}
+          <p class="diary-item-title truncate">${escapeHtml(item.title)}</p>
+          ${item.price > 0 ? `<p class="text-[10px] font-bold" style="color:#C2410C;">💰 ${formatRp(item.price)}</p>` : (item.note ? `<p class="text-[10px] italic truncate" style="color:#8C5A70;">"${escapeHtml(item.note)}"</p>` : '')}
         </div>
-        <button type="button" onclick="switchTab('wishlist')" class="text-accent text-xs font-bold shrink-0 px-1">→</button>
+        <button type="button" onclick="switchTab('wishlist')" class="text-xs font-bold shrink-0 px-1" style="color:#DB2777;">→</button>
       </div>`;
   }).join('');
 }
@@ -1268,9 +1290,7 @@ function openWishlistModal() {
   switchTab('wishlist');
 }
 
-function closeWishlistModal() {
-  // Wishlist kini adalah halaman tab penuh (v14)
-}
+function closeWishlistModal() {}
 
 function setWishlistStatusFilter(st) {
   wlStatusFilter = st;
@@ -1292,7 +1312,6 @@ function renderWishlistPage() {
   const doneList = all.filter(x => x.done);
   const pendingList = all.filter(x => !x.done);
   const doneCnt = doneList.length;
-  const pendingCnt = pendingList.length;
   const pct = total > 0 ? Math.round((doneCnt / total) * 100) : 0;
   const estPendingPrice = pendingList.reduce((sum, x) => sum + Number(x.price || 0), 0);
 
@@ -1304,15 +1323,15 @@ function renderWishlistPage() {
   };
 
   const setText = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
-  setText('wlCoupleLabel', `${p1} ✨ ${p2}`);
-  setText('wlCountPending', pendingCnt);
-  setText('wlCountDone', doneCnt);
-  setText('wlTotalEstPrice', fmtCompact(estPendingPrice));
+  setText('wlCoupleLabel', `${p1} & ${p2} • Buku Impian Kecil`);
 
   const progText = document.getElementById('wlProgressText');
   const progPct = document.getElementById('wlProgressPct');
   const progBar = document.getElementById('wlProgressBar');
-  if (progText) progText.innerText = total ? `${doneCnt} dari ${total} wishlist terwujud ✨` : 'Belum ada wishlist — yuk tulis impian kecil kita!';
+  if (progText) {
+    const estPart = estPendingPrice > 0 ? ` • Est. ${fmtCompact(estPendingPrice)}` : '';
+    progText.innerText = total ? `${doneCnt} dari ${total} terwujud${estPart}` : 'Yuk tulis impian kecil pertama kita!';
+  }
   if (progPct) progPct.innerText = `${pct}%`;
   if (progBar) progBar.style.width = `${pct}%`;
 
@@ -1332,7 +1351,7 @@ function renderWishlistPage() {
     `).join('');
   }
 
-  // Filter & sort: pending first, then high->medium->low priority, then newest
+  // Filter & sort
   const prioRank = { high: 0, medium: 1, low: 2 };
   const filtered = all
     .filter(item => {
@@ -1349,21 +1368,32 @@ function renderWishlistPage() {
       return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
     });
 
-  const listEl = document.getElementById('wishlistItemsList');
-  if (listEl) {
+  const stageEl = document.getElementById('wishlistItemsList');
+  if (stageEl) {
+    const paperStyle = WISHLIST_PAPER_STYLES.some(p => p.id === s.WishlistPaper) ? s.WishlistPaper : 'cream';
+    const chibiUrl = typeof getChibiUrlForDigit === 'function' ? getChibiUrlForDigit('4') : './assets/chibi/chibi-4.png';
+
+    const paperDotsHtml = WISHLIST_PAPER_STYLES.map(ps => `
+      <button type="button" onclick="setWishlistPaper('${ps.id}')"
+        class="diary-paper-dot ${paperStyle === ps.id ? 'active' : ''}"
+        style="background:${ps.color};" title="Kertas ${ps.label}"></button>
+    `).join('');
+
+    let rowsHtml = '';
     if (!filtered.length) {
-      listEl.innerHTML = `
-        <div class="theme-card p-6 rounded-[2rem] text-center space-y-4 shadow-sm">
-          <div class="w-16 h-16 rounded-3xl theme-soft mx-auto flex items-center justify-center text-3xl animate-float">🌠✨</div>
+      rowsHtml = `
+        <div class="py-5 text-center space-y-3">
+          <div class="text-3xl">📖✨</div>
           <div class="space-y-1">
-            <p class="font-serif-romantic text-base font-bold text-strong">${total ? 'Tidak Ada Wishlist di Filter Ini' : 'Papan Wishlist Masih Kosong'}</p>
-            <p class="text-[11px] text-muted leading-relaxed">Catat hal seru yang mau dilakukan, barang impian, tontonan, atau makanan yang pengen dicoba bareng!</p>
+            <p class="font-handwriting text-2xl font-bold" style="color:#831843;">${total ? 'Belum ada catatan di filter ini' : 'Halaman buku masih kosong!'}</p>
+            <p class="text-[11px] leading-relaxed" style="color:#8C5A70;">Tulis hal seru yang mau dilakukan, barang impian, tontonan, atau makanan yang pengen dicoba bareng!</p>
           </div>
           ${!total ? `
             <div class="flex flex-wrap justify-center gap-1.5 pt-1">
               ${QUICK_WISHLIST_IDEAS.map(idea => `
                 <button type="button" onclick="quickAddWishlistIdea('${escapeHtml(idea.title)}', '${idea.cat}', '${idea.prio}')"
-                  class="btn-soft text-[11px] font-semibold px-3 py-1.5 rounded-full active:scale-95 transition">
+                  class="text-[10px] font-bold px-3 py-1.5 rounded-full active:scale-95 transition"
+                  style="background:#FCE7F3; color:#9D174D;">
                   + ${escapeHtml(idea.title)}
                 </button>
               `).join('')}
@@ -1371,55 +1401,77 @@ function renderWishlistPage() {
           ` : ''}
         </div>`;
     } else {
-      listEl.innerHTML = filtered.map(item => {
+      rowsHtml = filtered.map(item => {
         const catMeta = getWishlistCatMeta(item.cat);
-        const prioMeta = WISHLIST_PRIORITIES[item.priority] || WISHLIST_PRIORITIES.medium;
+        const pillStyle = DIARY_CAT_PILL_STYLE[item.cat] || DIARY_CAT_PILL_STYLE.other;
         const safeId = escapeHtml(item.id);
         const hasLink = item.link && /^https?:\/\//i.test(item.link);
         const isHighlighted = wlPickedRandomId === item.id;
 
         return `
-          <div class="wishlist-note-card ${prioMeta.cardCls} ${item.done ? 'is-done' : ''} ${isHighlighted ? 'ring-2 ring-pink-500' : ''} space-y-2">
-            <div class="flex items-start gap-3">
+          <div class="diary-row ${isHighlighted ? 'highlighted' : ''}">
+            <div class="flex items-start gap-2.5">
               <button type="button" onclick="toggleWishlistDone('${safeId}')"
-                class="wishlist-check-btn ${item.done ? 'checked' : ''} mt-0.5" title="${item.done ? 'Tandai Belum' : 'Tandai Terwujud'}">
-                ${item.done ? '✓' : ''}
+                class="diary-heart-btn ${item.done ? 'checked' : ''} mt-0.5"
+                title="${item.done ? 'Tandai Belum' : 'Tandai Terwujud'}">
+                ${item.done ? '♥' : '♡'}
               </button>
 
               <div class="flex-1 min-w-0 space-y-1">
-                <div class="flex flex-wrap items-center justify-between gap-1">
-                  <div class="flex flex-wrap items-center gap-1">
-                    <span class="text-[9px] font-bold theme-soft px-2 py-0.5 rounded-full text-strong">${catMeta.icon} ${catMeta.label}</span>
-                    <span class="text-[9px] font-bold ${prioMeta.cls} px-2 py-0.5 rounded-full">${prioMeta.label}</span>
+                <div class="flex flex-wrap items-center gap-1">
+                  <span class="text-[9px] font-bold px-2 py-0.5 rounded-full" style="${pillStyle}">${catMeta.icon} ${catMeta.label}</span>
+                  ${!item.done && item.priority === 'high' ? '<span class="text-[9px] font-bold px-2 py-0.5 rounded-full" style="background:#FFE4E6;color:#E11D48;">🔥 Pengen Banget</span>' : ''}
+                  ${item.price > 0 ? `<span class="text-[9px] font-bold px-2 py-0.5 rounded-full" style="background:#FFF5E6;color:#C2410C;border:1px solid #FDBA74;">${formatRp(item.price)}</span>` : ''}
+                  ${item.done ? '<span class="diary-done-stamp">TERWUJUD ✓</span>' : ''}
+                </div>
+
+                <div>
+                  <h4 class="diary-item-title ${item.done ? 'done-text' : ''} break-words">${escapeHtml(item.title)}</h4>
+                </div>
+
+                ${item.note ? `<p class="text-[11px] italic leading-snug break-words" style="color:#8C5A70;">"${escapeHtml(item.note)}"</p>` : ''}
+
+                <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1">
+                  <span class="text-[9.5px]" style="color:#A77A8D;">
+                    ${item.done && item.doneDate ? `🎉 terwujud ${formatPrettyDate(item.doneDate)}` : (item.author ? `ditulis ${escapeHtml(item.author)}` : '')}
+                  </span>
+                  <div class="flex items-center gap-1">
+                    ${hasLink ? `<a href="${escapeHtml(item.link)}" target="_blank" rel="noopener" class="text-[9.5px] font-bold px-2 py-0.5 rounded-lg" style="background:#DB2777;color:#FFFFFF;">🔗 Link</a>` : ''}
+                    <button type="button" onclick="shareWishlistItemWA('${safeId}')" class="text-[9.5px] font-bold px-2 py-0.5 rounded-lg" style="background:#FCE7F3;color:#9D174D;">WA</button>
+                    <button type="button" onclick="openWishlistFormModal('${safeId}')" class="text-[9.5px] font-bold px-2 py-0.5 rounded-lg" style="background:#FCE7F3;color:#9D174D;" title="Edit">✏️</button>
+                    <button type="button" onclick="deleteWishlistItem('${safeId}')" class="text-[9.5px] font-bold px-2 py-0.5 rounded-lg" style="background:#FFE4E6;color:#E11D48;" title="Hapus">🗑️</button>
                   </div>
-                  ${item.done ? '<span class="wishlist-done-stamp">DONE ✓</span>' : ''}
                 </div>
-
-                <h4 class="wishlist-title text-sm font-bold text-strong leading-snug break-words">${escapeHtml(item.title)}</h4>
-
-                ${item.note ? `<p class="text-[11px] text-muted leading-snug break-words">"${escapeHtml(item.note)}"</p>` : ''}
-
-                <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] text-muted pt-0.5">
-                  ${item.price > 0 ? `<span class="font-bold text-accent">💰 ${formatRp(item.price)}</span>` : ''}
-                  ${item.done && item.doneDate ? `<span class="font-semibold text-emerald-600">🎉 Terwujud ${formatPrettyDate(item.doneDate)}</span>` : ''}
-                  ${item.author ? `<span>oleh ${escapeHtml(item.author)}</span>` : ''}
-                </div>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between gap-1.5 pt-2 border-t border-dashed border-theme">
-              <div class="flex items-center gap-1.5">
-                ${hasLink ? `<a href="${escapeHtml(item.link)}" target="_blank" rel="noopener" class="text-[10px] btn-primary px-2.5 py-1 rounded-lg font-bold">🔗 Buka Link</a>` : ''}
-                <button type="button" onclick="shareWishlistItemWA('${safeId}')" class="text-[10px] btn-soft px-2.5 py-1 rounded-lg font-bold">💬 WA</button>
-              </div>
-              <div class="flex items-center gap-1">
-                <button type="button" onclick="openWishlistFormModal('${safeId}')" class="text-[10px] btn-soft px-2.5 py-1 rounded-lg" title="Edit">✏️</button>
-                <button type="button" onclick="deleteWishlistItem('${safeId}')" class="text-[10px] bg-rose-500/10 text-rose-500 px-2.5 py-1 rounded-lg" title="Hapus">🗑️</button>
               </div>
             </div>
           </div>`;
       }).join('');
     }
+
+    stageEl.innerHTML = `
+      <div class="diary-wrapper">
+        <div class="diary-washi-tape"></div>
+        <img src="${chibiUrl}" class="diary-chibi-peek" alt="Chibi" onerror="this.style.display='none'">
+
+        <div class="diary-paper paper-${paperStyle}">
+          <div class="diary-spiral-rail"></div>
+
+          <div class="pb-2.5 mb-1 pr-14" style="border-bottom: 1.5px dashed rgba(219, 39, 119, 0.24);">
+            <h3 class="font-serif-romantic italic text-base font-bold leading-snug" style="color:#831843;">Catatan Impian ${escapeHtml(p1)} &amp; ${escapeHtml(p2)}</h3>
+            <div class="flex items-center justify-between gap-2 mt-1">
+              <p class="text-[10px]" style="color:#A0647E;">Ketuk ♡ kalau sudah terwujud bareng!</p>
+              <div class="flex items-center gap-1.5 shrink-0">${paperDotsHtml}</div>
+            </div>
+          </div>
+
+          <div>${rowsHtml}</div>
+
+          <p class="text-center text-[10px] italic mt-3 pt-1" style="color:#B47D95;">~ setiap hal kecil terasa indah kalau dilakukan berdua ~</p>
+        </div>
+
+        <div class="diary-stack-1"></div>
+        <div class="diary-stack-2"></div>
+      </div>`;
   }
 
   renderHomePriorityWishlist();
@@ -1627,7 +1679,155 @@ function formatRelativeTimeId(isoStr) {
   return `${days} hr lalu`;
 }
 
-async function recordCoupleActivity(type, text) {
+const DEFAULT_EMAIL_TRIGGERS = {
+  hug: true,
+  finance: true,
+  memory: true,
+  wishlist: true,
+  capsule: true,
+  place: true,
+  note: true,
+  mood: false
+};
+
+function parseEmailTriggers() {
+  try {
+    const obj = JSON.parse(window.state.settings.EmailTriggers || '{}');
+    return { ...DEFAULT_EMAIL_TRIGGERS, ...(obj && typeof obj === 'object' ? obj : {}) };
+  } catch (_) {
+    return { ...DEFAULT_EMAIL_TRIGGERS };
+  }
+}
+
+function getPartnerTargetEmail() {
+  const s = window.state.settings || {};
+  const myEmail = (window.state.session?.user?.email || '').toLowerCase().trim();
+  const e1 = (s.Partner1Email || '').toLowerCase().trim();
+  const e2 = (s.Partner2Email || '').toLowerCase().trim();
+
+  if (myEmail && e1 && myEmail === e1 && e2) return e2;
+  if (myEmail && e2 && myEmail === e2 && e1) return e1;
+  return e2 || e1 || '';
+}
+
+function getBaseSiteUrl() {
+  try {
+    return window.location.origin + window.location.pathname.replace(/\/[^/]*$/, '/');
+  } catch (_) {
+    return '';
+  }
+}
+
+function sendPartnerEmailNotif(type, text, detailText = '', overrideToEmail = '') {
+  try {
+    const s = window.state.settings || {};
+    const isTest = Boolean(overrideToEmail);
+    if (!isTest && s.EmailNotifEnabled !== 'true') return false;
+
+    const webhookUrl = String(s.EmailWebhookUrl || '').trim();
+    const secret = String(s.EmailSecretToken || '').trim();
+    if (!webhookUrl.startsWith('https://') || !secret) return false;
+
+    if (!isTest) {
+      const triggers = parseEmailTriggers();
+      const mapKey = (type === 'song' || type === 'calendar') ? 'note' : type;
+      if (triggers[mapKey] === false) return false;
+    }
+
+    const toEmail = (overrideToEmail || getPartnerTargetEmail()).trim();
+    if (!toEmail) return false;
+
+    const actor = getCurrentActorName();
+    const appTitle = s.AppTitle || 'Our Future';
+    const coupleNames = `${s.Partner1 || 'Aku'} & ${s.Partner2 || 'Kamu'}`;
+
+    const metaByType = {
+      hug: { icon: '🤗', badge: 'Sapaan & Peluk Hangat', action: 'Kirim Peluk / Sapaan', chibi: '0' },
+      finance: { icon: '💖', badge: 'Update Tabungan Impian', action: 'Catatan Keuangan', chibi: '5' },
+      memory: { icon: '📸', badge: 'Kenangan Baru Diabadikan', action: 'Album Kenangan', chibi: '8' },
+      wishlist: { icon: '✨', badge: 'Buku Catatan Wishlist', action: 'Wishlist Berdua', chibi: '4' },
+      capsule: { icon: '💌', badge: 'Kapsul Waktu Bersegel', action: 'Kapsul Waktu', chibi: '6' },
+      place: { icon: '🗺️', badge: 'Destinasi Jalan-Jalan', action: 'Jalan-Jalan Kita', chibi: '9' },
+      note: { icon: '📝', badge: 'Catatan & Musik Kita', action: 'Love Note / Lagu', chibi: '1' },
+      mood: { icon: '🥰', badge: 'Update Mood Hari Ini', action: 'Mood Pasangan', chibi: '2' },
+      test: { icon: '✉️', badge: 'Tes Koneksi Email Berhasil', action: 'Tes Notifikasi Email', chibi: '0' }
+    };
+    const meta = metaByType[type] || metaByType.note;
+    const baseUrl = getBaseSiteUrl();
+    const chibiUrl = baseUrl ? `${baseUrl}assets/chibi/chibi-${meta.chibi}.png` : '';
+
+    const payload = {
+      secret,
+      to: toEmail,
+      appTitle,
+      coupleNames,
+      actor,
+      badge: meta.badge,
+      headline: isTest ? 'Notifikasi Email Sudah Aktif!' : `Ada Kabar Manis Dari ${actor}!`,
+      subject: `[${appTitle}] ${meta.icon} ${actor} ${String(text || '').slice(0, 70)}`,
+      message: `${actor} ${text}`,
+      detail: detailText || 'Yuk mampir sebentar ke ruang kita untuk melihat detailnya.',
+      actionLabel: meta.action,
+      siteUrl: baseUrl,
+      chibiUrl
+    };
+
+    // Gunakan text/plain + no-cors agar bebas hambatan CORS preflight di Google Apps Script
+    fetch(webhookUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    }).catch(() => {});
+
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function testPartnerEmailNotif() {
+  const url = document.getElementById('setEmailWebhookUrl')?.value.trim() || window.state.settings.EmailWebhookUrl || '';
+  const secret = document.getElementById('setEmailSecretToken')?.value.trim() || window.state.settings.EmailSecretToken || '';
+  const e1 = document.getElementById('setPartner1Email')?.value.trim() || window.state.settings.Partner1Email || '';
+  const e2 = document.getElementById('setPartner2Email')?.value.trim() || window.state.settings.Partner2Email || '';
+  const targetEmail = (window.state.session?.user?.email || e1 || e2 || '').trim();
+
+  if (!url.startsWith('https://')) {
+    return showToast('Tempel Web App URL Google Apps Script dulu ya 📧');
+  }
+  if (!secret) {
+    return showToast('Isi Secret Token yang sama dengan di skrip Google ya 🔐');
+  }
+  if (!targetEmail) {
+    return showToast('Isi Email 1 & Email 2 di atas terlebih dahulu ya!');
+  }
+
+  // Sementara pakai nilai input terbaru untuk tes langsung
+  const prevUrl = window.state.settings.EmailWebhookUrl;
+  const prevSec = window.state.settings.EmailSecretToken;
+  window.state.settings.EmailWebhookUrl = url;
+  window.state.settings.EmailSecretToken = secret;
+
+  const ok = sendPartnerEmailNotif(
+    'test',
+    'berhasil menghubungkan notifikasi email otomatis!',
+    'Mulai sekarang setiap kali pasangan berinteraksi, email manis ini akan otomatis mendarat di kotak masukmu.',
+    targetEmail
+  );
+
+  window.state.settings.EmailWebhookUrl = prevUrl;
+  window.state.settings.EmailSecretToken = prevSec;
+
+  if (ok) {
+    triggerHeartBurst(['✉️', '💖', '✨']);
+    showToast(`✉️ Email tes dikirim ke ${targetEmail}! Cek inbox dalam ~10 detik`, 3800);
+  } else {
+    showToast('Gagal mengirim tes email. Cek kembali URL & Token!');
+  }
+}
+
+async function recordCoupleActivity(type, text, emailDetail = '') {
   try {
     const actor = getCurrentActorName();
     const nowIso = new Date().toISOString();
@@ -1641,13 +1841,13 @@ async function recordCoupleActivity(type, text) {
     };
     const next = [entry, ...current].slice(0, 25);
 
-    // Update local last-seen for current actor as well
     const seenMap = JSON.parse(localStorage.getItem(ACTIVITY_LAST_SEEN_KEY) || '{}');
     seenMap[actor] = nowIso;
     localStorage.setItem(ACTIVITY_LAST_SEEN_KEY, JSON.stringify(seenMap));
 
     await upsertSettingsKeys({ CoupleActivityLog: JSON.stringify(next) });
     renderActivityBell();
+    sendPartnerEmailNotif(type, text, emailDetail);
   } catch (_) {}
 }
 
@@ -1723,7 +1923,10 @@ function openActivityModal() {
     song: '🎵',
     capsule: '⏳',
     calendar: '📅',
-    wishlist: '🛍️'
+    wishlist: '🛍️',
+    finance: '💖',
+    memory: '📸',
+    place: '🗺️'
   };
 
   if (listEl) {

@@ -1548,18 +1548,6 @@ body {
     linear-gradient(135deg, #260E1B 0%, #821A46 52%, #F05288 100%);
 }
 
-[data-theme="kuromi"] .couple-vault-card {
-  background:
-    radial-gradient(circle at 85% 18%, rgba(255, 194, 220, 0.28) 0%, transparent 46%),
-    linear-gradient(135deg, #210F2E 0%, #7A1E56 52%, #E85D9A 100%);
-}
-
-[data-theme="berry"] .couple-vault-card {
-  background:
-    radial-gradient(circle at 85% 18%, rgba(255, 209, 227, 0.28) 0%, transparent 46%),
-    linear-gradient(135deg, #260E1B 0%, #821A46 52%, #F05288 100%);
-}
-
 .couple-vault-card::after {
   content: '';
   position: absolute;
@@ -2580,9 +2568,9 @@ body {
 
 /* 6. Floating Quick Action (+) — Opsi A (Pojok Kanan Bawah di Atas Nav) */
 .fab-float-btn {
-  width: 50px;
-  height: 50px;
-  border-radius: 18px;
+  width: 46px;
+  height: 46px;
+  border-radius: 16px;
   background: var(--hero-grad);
   color: #FFFFFF;
   border: 2px solid rgba(255, 255, 255, 0.55);
@@ -2718,4 +2706,338 @@ body {
 .wishlist-note-card.is-done .wishlist-title {
   text-decoration: line-through;
   opacity: 0.72;
+}
+
+
+/* ================= V16: KONSEP 1A (PHOTO GARLAND) & KONSEP 2A (CUTE DIARY NOTEBOOK) ================= */
+
+/* 1. Cute Photo Garland (Tali Jemuran Polaroid) tepat di bawah Hero Banner */
+.garland-stage {
+  position: relative;
+  padding-top: 6px;
+}
+
+.garland-string {
+  position: absolute;
+  top: 15px;
+  left: 4px;
+  right: 4px;
+  height: 2px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--accent-soft) 0px,
+    var(--accent-soft) 7px,
+    transparent 7px,
+    transparent 12px
+  );
+  opacity: 0.72;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.garland-strip {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  overflow-x: auto;
+  padding: 14px 6px 12px;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+
+.garland-polaroid {
+  width: 112px;
+  flex-shrink: 0;
+  scroll-snap-align: start;
+  background: var(--polaroid-bg);
+  color: var(--polaroid-text);
+  padding: 6px 6px 10px 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 12px 22px -10px rgba(0, 0, 0, 0.34);
+  position: relative;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.garland-polaroid:nth-child(odd) {
+  transform: rotate(-3deg);
+  margin-top: 2px;
+}
+
+.garland-polaroid:nth-child(even) {
+  transform: rotate(2.6deg);
+  margin-top: 5px;
+}
+
+.garland-polaroid:active {
+  transform: scale(0.95) rotate(0deg);
+}
+
+/* Cute Heart Clothespin Clip hanging from the garland string */
+.garland-clip {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 20px;
+  border-radius: 8px 8px 6px 6px;
+  background: var(--hero-grad);
+  border: 1.5px solid #FFFFFF;
+  color: #FFFFFF;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px -2px var(--shadow-accent);
+  z-index: 4;
+}
+
+.garland-more-card {
+  width: 98px;
+  min-height: 142px;
+  flex-shrink: 0;
+  scroll-snap-align: start;
+  background: var(--sticky-bg);
+  border: 1.5px dashed var(--accent);
+  border-radius: 14px;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+  position: relative;
+  margin-top: 4px;
+  transform: rotate(2deg);
+  box-shadow: 0 10px 20px -12px var(--shadow-accent);
+  transition: transform 0.16s ease;
+}
+
+.garland-more-card:active {
+  transform: scale(0.94) rotate(0deg);
+}
+
+/* 2. Cute Diary Notebook (Konsep 2A — Buku Catatan Impian) */
+.diary-wrapper {
+  position: relative;
+  padding-top: 12px;
+  padding-left: 6px;
+  padding-bottom: 10px;
+}
+
+.diary-washi-tape {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+  width: 88px;
+  height: 19px;
+  background-color: var(--tape-color);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.8) 2px, transparent 2px);
+  background-size: 9px 9px;
+  border-radius: 3px;
+  backdrop-filter: blur(2px);
+  z-index: 12;
+  pointer-events: none;
+}
+
+.diary-chibi-peek {
+  position: absolute;
+  top: -12px;
+  right: 10px;
+  width: 66px;
+  height: 66px;
+  object-fit: contain;
+  z-index: 14;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.22));
+}
+
+.diary-stack-1,
+.diary-stack-2 {
+  position: absolute;
+  bottom: 4px;
+  height: 22px;
+  border-radius: 0 0 22px 22px;
+  pointer-events: none;
+}
+
+.diary-stack-1 {
+  left: 12px;
+  right: 6px;
+  bottom: 5px;
+  background: #F5EBD8;
+  border: 1px solid #E5D4B7;
+  z-index: 2;
+}
+
+.diary-stack-2 {
+  left: 18px;
+  right: 12px;
+  bottom: 0px;
+  background: #ECE0C9;
+  border: 1px solid #DBC8A6;
+  z-index: 1;
+}
+
+.diary-paper {
+  position: relative;
+  z-index: 6;
+  border-radius: 22px;
+  padding: 20px 15px 16px 38px;
+  color: #4A1D33;
+  box-shadow: 0 18px 34px -12px rgba(0, 0, 0, 0.38);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+/* 3 Pastel Paper Variants */
+.diary-paper.paper-cream {
+  background-color: #FFFBF0;
+  background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, rgba(236, 109, 154, 0.14) 27px, rgba(236, 109, 154, 0.14) 28px);
+  border: 1.5px solid #F2DFC4;
+}
+
+.diary-paper.paper-pink {
+  background-color: #FFF4F8;
+  background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, rgba(219, 39, 119, 0.13) 27px, rgba(219, 39, 119, 0.13) 28px);
+  border: 1.5px solid #FBCFE8;
+}
+
+.diary-paper.paper-blue {
+  background-color: #F4F8FF;
+  background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, rgba(99, 102, 241, 0.13) 27px, rgba(99, 102, 241, 0.13) 28px);
+  border: 1.5px solid #C7DCFF;
+}
+
+/* Vertical Margin Line */
+.diary-paper::before {
+  content: '';
+  position: absolute;
+  left: 28px;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  background: rgba(244, 114, 182, 0.36);
+  pointer-events: none;
+}
+
+/* Repeating Spiral Binder Rings along Left Edge */
+.diary-spiral-rail {
+  position: absolute;
+  left: -7px;
+  top: 20px;
+  bottom: 20px;
+  width: 24px;
+  pointer-events: none;
+  z-index: 9;
+  background-image:
+    radial-gradient(circle at 17px 14px, var(--bg-app) 4.2px, rgba(210, 175, 145, 0.9) 4.5px, transparent 5.2px),
+    linear-gradient(90deg, #F9A8D4 0%, #DB2777 55%, #FFD6E8 100%);
+  background-size: 24px 36px, 16px 6px;
+  background-position: 0 0, 0 11px;
+  background-repeat: repeat-y;
+}
+
+.diary-row {
+  padding: 11px 0;
+  border-bottom: 1px dashed rgba(219, 39, 119, 0.18);
+  transition: opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.diary-row:last-of-type {
+  border-bottom: none;
+}
+
+.diary-row.highlighted {
+  background: rgba(254, 240, 138, 0.45);
+  border-radius: 14px;
+  padding: 11px 8px;
+  margin: 0 -8px;
+}
+
+/* Cute Heart Checkbox */
+.diary-heart-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  border: 2px solid #F472B6;
+  background: #FFF0F6;
+  color: #DB2777;
+  font-size: 13px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
+}
+
+.diary-heart-btn:active {
+  transform: scale(0.84);
+}
+
+.diary-heart-btn.checked {
+  background: linear-gradient(135deg, #EC4899, #DB2777);
+  border-color: #DB2777;
+  color: #FFFFFF;
+  box-shadow: 0 4px 10px -2px rgba(219, 39, 119, 0.45);
+}
+
+.diary-item-title {
+  font-family: 'Caveat', cursive;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #4A1830;
+  line-height: 1.15;
+}
+
+.diary-item-title.done-text {
+  text-decoration: line-through;
+  color: #9C6E81;
+  background: linear-gradient(180deg, transparent 48%, rgba(254, 240, 138, 0.88) 48%, rgba(254, 240, 138, 0.88) 92%, transparent 92%);
+  display: inline;
+  padding: 0 3px;
+  border-radius: 3px;
+}
+
+.diary-done-stamp {
+  display: inline-block;
+  border: 1.5px dashed #10B981;
+  color: #059669;
+  background: rgba(236, 253, 245, 0.96);
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 1.5px 6px;
+  border-radius: 6px;
+  transform: rotate(-4deg);
+}
+
+.diary-paper-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  border: 2px solid rgba(131, 24, 67, 0.2);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.diary-paper-dot.active {
+  border-color: #DB2777;
+  transform: scale(1.18);
+}
+
+/* Home Priority Mini Diary Card (Beranda Sorotan Kita) */
+.home-diary-mini {
+  background-color: #FFFBF0;
+  background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 22px, rgba(236, 109, 154, 0.12) 22px, rgba(236, 109, 154, 0.12) 23px);
+  border: 1.5px solid #F2DFC4;
+  border-left: 4px solid #F472B6;
+  border-radius: 1.2rem;
+  padding: 10px 12px;
+  color: #4A1D33;
+  box-shadow: 0 10px 20px -12px rgba(0, 0, 0, 0.25);
 }

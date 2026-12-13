@@ -99,9 +99,14 @@ window.state = {
     PlaceItinerary: cachedSettings.PlaceItinerary || '[]',
     SpinWheelCustom: cachedSettings.SpinWheelCustom || '[]',
     CoupleWishlist: cachedSettings.CoupleWishlist || '[]',
-    CoupleActivityLog: cachedSettings.CoupleActivityLog || '[]'
+    CoupleActivityLog: cachedSettings.CoupleActivityLog || '[]',
+    WishlistPaper: cachedSettings.WishlistPaper || 'cream',
+    EmailNotifEnabled: cachedSettings.EmailNotifEnabled || 'false',
+    EmailWebhookUrl: cachedSettings.EmailWebhookUrl || '',
+    EmailSecretToken: cachedSettings.EmailSecretToken || '',
+    EmailTriggers: cachedSettings.EmailTriggers || '{"hug":true,"finance":true,"memory":true,"wishlist":true,"capsule":true,"place":true,"note":true,"mood":false}'
   },
-  mediaCache: {},
+  mediaCache: (() => { try { const m = JSON.parse(localStorage.getItem('ourFutureMediaCache') || '{}'); const now = Date.now(); const valid = {}; Object.keys(m).forEach(k => { if (m[k]?.url && m[k]?.expiresAt > now + 30000) valid[k] = m[k]; }); return valid; } catch (_) { return {}; } })(),
   currentTab: 'home',
   financeSubTab: 'targets',
   placeStatusFilter: 'all',
@@ -436,6 +441,7 @@ async function resolveMediaUrl(pathOrUrl) {
     url: data.signedUrl,
     expiresAt: Date.now() + 50 * 60 * 1000
   };
+  persistMediaCache();
   return data.signedUrl;
 }
 
@@ -461,6 +467,7 @@ async function prefetchMediaUrls(paths) {
         window.state.mediaCache[item.path] = { url: item.signedUrl, expiresAt };
       }
     });
+    persistMediaCache();
   }
 }
 
@@ -468,4 +475,16 @@ function getCachedMediaUrl(pathOrUrl) {
   if (!pathOrUrl) return '';
   if (pathOrUrl.startsWith('http') || pathOrUrl.startsWith('data:')) return pathOrUrl;
   return window.state.mediaCache[pathOrUrl]?.url || '';
+}
+
+
+function persistMediaCache() {
+  try {
+    const now = Date.now();
+    const compact = {};
+    Object.entries(window.state.mediaCache || {}).forEach(([k, v]) => {
+      if (v && v.url && v.expiresAt > now + 30000) compact[k] = v;
+    });
+    localStorage.setItem('ourFutureMediaCache', JSON.stringify(compact));
+  } catch (_) {}
 }

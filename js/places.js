@@ -1283,6 +1283,9 @@ async function savePlace(e) {
     // Kembali tampilkan SEMUA pin agar langsung terlihat bareng destinasi lain
     selectedMapPlaceId = null;
 
+    if (typeof recordCoupleActivity === 'function' && !editId) {
+      await recordCoupleActivity('place', `menambah destinasi "${basePayload.nama}"`, basePayload.lokasi ? `Lokasi: ${basePayload.lokasi}` : 'Cek pin barunya di peta Jalan-Jalan kita!');
+    }
     closePlaceModal();
     await loadAllData(true);
     showToast(status === 'visited' ? 'Stempel paspor jalan-jalan tersimpan! 🎉' : 'Masuk peta & wishlist jalan-jalan! 🗺️');
