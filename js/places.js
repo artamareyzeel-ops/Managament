@@ -204,35 +204,66 @@ function getTileLayerConfig(mode = mapStyleMode) {
   if (mode === 'satellite') {
     return {
       url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-      attribution: '&copy; Esri &copy; OpenStreetMap',
+      attribution: '&copy; Esri',
+      maxZoom: 18
+    };
+  }
+  if (mode === 'esri') {
+    return {
+      url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+      attribution: '&copy; Esri',
       maxZoom: 18
     };
   }
   return {
     url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-    attribution: '&copy; OpenStreetMap contributors',
+    attribution: '&copy; OpenStreetMap',
     maxZoom: 19
   };
 }
 
+function createReliableTileLayer(mode = mapStyleMode) {
+  const cfg = getTileLayerConfig(mode);
+  const layer = L.tileLayer(cfg.url, {
+    maxZoom: cfg.maxZoom,
+    attribution: cfg.attribution,
+    crossOrigin: true
+  });
+  let errCount = 0;
+  layer.on('tileerror', () => {
+    errCount++;
+    if (errCount === 3 && mode === 'street') {
+      // Otomatis pindah ke Esri Street Map jika tile OSM sedang lambat/diblokir jaringan
+      const fallback = getTileLayerConfig('esri');
+      layer.setUrl(fallback.url);
+    }
+  });
+  return layer;
+}
+
 function togglePlacesMapStyle() {
-  mapStyleMode = mapStyleMode === 'street' ? 'satellite' : 'street';
+  const order = ['street', 'esri', 'satellite'];
+  const labels = { street: '🛰️ Satelit', esri: '🛰️ Satelit', satellite: '🗺️ Peta' };
+  const toastLabels = { street: '🗺️ Peta OpenStreetMap', esri: '🌐 Peta Esri Clean', satellite: '🛰️ Mode Satelit' };
+  const idx = order.indexOf(mapStyleMode);
+  mapStyleMode = order[(idx + 1) % order.length];
+
   const btn = document.getElementById('btnToggleMapStyle');
-  if (btn) btn.innerText = mapStyleMode === 'satellite' ? '🗺️ Peta' : '🛰️ Satelit';
+  if (btn) btn.innerText = labels[mapStyleMode] || '🛰️ Satelit';
 
   document.querySelectorAll('.leaflet-map-box').forEach(el => {
     el.classList.toggle('map-satellite', mapStyleMode === 'satellite');
   });
 
-  const cfg = getTileLayerConfig(mapStyleMode);
   if (placesMap && placesTileLayer) {
     placesMap.removeLayer(placesTileLayer);
-    placesTileLayer = L.tileLayer(cfg.url, { maxZoom: cfg.maxZoom, attribution: cfg.attribution }).addTo(placesMap);
+    placesTileLayer = createReliableTileLayer(mapStyleMode).addTo(placesMap);
   }
   if (pickerMap && pickerTileLayer) {
     pickerMap.removeLayer(pickerTileLayer);
-    pickerTileLayer = L.tileLayer(cfg.url, { maxZoom: cfg.maxZoom, attribution: cfg.attribution }).addTo(pickerMap);
+    pickerTileLayer = createReliableTileLayer(mapStyleMode).addTo(pickerMap);
   }
+  showToast(toastLabels[mapStyleMode] || 'Gaya peta diperbarui');
 }
 
 function createPinIcon(iconEmoji, { visited = false, active = false, picker = false } = {}) {
@@ -261,11 +292,7 @@ function ensurePlacesMapInitialized() {
       scrollWheelZoom: false
     }).setView([-2.5, 118.0], 5);
 
-    const cfg = getTileLayerConfig(mapStyleMode);
-    placesTileLayer = L.tileLayer(cfg.url, {
-      maxZoom: cfg.maxZoom,
-      attribution: cfg.attribution
-    }).addTo(placesMap);
+    placesTileLayer = createReliableTileLayer(mapStyleMode).addTo(placesMap);
 
     placesMarkersLayer = L.layerGroup().addTo(placesMap);
   }
@@ -786,11 +813,7 @@ function ensurePickerMapInitialized() {
 
   if (!pickerMap) {
     pickerMap = L.map(container, { zoomControl: true }).setView([-2.5, 118.0], 5);
-    const cfg = getTileLayerConfig(mapStyleMode);
-    pickerTileLayer = L.tileLayer(cfg.url, {
-      maxZoom: cfg.maxZoom,
-      attribution: cfg.attribution
-    }).addTo(pickerMap);
+    pickerTileLayer = createReliableTileLayer(mapStyleMode).addTo(pickerMap);
 
     pickerMap.on('click', (ev) => {
       setPickerPin(ev.latlng.lat, ev.latlng.lng, false);

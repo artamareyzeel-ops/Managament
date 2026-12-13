@@ -5,6 +5,15 @@
 let currentPin = '';
 let tempCouplePhotoFile = null;
 let tempCouplePhotoRemoved = false;
+let tempLockBgFile = null;
+let tempLockBgRemoved = false;
+const PIN_DIGIT_ORDER = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
+const PIN_KEY_LETTERS = { '1': ' ', '2': 'ABC', '3': 'DEF', '4': 'GHI', '5': 'JKL', '6': 'MNO', '7': 'PQRS', '8': 'TUV', '9': 'WXYZ', '0': '♥' };
+let tempChibiBlobs = {};
+let tempChibiPreviewUrls = {};
+let tempChibiResetAll = false;
+let singleChibiTargetDigit = '1';
+let pinClockInterval = null;
 let tempSelectedTheme = 'sakura';
 let editingMoodSlot = 'Mood1';
 let realtimeChannel = null;
@@ -131,9 +140,112 @@ async function handleLogout() {
 
 // ================= OPSIONAL PIN LOCK 6 DIGIT =================
 
+function updatePinClock() {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+  const timeEl = document.getElementById('pinClockTime');
+  const dateEl = document.getElementById('pinClockDate');
+  if (timeEl) timeEl.innerText = `${hh}:${mm}`;
+  if (dateEl) dateEl.innerText = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]}`;
+}
+
+function parsePinChibiPack() {
+  try {
+    const raw = window.state.settings.PinChibiPack;
+    if (!raw) return {};
+    const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function getChibiUrlForDigit(digit) {
+  const pack = parsePinChibiPack();
+  if (pack[digit]) {
+    const signed = getCachedMediaUrl(pack[digit]);
+    if (signed) return signed;
+  }
+  return `./assets/chibi/chibi-${digit}.png`;
+}
+
+function applyPinKeypadChibis() {
+  const useChibi = window.state.settings.UsePinChibi !== 'false';
+  const grid = document.getElementById('pinKeypadGrid');
+  if (grid) {
+    grid.className = useChibi
+      ? 'relative z-10 grid grid-cols-3 gap-x-4 gap-y-3 pb-1'
+      : 'relative z-10 grid grid-cols-3 gap-x-5 gap-y-3.5 pb-2';
+  }
+
+  PIN_DIGIT_ORDER.forEach(digit => {
+    const btn = document.getElementById(`pinKey_${digit}`);
+    if (!btn) return;
+    if (useChibi) {
+      const url = getChibiUrlForDigit(digit);
+      btn.classList.add('has-chibi');
+      btn.innerHTML = `
+        <span class="pin-digit-badge">${digit}</span>
+        <img src="${url}" class="pin-chibi-img" alt="PIN ${digit}" loading="eager" onerror="this.style.display='none'">
+      `;
+    } else {
+      btn.classList.remove('has-chibi');
+      btn.innerHTML = `<span class="pin-key-num">${digit}</span><span class="pin-key-sub">${PIN_KEY_LETTERS[digit] || ''}</span>`;
+    }
+  });
+
+  ['pinResetBtn', 'pinClearBtn'].forEach(id => {
+    document.getElementById(id)?.classList.toggle('chibi-mode', useChibi);
+  });
+}
+
+function applyPinWallpaper() {
+  const screen = document.getElementById('pinScreen');
+  const bgLayer = document.getElementById('pinBgLayer');
+  const bgImg = document.getElementById('pinBgImg');
+  if (!screen || !bgLayer || !bgImg) return;
+
+  const s = window.state.settings || {};
+  const bgUrl = getCachedMediaUrl(s.LockBgPhoto);
+  const blurMode = s.LockBgBlur || 'soft';
+
+  if (bgUrl) {
+    if (bgImg.src !== bgUrl) bgImg.src = bgUrl;
+    bgImg.className = `pin-bg-img pin-blur-${blurMode}`;
+    bgLayer.classList.remove('hidden');
+    screen.classList.add('has-wallpaper');
+  } else {
+    bgLayer.classList.add('hidden');
+    bgImg.removeAttribute('src');
+    screen.classList.remove('has-wallpaper');
+  }
+
+  const dur = getTogetherDuration(s.Anniversary);
+  const pinBadge = document.getElementById('pinDaysBadge');
+  if (pinBadge) {
+    if (dur) {
+      pinBadge.innerText = `💕 ${dur.compact} bersama`;
+    } else {
+      pinBadge.innerText = `💕 ${s.Partner1 || 'Aku'} & ${s.Partner2 || 'Kamu'}`;
+    }
+  }
+
+  applyPinKeypadChibis();
+}
+
 function showPinScreen() {
   currentPin = '';
   updatePinDots();
+  updatePinClock();
+  applyPinWallpaper();
+
+  clearInterval(pinClockInterval);
+  pinClockInterval = setInterval(updatePinClock, 15000);
+
   const screen = document.getElementById('pinScreen');
   screen.style.opacity = '1';
   screen.style.transform = 'scale(1)';
@@ -142,9 +254,13 @@ function showPinScreen() {
 }
 
 function hidePinScreen() {
+  clearInterval(pinClockInterval);
+  pinClockInterval = null;
   const screen = document.getElementById('pinScreen');
   screen.classList.add('hidden');
   screen.classList.remove('flex');
+  screen.style.opacity = '1';
+  screen.style.transform = 'scale(1)';
 }
 
 function lockAppManually() {
@@ -152,19 +268,130 @@ function lockAppManually() {
   showPinScreen();
 }
 
+function playUnlockTransition(animType, onHideLockscreen) {
+  const mode = animType || window.state.settings.UnlockAnim || 'curtain';
+  const screen = document.getElementById('pinScreen');
+
+  if (mode === 'none') {
+    if (screen && !screen.classList.contains('hidden')) {
+      screen.style.opacity = '0';
+      setTimeout(() => {
+        if (onHideLockscreen) onHideLockscreen();
+      }, 170);
+    } else if (onHideLockscreen) {
+      onHideLockscreen();
+    }
+    return;
+  }
+
+  if (mode === 'curtain') {
+    const shell = document.getElementById('unlockCurtainOverlay');
+    const emblem = document.getElementById('unlockEmblem');
+    const leftHalf = document.getElementById('unlockCurtainLeft');
+    const rightHalf = document.getElementById('unlockCurtainRight');
+    const bgUrl = getCachedMediaUrl(window.state.settings.LockBgPhoto);
+
+    const imgHtml = bgUrl ? `<img src="${bgUrl}" alt=""><div class="pin-bg-overlay"></div>` : '';
+    if (leftHalf) leftHalf.innerHTML = imgHtml;
+    if (rightHalf) rightHalf.innerHTML = imgHtml;
+
+    shell.classList.remove('hidden', 'open');
+    emblem.classList.remove('play');
+    void shell.offsetWidth; // Force reflow
+
+    // Sembunyikan layar PIN tepat di balik tirai tertutup
+    if (onHideLockscreen) onHideLockscreen();
+
+    emblem.classList.add('play');
+    triggerHeartBurst(['💖', '✨', '🔓', '💕']);
+
+    setTimeout(() => {
+      shell.classList.add('open');
+    }, 110);
+
+    setTimeout(() => {
+      shell.classList.add('hidden');
+      shell.classList.remove('open');
+      emblem.classList.remove('play');
+    }, 680);
+    return;
+  }
+
+  if (mode === 'zoom') {
+    triggerHeartBurst(['✨', '💖', '🌸']);
+    if (screen && !screen.classList.contains('hidden')) {
+      screen.style.opacity = '0';
+      screen.style.transform = 'scale(1.12)';
+      setTimeout(() => {
+        if (onHideLockscreen) onHideLockscreen();
+      }, 320);
+    } else if (onHideLockscreen) {
+      onHideLockscreen();
+    }
+
+    const homeSec = document.getElementById('tab-home');
+    if (homeSec) {
+      homeSec.classList.remove('home-stagger-active');
+      void homeSec.offsetWidth;
+      homeSec.classList.add('home-stagger-active');
+      setTimeout(() => homeSec.classList.remove('home-stagger-active'), 650);
+    }
+    return;
+  }
+
+  if (mode === 'chibi') {
+    const overlay = document.getElementById('unlockChibiOverlay');
+    const chibiImg = document.getElementById('unlockChibiImg');
+    const chibiWrap = document.getElementById('unlockChibiPop');
+    const chibiTitle = document.getElementById('unlockChibiText');
+
+    if (chibiImg) chibiImg.src = getChibiUrlForDigit('0');
+    if (chibiTitle) chibiTitle.innerText = `Welcome, ${window.state.settings.Partner1 || 'Aku'} & ${window.state.settings.Partner2 || 'Kamu'} ♥`;
+
+    if (screen && !screen.classList.contains('hidden')) {
+      screen.style.opacity = '0';
+      screen.style.transform = 'scale(1.04)';
+      setTimeout(() => { if (onHideLockscreen) onHideLockscreen(); }, 220);
+    } else if (onHideLockscreen) {
+      onHideLockscreen();
+    }
+
+    overlay.classList.remove('hidden');
+    chibiWrap.classList.remove('unlock-chibi-pop');
+    void chibiWrap.offsetWidth;
+    chibiWrap.classList.add('unlock-chibi-pop');
+    triggerHeartBurst(['💖', '✨', '🤗', '🌸']);
+
+    setTimeout(() => {
+      overlay.classList.add('hidden');
+    }, 640);
+  }
+}
+
+function testUnlockAnimation() {
+  const selected = document.getElementById('setUnlockAnim')?.value || 'curtain';
+  toggleSettingsModal(false);
+  setTimeout(() => playUnlockTransition(selected, null), 120);
+}
+
 function pressPin(num) {
   if (currentPin.length >= 6) return;
   currentPin += num;
   updatePinDots();
+
+  const btn = document.getElementById(`pinKey_${num}`);
+  if (btn) {
+    btn.classList.remove('pin-key-pop');
+    void btn.offsetWidth;
+    btn.classList.add('pin-key-pop');
+  }
+
   if (currentPin.length === 6) {
     setTimeout(() => {
       const validPin = String(window.state.settings.PIN || '123456');
       if (currentPin === validPin) {
         window.state.pinUnlocked = true;
-        const screen = document.getElementById('pinScreen');
-        screen.style.opacity = '0';
-        screen.style.transform = 'scale(1.06)';
-        setTimeout(() => hidePinScreen(), 380);
+        playUnlockTransition(window.state.settings.UnlockAnim || 'curtain', hidePinScreen);
       } else {
         const dots = document.getElementById('pinDots');
         dots.classList.add('animate-shake');
@@ -174,21 +401,48 @@ function pressPin(num) {
           updatePinDots();
         }, 380);
       }
-    }, 130);
+    }, 110);
   }
 }
 
-function clearPin() { currentPin = currentPin.slice(0, -1); updatePinDots(); }
+function clearPin() {
+  currentPin = currentPin.slice(0, -1);
+  updatePinDots();
+}
+
+function resetPinInput() {
+  currentPin = '';
+  updatePinDots();
+}
 
 function updatePinDots() {
   const dots = document.getElementById('pinDots')?.children;
   if (!dots) return;
   for (let i = 0; i < 6; i++) {
-    dots[i].className = i < currentPin.length
-      ? 'w-3.5 h-3.5 rounded-full bg-accent scale-110 transition-all duration-200'
-      : 'w-3.5 h-3.5 rounded-full border-2 border-theme transition-all duration-200';
+    dots[i].className = i < currentPin.length ? 'pin-dot filled' : 'pin-dot';
+  }
+  const resetBtn = document.getElementById('pinResetBtn');
+  if (resetBtn) {
+    resetBtn.style.opacity = currentPin.length > 0 ? '1' : '0';
+    resetBtn.style.pointerEvents = currentPin.length > 0 ? 'auto' : 'none';
   }
 }
+
+// Dukungan keyboard fisik saat layar PIN aktif (laptop/PC)
+document.addEventListener('keydown', (ev) => {
+  const pinScreen = document.getElementById('pinScreen');
+  if (!pinScreen || pinScreen.classList.contains('hidden')) return;
+  if (/^\d$/.test(ev.key)) {
+    ev.preventDefault();
+    pressPin(ev.key);
+  } else if (ev.key === 'Backspace') {
+    ev.preventDefault();
+    clearPin();
+  } else if (ev.key === 'Escape') {
+    ev.preventDefault();
+    resetPinInput();
+  }
+});
 
 // ================= HELPER SIMPAN SINGLE SETTING =================
 
@@ -338,8 +592,16 @@ async function loadAllData(silent = false) {
     window.state.places = plcRes.data || [];
     window.state.memories = memRes.data || [];
 
+    let chibiPaths = [];
+    try {
+      const parsedPack = JSON.parse(settingsObj.PinChibiPack || '{}');
+      chibiPaths = Object.values(parsedPack || {}).filter(Boolean);
+    } catch (_) {}
+
     const allMediaPaths = [
       settingsObj.CouplePhoto,
+      settingsObj.LockBgPhoto,
+      ...chibiPaths,
       ...window.state.places.map(p => p.foto_url),
       ...window.state.memories.map(m => m.foto_url)
     ];
@@ -406,17 +668,17 @@ function applyBrandingAndHero() {
   const greetEl = document.getElementById('heroGreeting');
   if (greetEl) greetEl.innerText = `${getTimeGreeting()}, ruang kita ✨`;
 
-  // Anniversary & Penghitung Hari Bersama
-  const days = daysTogether(s.Anniversary);
+  // Anniversary & Penghitung Lama Bersama (Format Ringkas: Tahun, Bulan, Hari)
+  const togetherDur = getTogetherDuration(s.Anniversary);
   const annivBadge = document.getElementById('heroDaysBadge');
   const startupAnniv = document.getElementById('startupAnniv');
-  if (days) {
+  if (togetherDur) {
     if (annivBadge) {
-      annivBadge.innerText = `💕 Hari ke-${days.toLocaleString('id-ID')} bersama`;
+      annivBadge.innerText = `💕 ${togetherDur.compact} bersama`;
       annivBadge.classList.remove('hidden');
     }
     if (startupAnniv) {
-      startupAnniv.innerText = `Hari ke-${days.toLocaleString('id-ID')} bersama sejak ${formatPrettyDate(s.Anniversary)}`;
+      startupAnniv.innerText = `${togetherDur.compact} bersama sejak ${formatPrettyDate(s.Anniversary)}`;
       startupAnniv.classList.remove('hidden');
     }
   } else {
@@ -427,7 +689,7 @@ function applyBrandingAndHero() {
     startupAnniv?.classList.add('hidden');
   }
 
-  // Countdown Pintar (Custom CountdownDate -> fallback ke deadline target terdekat)
+  // Countdown Pintar (Format Ringkas Sejajar: Tahun, Bulan, Hari)
   let cdTitle = s.CountdownTitle || '';
   let cdDate = s.CountdownDate || '';
   if (!cdDate && window.state.targets?.length) {
@@ -439,13 +701,14 @@ function applyBrandingAndHero() {
       cdDate = withDeadlines[0].deadline;
     }
   }
+  window._activeCountdownMeta = { title: cdTitle || 'Hari Spesial', date: cdDate };
   const cdPill = document.getElementById('heroCountdownPill');
   if (cdPill) {
-    const leftDays = daysUntil(cdDate);
-    if (leftDays !== null && leftDays >= 0) {
-      cdPill.innerText = leftDays === 0
+    const cdDur = getCountdownDuration(cdDate);
+    if (cdDur) {
+      cdPill.innerText = cdDur.totalDays === 0
         ? `🎉 Hari ini: ${cdTitle || 'Hari Spesial'}!`
-        : `⏳ ${leftDays.toLocaleString('id-ID')} hari menuju ${cdTitle || 'Hari Spesial'}`;
+        : `⏳ ${cdDur.compact} menuju ${cdTitle || 'Hari Spesial'}`;
       cdPill.classList.remove('hidden');
     } else {
       cdPill.classList.add('hidden');
@@ -480,7 +743,8 @@ function applyBrandingAndHero() {
   };
 
   applyFrame('startupFrame', 'w-32 h-32 text-5xl');
-  applyFrame('pinFrame', 'w-24 h-24 text-3xl animate-float');
+  applyFrame('pinFrame', 'w-20 h-20 text-3xl animate-float');
+  applyPinWallpaper();
   applyFrame('heroCoupleFrame', 'w-24 h-24 text-3xl');
 
   const ha = document.getElementById('headerAvatar');
@@ -499,6 +763,28 @@ function applyBrandingAndHero() {
 
   const ambientEl = document.getElementById('ambientBg');
   if (ambientEl) ambientEl.style.display = s.ShowAmbient === 'false' ? 'none' : 'block';
+}
+
+
+function onHeroDaysClick() {
+  const s = window.state.settings || {};
+  const dur = getTogetherDuration(s.Anniversary);
+  if (!dur) {
+    toggleSettingsModal(true);
+    return;
+  }
+  showToast(`💕 Total ${dur.inclusiveDays.toLocaleString('id-ID')} hari bersama sejak ${formatPrettyDate(s.Anniversary)}`, 3200);
+}
+
+function onHeroCountdownClick() {
+  const meta = window._activeCountdownMeta || {};
+  const dur = getCountdownDuration(meta.date);
+  if (!dur) return;
+  if (dur.totalDays === 0) {
+    showToast(`🎉 Selamat! Hari ini adalah ${meta.title}!`, 3200);
+  } else {
+    showToast(`⏳ Total ${dur.totalDays.toLocaleString('id-ID')} hari lagi menuju ${meta.title}`, 3200);
+  }
 }
 
 function renderAll() {
@@ -571,6 +857,11 @@ function toggleSettingsModal(show) {
     const s = window.state.settings;
     tempCouplePhotoFile = null;
     tempCouplePhotoRemoved = false;
+    tempLockBgFile = null;
+    tempLockBgRemoved = false;
+    tempChibiBlobs = {};
+    tempChibiPreviewUrls = {};
+    tempChibiResetAll = false;
     tempSelectedTheme = s.Theme || 'sakura';
 
     document.getElementById('setAppTitle').value = s.AppTitle || 'Our Future';
@@ -588,8 +879,17 @@ function toggleSettingsModal(show) {
     document.getElementById('setShowAmbient').checked = s.ShowAmbient !== 'false';
     document.getElementById('loggedInEmailDisplay').innerText = window.state.session?.user?.email || '-';
 
+    const blurSel = document.getElementById('setLockBgBlur');
+    if (blurSel) blurSel.value = s.LockBgBlur || 'soft';
+    const animSel = document.getElementById('setUnlockAnim');
+    if (animSel) animSel.value = s.UnlockAnim || 'curtain';
+    const chibiToggle = document.getElementById('setUsePinChibi');
+    if (chibiToggle) chibiToggle.checked = s.UsePinChibi !== 'false';
+
     renderThemeSwatches();
     renderSettingsPhotoPreview();
+    renderSettingsLockBgPreview();
+    renderSettingsChibiGrid();
   } else {
     applyTheme(window.state.settings.Theme || 'sakura');
   }
@@ -631,6 +931,273 @@ function renderSettingsPhotoPreview() {
     : `<div class="frame-placeholder w-full h-full flex items-center justify-center text-white" style="background: var(--hero-grad);">👩‍❤️‍👨</div>`;
 }
 
+function handleLockBgUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  tempLockBgFile = file;
+  tempLockBgRemoved = false;
+  renderSettingsLockBgPreview();
+  showToast('Wallpaper layar PIN siap! Klik Simpan Semua ✨');
+}
+
+function removeLockBg() {
+  tempLockBgFile = null;
+  tempLockBgRemoved = true;
+  renderSettingsLockBgPreview();
+}
+
+function renderSettingsLockBgPreview() {
+  const preview = document.getElementById('settingsLockBgPreview');
+  if (!preview) return;
+
+  let src = '';
+  if (tempLockBgFile) {
+    src = URL.createObjectURL(tempLockBgFile);
+  } else if (!tempLockBgRemoved) {
+    src = getCachedMediaUrl(window.state.settings.LockBgPhoto);
+  }
+
+  const blurMode = document.getElementById('setLockBgBlur')?.value || 'soft';
+  const dotColor = src ? 'bg-white/90' : 'bg-accent';
+  const textColor = src ? 'text-white drop-shadow' : 'text-strong';
+
+  preview.innerHTML = `
+    ${src ? `<img src="${src}" class="absolute inset-0 w-full h-full object-cover pin-blur-${blurMode} scale-105" alt="BG">` : ''}
+    ${src ? '<div class="pin-bg-overlay"></div>' : ''}
+    <div class="relative z-10 h-full flex flex-col items-center justify-between py-3 px-2">
+      <div class="text-center">
+        <p class="text-xs font-bold leading-none ${textColor}">12:30</p>
+        <p class="text-[7px] opacity-80 mt-0.5 ${textColor}">Our Future ♥</p>
+      </div>
+      <div class="flex gap-1">
+        <span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>
+        <span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>
+        <span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>
+        <span class="w-1.5 h-1.5 rounded-full border ${src ? 'border-white/80' : 'border-theme'}"></span>
+      </div>
+      <div class="grid grid-cols-3 gap-1 opacity-85">
+        ${[1,2,3,4,5,6].map(() => `<span class="w-3.5 h-3.5 rounded-full ${src ? 'bg-white/30 border border-white/40' : 'bg-white/85 border border-theme'}"></span>`).join('')}
+      </div>
+    </div>`;
+}
+
+
+// ================= CHIBI PIN KEYPAD: AUTO-SLICE 5x2 & SINGLE SLOT =================
+
+function removeOuterWhiteAndFitCanvas(sourceCanvas, outSize = 180) {
+  const cw = sourceCanvas.width;
+  const ch = sourceCanvas.height;
+  const sctx = sourceCanvas.getContext('2d', { willReadFrequently: true });
+  const imgData = sctx.getImageData(0, 0, cw, ch);
+  const d = imgData.data;
+
+  // Cek apakah pojok gambar berwarna putih polos -> jika ya, hapus background putih luar secara flood-fill
+  const isWhiteAt = (px, py) => {
+    const idx = (py * cw + px) * 4;
+    return d[idx + 3] < 20 || (d[idx] > 238 && d[idx + 1] > 238 && d[idx + 2] > 238);
+  };
+
+  const cornersWhite =
+    (isWhiteAt(0, 0) ? 1 : 0) +
+    (isWhiteAt(cw - 1, 0) ? 1 : 0) +
+    (isWhiteAt(0, ch - 1) ? 1 : 0) +
+    (isWhiteAt(cw - 1, ch - 1) ? 1 : 0);
+
+  if (cornersWhite >= 3) {
+    const visited = new Uint8Array(cw * ch);
+    const queue = new Int32Array(cw * ch);
+    let head = 0, tail = 0;
+
+    const tryEnqueue = (x, y) => {
+      const pos = y * cw + x;
+      if (visited[pos]) return;
+      if (isWhiteAt(x, y)) {
+        visited[pos] = 1;
+        queue[tail++] = pos;
+      }
+    };
+
+    for (let x = 0; x < cw; x++) { tryEnqueue(x, 0); tryEnqueue(x, ch - 1); }
+    for (let y = 0; y < ch; y++) { tryEnqueue(0, y); tryEnqueue(cw - 1, y); }
+
+    while (head < tail) {
+      const pos = queue[head++];
+      const x = pos % cw;
+      const y = (pos - x) / cw;
+      d[pos * 4 + 3] = 0;
+      if (x > 0) tryEnqueue(x - 1, y);
+      if (x < cw - 1) tryEnqueue(x + 1, y);
+      if (y > 0) tryEnqueue(x, y - 1);
+      if (y < ch - 1) tryEnqueue(x, y + 1);
+    }
+    sctx.putImageData(imgData, 0, 0);
+  }
+
+  // Hitung bounding box piksel non-transparan
+  let minX = cw, minY = ch, maxX = -1, maxY = -1;
+  for (let y = 0; y < ch; y++) {
+    for (let x = 0; x < cw; x++) {
+      if (d[(y * cw + x) * 4 + 3] > 20) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+
+  const outCanvas = document.createElement('canvas');
+  outCanvas.width = outSize;
+  outCanvas.height = outSize;
+  const octx = outCanvas.getContext('2d');
+
+  if (maxX < minX || maxY < minY) {
+    octx.drawImage(sourceCanvas, 0, 0, outSize, outSize);
+    return outCanvas;
+  }
+
+  const bw = maxX - minX + 1;
+  const bh = maxY - minY + 1;
+  const pad = 6;
+  const avail = outSize - pad * 2;
+  const scale = Math.min(avail / bw, avail / bh);
+  const dw = Math.max(1, Math.round(bw * scale));
+  const dh = Math.max(1, Math.round(bh * scale));
+  octx.drawImage(sourceCanvas, minX, minY, bw, bh, Math.round((outSize - dw) / 2), Math.round((outSize - dh) / 2), dw, dh);
+  return outCanvas;
+}
+
+function loadFileToImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Gagal membaca gambar'));
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Format gambar tidak didukung'));
+      img.onload = () => resolve(img);
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function canvasToPngBlob(canvas) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(b => (b ? resolve(b) : reject(new Error('Gagal memproses PNG'))), 'image/png');
+  });
+}
+
+async function handleChibiGridUpload(event) {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+
+  showToast('✂️ Memotong otomatis 10 pose chibi...');
+  try {
+    const img = await loadFileToImage(file);
+    const cellW = img.width / 5;
+    const cellH = img.height / 2;
+
+    tempChibiResetAll = false;
+    for (let i = 0; i < PIN_DIGIT_ORDER.length; i++) {
+      const digit = PIN_DIGIT_ORDER[i];
+      const col = i % 5;
+      const row = Math.floor(i / 5);
+
+      const cellCanvas = document.createElement('canvas');
+      cellCanvas.width = Math.round(cellW);
+      cellCanvas.height = Math.round(cellH);
+      const cctx = cellCanvas.getContext('2d');
+      cctx.drawImage(
+        img,
+        Math.round(col * cellW),
+        Math.round(row * cellH),
+        Math.round(cellW),
+        Math.round(cellH),
+        0,
+        0,
+        cellCanvas.width,
+        cellCanvas.height
+      );
+
+      const cleanCanvas = removeOuterWhiteAndFitCanvas(cellCanvas, 180);
+      const blob = await canvasToPngBlob(cleanCanvas);
+      tempChibiBlobs[digit] = blob;
+      tempChibiPreviewUrls[digit] = URL.createObjectURL(blob);
+    }
+
+    const toggle = document.getElementById('setUsePinChibi');
+    if (toggle) toggle.checked = true;
+    renderSettingsChibiGrid();
+    showToast('10 chibi siap! Klik Simpan Semua ✨');
+  } catch (err) {
+    console.error(err);
+    showToast('Gagal memotong grid chibi: ' + err.message);
+  }
+}
+
+function openSingleChibiPicker(digit) {
+  singleChibiTargetDigit = digit;
+  document.getElementById('singleChibiInput')?.click();
+}
+
+async function handleSingleChibiUpload(event) {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+
+  try {
+    const img = await loadFileToImage(file);
+    const maxSrc = 360;
+    const scale = Math.min(1, maxSrc / Math.max(img.width, img.height));
+    const srcCanvas = document.createElement('canvas');
+    srcCanvas.width = Math.max(1, Math.round(img.width * scale));
+    srcCanvas.height = Math.max(1, Math.round(img.height * scale));
+    srcCanvas.getContext('2d').drawImage(img, 0, 0, srcCanvas.width, srcCanvas.height);
+
+    const cleanCanvas = removeOuterWhiteAndFitCanvas(srcCanvas, 180);
+    const blob = await canvasToPngBlob(cleanCanvas);
+
+    tempChibiResetAll = false;
+    tempChibiBlobs[singleChibiTargetDigit] = blob;
+    tempChibiPreviewUrls[singleChibiTargetDigit] = URL.createObjectURL(blob);
+
+    const toggle = document.getElementById('setUsePinChibi');
+    if (toggle) toggle.checked = true;
+    renderSettingsChibiGrid();
+    showToast(`Chibi angka ${singleChibiTargetDigit} siap! Klik Simpan Semua ✨`);
+  } catch (err) {
+    showToast('Gagal memproses gambar: ' + err.message);
+  }
+}
+
+function resetChibiPackToDefault() {
+  tempChibiBlobs = {};
+  tempChibiPreviewUrls = {};
+  tempChibiResetAll = true;
+  renderSettingsChibiGrid();
+  showToast('Dikembalikan ke Chibi bawaan. Klik Simpan Semua ✨');
+}
+
+function renderSettingsChibiGrid() {
+  const grid = document.getElementById('settingsChibiGrid');
+  if (!grid) return;
+
+  grid.innerHTML = PIN_DIGIT_ORDER.map(digit => {
+    let src = `./assets/chibi/chibi-${digit}.png`;
+    if (tempChibiPreviewUrls[digit]) {
+      src = tempChibiPreviewUrls[digit];
+    } else if (!tempChibiResetAll) {
+      src = getChibiUrlForDigit(digit);
+    }
+    return `
+      <button type="button" onclick="openSingleChibiPicker('${digit}')" class="settings-chibi-slot" title="Ketuk untuk ganti chibi angka ${digit}">
+        <span class="settings-chibi-num">${digit}</span>
+        <img src="${src}" alt="Chibi ${digit}">
+      </button>`;
+  }).join('');
+}
+
 async function saveSettings(e) {
   if (e) e.preventDefault();
   const requirePin = document.getElementById('setRequirePin').checked;
@@ -654,6 +1221,36 @@ async function saveSettings(e) {
       if (oldPath) await deleteMedia(oldPath);
     }
 
+    let lockBgPath = window.state.settings.LockBgPhoto || '';
+    if (tempLockBgRemoved) {
+      if (lockBgPath) await deleteMedia(lockBgPath);
+      lockBgPath = '';
+    } else if (tempLockBgFile) {
+      const oldBgPath = lockBgPath;
+      lockBgPath = await uploadMedia(tempLockBgFile, 'lockbg', { maxDim: 1080, square: false, quality: 0.78 });
+      if (oldBgPath) await deleteMedia(oldBgPath);
+    }
+
+    // Upload / Reset custom Chibi PIN Pack
+    let chibiPack = parsePinChibiPack();
+    if (tempChibiResetAll) {
+      for (const oldPath of Object.values(chibiPack)) {
+        if (oldPath) await deleteMedia(oldPath);
+      }
+      chibiPack = {};
+    } else {
+      const digitsToUpload = Object.keys(tempChibiBlobs);
+      if (digitsToUpload.length) {
+        btn.innerText = `Mengunggah ${digitsToUpload.length} Chibi...`;
+        for (const d of digitsToUpload) {
+          const oldPath = chibiPack[d];
+          const newPath = await uploadBlobMedia(tempChibiBlobs[d], 'chibi', 'png', 'image/png');
+          chibiPack[d] = newPath;
+          if (oldPath) await deleteMedia(oldPath);
+        }
+      }
+    }
+
     const updates = {
       AppTitle: document.getElementById('setAppTitle').value.trim() || 'Our Future',
       Partner1: document.getElementById('setPartner1').value.trim() || 'Aku',
@@ -665,6 +1262,11 @@ async function saveSettings(e) {
       CountdownDate: document.getElementById('setCountdownDate').value,
       Quote: document.getElementById('setQuote').value.trim(),
       CouplePhoto: couplePhotoPath,
+      LockBgPhoto: lockBgPath,
+      LockBgBlur: document.getElementById('setLockBgBlur')?.value || 'soft',
+      UsePinChibi: String(document.getElementById('setUsePinChibi')?.checked !== false),
+      PinChibiPack: JSON.stringify(chibiPack),
+      UnlockAnim: document.getElementById('setUnlockAnim')?.value || 'curtain',
       FrameStyle: document.getElementById('setFrameStyle').value,
       Theme: tempSelectedTheme,
       RequirePIN: String(requirePin),
@@ -715,6 +1317,9 @@ async function initApp() {
     if (session) {
       window.state.session = session;
       hideAuthScreen();
+      if (window.state.settings.RequirePIN === 'true' && !window.state.pinUnlocked) {
+        showPinScreen();
+      }
       await loadAllData(true);
       setupRealtime();
     } else {

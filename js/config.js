@@ -4,7 +4,7 @@
 // (Project Settings -> Data API / API di Supabase)
 // ============================================================================
 
-const DEFAULT_SUPABASE_URL = "https://dqqgqozsccsxawatzsji.supabase.co/";
+const DEFAULT_SUPABASE_URL = "https://dqqgqozsccsxawatzsji.supabase.co";
 const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_DLoUfoYi4D0D-rQq_UKK5w_aVbruaj5";
 
 const STORAGE_BUCKET = "couple-media";
@@ -81,7 +81,13 @@ window.state = {
     Mood2: cachedSettings.Mood2 || '💖 Semangat',
     LastPoke: cachedSettings.LastPoke || '',
     CountdownTitle: cachedSettings.CountdownTitle || '',
-    CountdownDate: cachedSettings.CountdownDate || ''
+    CountdownDate: cachedSettings.CountdownDate || '',
+    AlbumLayout: cachedSettings.AlbumLayout || 'magazine',
+    LockBgPhoto: cachedSettings.LockBgPhoto || '',
+    LockBgBlur: cachedSettings.LockBgBlur || 'soft',
+    UsePinChibi: cachedSettings.UsePinChibi !== undefined ? cachedSettings.UsePinChibi : 'true',
+    PinChibiPack: cachedSettings.PinChibiPack || '{}',
+    UnlockAnim: cachedSettings.UnlockAnim || 'curtain'
   },
   mediaCache: {},
   currentTab: 'home',
@@ -176,6 +182,72 @@ function daysUntil(targetDateStr) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+}
+
+
+function diffCalendarYMD(fromDate, toDate) {
+  const start = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
+  const end = new Date(toDate.getFullYear(), toDate.getMonth(), toDate.getDate());
+  const totalDays = Math.round((end - start) / (1000 * 60 * 60 * 24));
+  if (totalDays < 0) return null;
+
+  let years = end.getFullYear() - start.getFullYear();
+  let months = end.getMonth() - start.getMonth();
+  let days = end.getDate() - start.getDate();
+
+  if (days < 0) {
+    // Jumlah hari pada bulan sebelum 'end'
+    const prevMonthLastDay = new Date(end.getFullYear(), end.getMonth(), 0).getDate();
+    days += prevMonthLastDay;
+    months -= 1;
+  }
+  if (months < 0) {
+    months += 12;
+    years -= 1;
+  }
+
+  return { years, months, days, totalDays };
+}
+
+function formatYMDCompact(ymd) {
+  if (!ymd) return '';
+  const parts = [];
+  if (ymd.years > 0) parts.push(`${ymd.years} thn`);
+  if (ymd.months > 0) parts.push(`${ymd.months} bln`);
+  if (ymd.days > 0 || parts.length === 0) parts.push(`${ymd.days} hr`);
+  return parts.join(' ');
+}
+
+function getTogetherDuration(annivDate) {
+  const clean = cleanDate(annivDate);
+  if (!clean) return null;
+  const start = new Date(clean + 'T00:00:00');
+  if (isNaN(start.getTime())) return null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const ymd = diffCalendarYMD(start, today);
+  if (!ymd) return null;
+  // Total hari inklusif (hari ke-1 = hari jadian)
+  return {
+    ...ymd,
+    inclusiveDays: ymd.totalDays + 1,
+    compact: ymd.totalDays === 0 ? 'Hari ke-1' : formatYMDCompact(ymd)
+  };
+}
+
+function getCountdownDuration(targetDateStr) {
+  const clean = cleanDate(targetDateStr);
+  if (!clean) return null;
+  const target = new Date(clean + 'T00:00:00');
+  if (isNaN(target.getTime())) return null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const ymd = diffCalendarYMD(today, target);
+  if (!ymd) return null;
+  return {
+    ...ymd,
+    compact: ymd.totalDays === 0 ? 'Hari ini' : formatYMDCompact(ymd)
+  };
 }
 
 function getCurrentActorName() {
@@ -304,6 +376,19 @@ async function uploadMedia(file, folder = 'memories', opts = {}) {
     .from(STORAGE_BUCKET)
     .upload(path, blob, { contentType: 'image/jpeg', upsert: false });
 
+  if (error) throw error;
+  await resolveMediaUrl(path);
+  return path;
+}
+
+
+async function uploadBlobMedia(blob, folder = 'chibi', ext = 'png', contentType = 'image/png') {
+  if (!window.sb) throw new Error('Supabase belum terhubung');
+  const rand = Math.random().toString(36).slice(2, 8);
+  const path = `${folder}/${Date.now()}-${rand}.${ext}`;
+  const { error } = await window.sb.storage
+    .from(STORAGE_BUCKET)
+    .upload(path, blob, { contentType, upsert: false });
   if (error) throw error;
   await resolveMediaUrl(path);
   return path;

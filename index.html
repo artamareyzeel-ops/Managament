@@ -20,8 +20,8 @@
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <link rel="stylesheet" href="./css/themes.css?v=6.0">
-  <link rel="stylesheet" href="./css/animations.css?v=6.0">
+  <link rel="stylesheet" href="./css/themes.css?v=8.0">
+  <link rel="stylesheet" href="./css/animations.css?v=8.0">
 </head>
 <body class="min-h-screen flex justify-center">
 
@@ -91,38 +91,70 @@
       </div>
     </div>
 
-    <!-- ================= OPSIONAL PIN LOCK SCREEN (6 DIGIT) ================= -->
-    <div id="pinScreen" class="splash-bg fixed inset-0 z-[65] hidden flex-col items-center justify-center p-6 transition-all duration-300 max-w-md mx-auto">
-      <div class="text-center mb-7">
-        <div class="flex justify-center mb-4">
-          <div id="pinFrame" class="frame-polaroid w-24 h-24 flex items-center justify-center animate-float"></div>
+    <!-- ================= AESTHETIC PIN LOCK SCREEN (CUSTOM WALLPAPER + GLASS KEYPAD) ================= -->
+    <div id="pinScreen" class="pin-screen-shell splash-bg fixed inset-0 z-[65] hidden flex-col items-center justify-between py-6 px-5 transition-all duration-300 max-w-md mx-auto">
+
+      <!-- Custom Wallpaper Background Layer -->
+      <div id="pinBgLayer" class="pin-bg-layer hidden">
+        <img id="pinBgImg" class="pin-bg-img pin-blur-soft" alt="Lockscreen Wallpaper">
+        <div class="pin-bg-overlay"></div>
+      </div>
+
+      <!-- Top: Live Clock, Date & Anniversary Pill -->
+      <div class="relative z-10 text-center space-y-1 pt-2">
+        <div id="pinClockTime" class="pin-clock-time font-serif-romantic text-5xl font-bold text-strong tracking-tight leading-none">12:00</div>
+        <p id="pinClockDate" class="pin-clock-date text-xs font-medium text-muted tracking-wide">Minggu, 13 Desember</p>
+        <div class="pt-1.5">
+          <span id="pinDaysBadge" class="pin-days-pill inline-block text-[10px] font-bold theme-badge px-3 py-1 rounded-full">💕 Aku & Kamu</span>
         </div>
-        <h1 id="pinTitle" class="font-serif-romantic text-2xl text-strong">Our Future <span class="text-accent animate-heartbeat">♥</span></h1>
-        <p class="text-xs text-muted mt-1">Masukkan 6 digit PIN keamanan</p>
       </div>
 
-      <div id="pinDots" class="flex gap-3 mb-7">
-        <div class="w-3.5 h-3.5 rounded-full border-2 border-theme transition-all duration-200"></div>
-        <div class="w-3.5 h-3.5 rounded-full border-2 border-theme transition-all duration-200"></div>
-        <div class="w-3.5 h-3.5 rounded-full border-2 border-theme transition-all duration-200"></div>
-        <div class="w-3.5 h-3.5 rounded-full border-2 border-theme transition-all duration-200"></div>
-        <div class="w-3.5 h-3.5 rounded-full border-2 border-theme transition-all duration-200"></div>
-        <div class="w-3.5 h-3.5 rounded-full border-2 border-theme transition-all duration-200"></div>
+      <!-- Middle: Couple Frame, Title & 6 Glowing Dots -->
+      <div class="relative z-10 text-center flex flex-col items-center">
+        <div class="mb-3">
+          <div id="pinFrame" class="frame-polaroid w-20 h-20 flex items-center justify-center animate-float"></div>
+        </div>
+        <h1 id="pinTitle" class="font-serif-romantic text-2xl text-strong leading-tight">Our Future <span class="text-accent animate-heartbeat">♥</span></h1>
+        <p class="pin-subtitle text-[11px] text-muted mt-1">Masukkan 6 digit PIN keamanan</p>
+
+        <div id="pinDots" class="flex gap-3.5 mt-4">
+          <div class="pin-dot"></div>
+          <div class="pin-dot"></div>
+          <div class="pin-dot"></div>
+          <div class="pin-dot"></div>
+          <div class="pin-dot"></div>
+          <div class="pin-dot"></div>
+        </div>
       </div>
 
-      <div class="grid grid-cols-3 gap-3.5 w-64">
-        <button onclick="pressPin('1')" class="h-14 rounded-2xl theme-card text-lg font-semibold text-strong active:scale-90 transition">1</button>
-        <button onclick="pressPin('2')" class="h-14 rounded-2xl theme-card text-lg font-semibold text-strong active:scale-90 transition">2</button>
-        <button onclick="pressPin('3')" class="h-14 rounded-2xl theme-card text-lg font-semibold text-strong active:scale-90 transition">3</button>
-        <button onclick="pressPin('4')" class="h-14 rounded-2xl theme-card text-lg font-semibold text-strong active:scale-90 transition">4</button>
-        <button onclick="pressPin('5')" class="h-14 rounded-2xl theme-card text-lg font-semibold text-strong active:scale-90 transition">5</button>
-        <button onclick="pressPin('6')" class="h-14 rounded-2xl theme-card text-lg font-semibold text-strong active:scale-90 transition">6</button>
-        <button onclick="pressPin('7')" class="h-14 rounded-2xl theme-card text-lg font-semibold text-strong active:scale-90 transition">7</button>
-        <button onclick="pressPin('8')" class="h-14 rounded-2xl theme-card text-lg font-semibold text-strong active:scale-90 transition">8</button>
-        <button onclick="pressPin('9')" class="h-14 rounded-2xl theme-card text-lg font-semibold text-strong active:scale-90 transition">9</button>
-        <div></div>
-        <button onclick="pressPin('0')" class="h-14 rounded-2xl theme-card text-lg font-semibold text-strong active:scale-90 transition">0</button>
-        <button onclick="clearPin()" class="h-14 rounded-2xl btn-soft text-sm font-bold active:scale-90 transition">⌫</button>
+      <!-- Bottom: Chibi / Frosted-Glass Keypad -->
+      <div id="pinKeypadGrid" class="relative z-10 grid grid-cols-3 gap-x-4 gap-y-3 pb-1">
+        <button type="button" id="pinKey_1" onclick="pressPin('1')" class="pin-key-btn"><span class="pin-key-num">1</span><span class="pin-key-sub">&nbsp;</span></button>
+        <button type="button" id="pinKey_2" onclick="pressPin('2')" class="pin-key-btn"><span class="pin-key-num">2</span><span class="pin-key-sub">ABC</span></button>
+        <button type="button" id="pinKey_3" onclick="pressPin('3')" class="pin-key-btn"><span class="pin-key-num">3</span><span class="pin-key-sub">DEF</span></button>
+        <button type="button" id="pinKey_4" onclick="pressPin('4')" class="pin-key-btn"><span class="pin-key-num">4</span><span class="pin-key-sub">GHI</span></button>
+        <button type="button" id="pinKey_5" onclick="pressPin('5')" class="pin-key-btn"><span class="pin-key-num">5</span><span class="pin-key-sub">JKL</span></button>
+        <button type="button" id="pinKey_6" onclick="pressPin('6')" class="pin-key-btn"><span class="pin-key-num">6</span><span class="pin-key-sub">MNO</span></button>
+        <button type="button" id="pinKey_7" onclick="pressPin('7')" class="pin-key-btn"><span class="pin-key-num">7</span><span class="pin-key-sub">PQRS</span></button>
+        <button type="button" id="pinKey_8" onclick="pressPin('8')" class="pin-key-btn"><span class="pin-key-num">8</span><span class="pin-key-sub">TUV</span></button>
+        <button type="button" id="pinKey_9" onclick="pressPin('9')" class="pin-key-btn"><span class="pin-key-num">9</span><span class="pin-key-sub">WXYZ</span></button>
+        <button type="button" id="pinResetBtn" onclick="resetPinInput()" class="pin-key-util text-xs font-bold" style="opacity:0; pointer-events:none;" title="Ulangi">✕</button>
+        <button type="button" id="pinKey_0" onclick="pressPin('0')" class="pin-key-btn"><span class="pin-key-num">0</span><span class="pin-key-sub">♥</span></button>
+        <button type="button" id="pinClearBtn" onclick="clearPin()" class="pin-key-util text-base font-bold" title="Hapus">⌫</button>
+      </div>
+    </div>
+
+    <!-- ================= UNLOCK ANIMATION OVERLAYS (PURE GPU, ZERO LAG) ================= -->
+    <div id="unlockCurtainOverlay" class="unlock-curtain-shell hidden">
+      <div id="unlockCurtainLeft" class="unlock-curtain-half left"></div>
+      <div id="unlockCurtainRight" class="unlock-curtain-half right"></div>
+      <div id="unlockEmblem" class="unlock-emblem">🔓</div>
+    </div>
+
+    <div id="unlockChibiOverlay" class="unlock-chibi-overlay hidden">
+      <div id="unlockChibiPop" class="unlock-chibi-pop">
+        <img id="unlockChibiImg" src="./assets/chibi/chibi-0.png" class="w-32 h-32 object-contain drop-shadow-2xl" alt="Welcome Chibi">
+        <span id="unlockChibiText" class="px-4 py-1.5 rounded-full text-xs font-bold text-white shadow-lg" style="background: var(--hero-grad);">Welcome ♥</span>
       </div>
     </div>
 
@@ -170,8 +202,8 @@
           <div class="relative z-10 space-y-1.5">
             <h2 id="heroPartners" class="font-serif-romantic text-2xl font-bold text-strong leading-tight">Aku & Kamu</h2>
             <div class="flex flex-wrap items-center justify-center gap-1.5 pt-0.5">
-              <button type="button" onclick="toggleSettingsModal(true)" id="heroDaysBadge" class="text-[10px] font-bold theme-badge px-3 py-1 rounded-full active:scale-95 transition">✨ Atur tanggal jadian di ⚙️</button>
-              <span id="heroCountdownPill" class="hidden text-[10px] font-bold bg-white/80 text-strong border border-theme px-3 py-1 rounded-full">⏳ 0 hari lagi</span>
+              <button type="button" onclick="onHeroDaysClick()" id="heroDaysBadge" class="text-[10px] font-bold theme-badge px-2.5 py-1 rounded-full active:scale-95 transition whitespace-nowrap">✨ Atur tanggal jadian di ⚙️</button>
+              <button type="button" onclick="onHeroCountdownClick()" id="heroCountdownPill" class="hidden text-[10px] font-bold bg-white/80 text-strong border border-theme px-2.5 py-1 rounded-full active:scale-95 transition whitespace-nowrap">⏳ 0 hr lagi</button>
             </div>
           </div>
         </div>
@@ -1044,6 +1076,65 @@
             <label class="text-[11px] text-muted font-semibold">PIN Akses (6 Angka)</label>
             <input type="text" id="setPin" maxlength="6" inputmode="numeric" class="theme-input w-full p-2.5 mt-1 rounded-xl text-sm tracking-widest font-bold">
           </div>
+
+          <!-- Custom Wallpaper Layar PIN -->
+          <div class="theme-soft p-3.5 rounded-2xl space-y-3">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-bold text-strong">Wallpaper Layar PIN 🖼️</p>
+              <span class="text-[9px] text-muted">Auto-kompres rapi</span>
+            </div>
+            <div class="flex items-center gap-3.5">
+              <div id="settingsLockBgPreview" class="lock-bg-mini-preview shrink-0"></div>
+              <div class="flex-1 space-y-2 min-w-0">
+                <input type="file" id="lockBgInput" accept="image/*" class="hidden" onchange="handleLockBgUpload(event)">
+                <div class="flex gap-1.5">
+                  <button type="button" onclick="document.getElementById('lockBgInput').click()" class="btn-primary flex-1 text-[11px] py-2 px-2.5 rounded-xl font-semibold">🖼️ Pilih BG</button>
+                  <button type="button" onclick="removeLockBg()" class="btn-soft text-[11px] py-2 px-2.5 rounded-xl font-semibold">Hapus</button>
+                </div>
+                <div>
+                  <label class="text-[10px] text-muted font-semibold block mb-1">Efek Blur Wallpaper</label>
+                  <select id="setLockBgBlur" onchange="renderSettingsLockBgPreview()" class="theme-input w-full p-2 rounded-xl text-[11px] font-semibold">
+                    <option value="none">✨ Jernih (Tanpa Blur)</option>
+                    <option value="soft">🌸 Lembut (Rekomendasi)</option>
+                    <option value="dreamy">☁️ Dreamy Estetik</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Chibi Tombol PIN (0-9) -->
+          <div class="theme-soft p-3.5 rounded-2xl space-y-3">
+            <label class="flex items-center justify-between cursor-pointer">
+              <span class="text-xs font-bold text-strong">🧸 Chibi di Tombol PIN (0–9)</span>
+              <input type="checkbox" id="setUsePinChibi" checked class="w-4 h-4 accent-pink-600">
+            </label>
+
+            <input type="file" id="chibiGridInput" accept="image/*" class="hidden" onchange="handleChibiGridUpload(event)">
+            <input type="file" id="singleChibiInput" accept="image/*" class="hidden" onchange="handleSingleChibiUpload(event)">
+
+            <div id="settingsChibiGrid" class="grid grid-cols-5 gap-1.5"></div>
+            <p class="text-[10px] text-muted leading-snug">Ketuk angka mana saja di atas untuk ganti 1 pose, atau unggah 1 lembar grid 5×2 otomatis terpotong.</p>
+
+            <div class="flex gap-1.5">
+              <button type="button" onclick="document.getElementById('chibiGridInput').click()" class="btn-primary flex-1 text-[11px] py-2 px-2.5 rounded-xl font-semibold">✨ Upload Grid 5×2</button>
+              <button type="button" onclick="resetChibiPackToDefault()" class="btn-soft text-[11px] py-2 px-2.5 rounded-xl font-semibold">Reset</button>
+            </div>
+          </div>
+
+          <!-- Animasi Buka Kunci -->
+          <div class="theme-soft p-3.5 rounded-2xl space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-strong">🎬 Animasi Buka Kunci</label>
+              <button type="button" onclick="testUnlockAnimation()" class="text-[10px] font-bold text-accent bg-white/80 px-2.5 py-0.5 rounded-full border border-theme active:scale-95 transition">▶ Tes</button>
+            </div>
+            <select id="setUnlockAnim" class="theme-input w-full p-2.5 rounded-xl text-xs font-semibold">
+              <option value="curtain">🎭 Belah Tirai + Kilau Hati (Rekomendasi)</option>
+              <option value="zoom">✨ Zoom Romantis + Kartu Berurutan</option>
+              <option value="chibi">🥰 Chibi Sambutan Melompat</option>
+              <option value="none">⚡ Instan (Tanpa Animasi)</option>
+            </select>
+          </div>
+
           <label class="flex items-center justify-between p-3 rounded-xl theme-soft cursor-pointer">
             <span class="text-xs font-semibold text-strong">✨ Partikel Melayang</span>
             <input type="checkbox" id="setShowAmbient" class="w-4 h-4 accent-pink-600">
@@ -1073,10 +1164,10 @@
   </div>
 
   <!-- App Modules -->
-  <script src="./js/config.js?v=6.0"></script>
-  <script src="./js/finance.js?v=6.0"></script>
-  <script src="./js/places.js?v=6.0"></script>
-  <script src="./js/memories.js?v=6.0"></script>
-  <script src="./js/app.js?v=6.0"></script>
+  <script src="./js/config.js?v=8.0"></script>
+  <script src="./js/finance.js?v=8.0"></script>
+  <script src="./js/places.js?v=8.0"></script>
+  <script src="./js/memories.js?v=8.0"></script>
+  <script src="./js/app.js?v=8.0"></script>
 </body>
 </html>
