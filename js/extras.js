@@ -1699,15 +1699,28 @@ function parseEmailTriggers() {
   }
 }
 
-function getPartnerTargetEmail() {
+function getCurrentActorSlot() {
   const s = window.state.settings || {};
   const myEmail = (window.state.session?.user?.email || '').toLowerCase().trim();
-  const e1 = (s.Partner1Email || '').toLowerCase().trim();
-  const e2 = (s.Partner2Email || '').toLowerCase().trim();
+  const login1 = (s.Partner1Email || '').toLowerCase().trim();
+  const login2 = (s.Partner2Email || '').toLowerCase().trim();
 
-  if (myEmail && e1 && myEmail === e1 && e2) return e2;
-  if (myEmail && e2 && myEmail === e2 && e1) return e1;
-  return e2 || e1 || '';
+  if (myEmail && login2 && myEmail === login2) return '2';
+  if (myEmail && login1 && myEmail === login1) return '1';
+  const actor = getCurrentActorName();
+  if (actor && s.Partner2 && actor === s.Partner2) return '2';
+  return '1';
+}
+
+function getPartnerTargetEmail() {
+  const s = window.state.settings || {};
+  const slot = getCurrentActorSlot();
+  const notif1 = (s.EmailNotif1 || '').trim();
+  const notif2 = (s.EmailNotif2 || '').trim();
+
+  // Utamakan Email Penerima Notifikasi (Gmail Asli) agar aman walau email login pakai email fake!
+  if (slot === '1') return notif2 || notif1 || '';
+  return notif1 || notif2 || '';
 }
 
 function getBaseSiteUrl() {
@@ -1735,8 +1748,7 @@ function sendPartnerEmailNotif(type, text, detailText = '', overrideToEmail = ''
     }
 
     const toEmail = (overrideToEmail || getPartnerTargetEmail()).trim();
-    if (!toEmail) return false;
-
+    const actorSlot = getCurrentActorSlot();
     const actor = getCurrentActorName();
     const appTitle = s.AppTitle || 'Our Future';
     const coupleNames = `${s.Partner1 || 'Aku'} & ${s.Partner2 || 'Kamu'}`;
@@ -1759,6 +1771,8 @@ function sendPartnerEmailNotif(type, text, detailText = '', overrideToEmail = ''
     const payload = {
       secret,
       to: toEmail,
+      actorSlot,
+      isTest,
       appTitle,
       coupleNames,
       actor,
@@ -1789,9 +1803,8 @@ function sendPartnerEmailNotif(type, text, detailText = '', overrideToEmail = ''
 async function testPartnerEmailNotif() {
   const url = document.getElementById('setEmailWebhookUrl')?.value.trim() || window.state.settings.EmailWebhookUrl || '';
   const secret = document.getElementById('setEmailSecretToken')?.value.trim() || window.state.settings.EmailSecretToken || '';
-  const e1 = document.getElementById('setPartner1Email')?.value.trim() || window.state.settings.Partner1Email || '';
-  const e2 = document.getElementById('setPartner2Email')?.value.trim() || window.state.settings.Partner2Email || '';
-  const targetEmail = (window.state.session?.user?.email || e1 || e2 || '').trim();
+  const notif1 = document.getElementById('setEmailNotif1')?.value.trim() || window.state.settings.EmailNotif1 || '';
+  const notif2 = document.getElementById('setEmailNotif2')?.value.trim() || window.state.settings.EmailNotif2 || '';
 
   if (!url.startsWith('https://')) {
     return showToast('Tempel Web App URL Google Apps Script dulu ya 📧');
@@ -1799,11 +1812,14 @@ async function testPartnerEmailNotif() {
   if (!secret) {
     return showToast('Isi Secret Token yang sama dengan di skrip Google ya 🔐');
   }
+
+  const slot = getCurrentActorSlot();
+  const targetEmail = (slot === '2' ? (notif2 || notif1) : (notif1 || notif2)).trim();
+
   if (!targetEmail) {
-    return showToast('Isi Email 1 & Email 2 di atas terlebih dahulu ya!');
+    return showToast('Isi dulu Gmail Asli Penerima 1 & 2 di kotak Notifikasi Email 📧');
   }
 
-  // Sementara pakai nilai input terbaru untuk tes langsung
   const prevUrl = window.state.settings.EmailWebhookUrl;
   const prevSec = window.state.settings.EmailSecretToken;
   window.state.settings.EmailWebhookUrl = url;
@@ -1821,7 +1837,7 @@ async function testPartnerEmailNotif() {
 
   if (ok) {
     triggerHeartBurst(['✉️', '💖', '✨']);
-    showToast(`✉️ Email tes dikirim ke ${targetEmail}! Cek inbox dalam ~10 detik`, 3800);
+    showToast(`✉️ Email tes dikirim ke ${targetEmail}! Cek inbox ~10 detik`, 3800);
   } else {
     showToast('Gagal mengirim tes email. Cek kembali URL & Token!');
   }

@@ -931,6 +931,10 @@ function toggleSettingsModal(show) {
     if (emailUrlEl) emailUrlEl.value = s.EmailWebhookUrl || '';
     const emailSecEl = document.getElementById('setEmailSecretToken');
     if (emailSecEl) emailSecEl.value = s.EmailSecretToken || '';
+    const emailN1 = document.getElementById('setEmailNotif1');
+    if (emailN1) emailN1.value = s.EmailNotif1 || '';
+    const emailN2 = document.getElementById('setEmailNotif2');
+    if (emailN2) emailN2.value = s.EmailNotif2 || '';
     if (typeof parseEmailTriggers === 'function') {
       const tr = parseEmailTriggers();
       ['hug', 'finance', 'memory', 'wishlist', 'capsule', 'place', 'note', 'mood'].forEach(k => {
@@ -1328,6 +1332,8 @@ async function saveSettings(e) {
       EmailNotifEnabled: String(Boolean(document.getElementById('setEmailNotifEnabled')?.checked)),
       EmailWebhookUrl: (document.getElementById('setEmailWebhookUrl')?.value || '').trim(),
       EmailSecretToken: (document.getElementById('setEmailSecretToken')?.value || '').trim(),
+      EmailNotif1: (document.getElementById('setEmailNotif1')?.value || '').trim(),
+      EmailNotif2: (document.getElementById('setEmailNotif2')?.value || '').trim(),
       EmailTriggers: JSON.stringify({
         hug: Boolean(document.getElementById('setEmailTrig_hug')?.checked),
         finance: Boolean(document.getElementById('setEmailTrig_finance')?.checked),
