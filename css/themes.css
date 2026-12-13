@@ -765,3 +765,169 @@ body {
 [data-theme="velvet"] .leaflet-map-box:not(.map-satellite) .leaflet-tile-pane {
   filter: invert(96%) hue-rotate(180deg) brightness(92%) contrast(88%) saturate(0.75);
 }
+
+
+/* ================= V6: COUPLE PHOTOBOOK, AI MAGAZINE, 35MM FILM & STUDIO ================= */
+
+.photobook-banner {
+  background: var(--banner-grad);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 14px 32px -16px var(--shadow-accent);
+  position: relative;
+  overflow: hidden;
+}
+
+.photobook-banner::after {
+  content: '🎞';
+  position: absolute;
+  right: -6px;
+  top: -12px;
+  font-size: 5.5rem;
+  opacity: 0.06;
+  transform: rotate(12deg);
+  pointer-events: none;
+}
+
+/* AI Editorial Magazine Cards */
+.mag-card {
+  position: relative;
+  border-radius: 1.45rem;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 14px 28px -14px rgba(0, 0, 0, 0.24);
+  background: var(--bg-soft);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+}
+
+.mag-card:active {
+  transform: scale(0.97);
+}
+
+.mag-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.55s ease;
+}
+
+.mag-card:hover img {
+  transform: scale(1.04);
+}
+
+.mag-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0.02) 35%, rgba(0,0,0,0.72) 100%);
+  pointer-events: none;
+}
+
+/* 35mm Analog Film Strip Mode */
+.film-strip-shell {
+  background: #17151A;
+  border-radius: 1.5rem;
+  padding: 12px 24px;
+  position: relative;
+  box-shadow: 0 16px 34px -14px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.film-strip-shell::before,
+.film-strip-shell::after {
+  content: '';
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  width: 10px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.22) 0px,
+    rgba(255, 255, 255, 0.22) 10px,
+    transparent 10px,
+    transparent 20px
+  );
+  border-radius: 2px;
+  pointer-events: none;
+}
+.film-strip-shell::before { left: 7px; }
+.film-strip-shell::after { right: 7px; }
+
+.film-frame-card {
+  background: #0F0E12;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.film-date-stamp {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: #FF8A3D;
+  text-shadow: 0 0 8px rgba(255, 138, 61, 0.65);
+  letter-spacing: 0.1em;
+}
+
+/* Timeline Story Mode */
+.timeline-rail {
+  position: relative;
+  padding-left: 1.25rem;
+}
+
+.timeline-rail::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--accent) 0%, var(--border-color) 100%);
+  border-radius: 999px;
+}
+
+.timeline-dot {
+  position: absolute;
+  left: -1.25rem;
+  top: 1rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: var(--accent);
+  border: 2.5px solid var(--bg-app);
+  box-shadow: 0 0 0 3px var(--border-subtle);
+}
+
+/* Social Media Studio Picker & Preview */
+.studio-thumb {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2.5px solid transparent;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.studio-thumb.selected {
+  border-color: var(--accent);
+  transform: scale(0.96);
+}
+
+.studio-order-badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.studio-canvas-stage {
+  background: repeating-conic-gradient(rgba(128,128,128,0.08) 0% 25%, transparent 0% 50%) 50% / 16px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 1.4rem;
+}
