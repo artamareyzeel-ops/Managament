@@ -46,13 +46,12 @@ let placesMap = null;
 let placesTileLayer = null;
 let placesMarkersLayer = null;
 let placeMarkersById = {};
-let currentTileMode = null;
+let mapStyleMode = 'street'; // 'street' (OSM) | 'satellite' (Esri)
 
 // Picker Map inside Modal
 let pickerMap = null;
 let pickerTileLayer = null;
 let pickerMarker = null;
-let pickerTileMode = null;
 
 // Geocoding Cache (agar tidak memanggil Nominatim berulang kali)
 const geoCache = JSON.parse(localStorage.getItem('ourFutureGeoCache') || '{}');
@@ -201,11 +200,39 @@ function renderStars(rating) {
 
 // ================= LEAFLET MULTI-PIN MAP ENGINE =================
 
-function getCartoTileUrl(themeId) {
-  const isDark = (themeId || window.state.settings.Theme || 'sakura') === 'velvet';
-  return isDark
-    ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-    : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+function getTileLayerConfig(mode = mapStyleMode) {
+  if (mode === 'satellite') {
+    return {
+      url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      attribution: '&copy; Esri &copy; OpenStreetMap',
+      maxZoom: 18
+    };
+  }
+  return {
+    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    attribution: '&copy; OpenStreetMap contributors',
+    maxZoom: 19
+  };
+}
+
+function togglePlacesMapStyle() {
+  mapStyleMode = mapStyleMode === 'street' ? 'satellite' : 'street';
+  const btn = document.getElementById('btnToggleMapStyle');
+  if (btn) btn.innerText = mapStyleMode === 'satellite' ? '🗺️ Peta' : '🛰️ Satelit';
+
+  document.querySelectorAll('.leaflet-map-box').forEach(el => {
+    el.classList.toggle('map-satellite', mapStyleMode === 'satellite');
+  });
+
+  const cfg = getTileLayerConfig(mapStyleMode);
+  if (placesMap && placesTileLayer) {
+    placesMap.removeLayer(placesTileLayer);
+    placesTileLayer = L.tileLayer(cfg.url, { maxZoom: cfg.maxZoom, attribution: cfg.attribution }).addTo(placesMap);
+  }
+  if (pickerMap && pickerTileLayer) {
+    pickerMap.removeLayer(pickerTileLayer);
+    pickerTileLayer = L.tileLayer(cfg.url, { maxZoom: cfg.maxZoom, attribution: cfg.attribution }).addTo(pickerMap);
+  }
 }
 
 function createPinIcon(iconEmoji, { visited = false, active = false, picker = false } = {}) {
@@ -234,12 +261,10 @@ function ensurePlacesMapInitialized() {
       scrollWheelZoom: false
     }).setView([-2.5, 118.0], 5);
 
-    const mode = (window.state.settings.Theme || 'sakura') === 'velvet' ? 'dark' : 'light';
-    currentTileMode = mode;
-    placesTileLayer = L.tileLayer(getCartoTileUrl(), {
-      maxZoom: 19,
-      subdomains: 'abcd',
-      attribution: '&copy; OSM &copy; CARTO'
+    const cfg = getTileLayerConfig(mapStyleMode);
+    placesTileLayer = L.tileLayer(cfg.url, {
+      maxZoom: cfg.maxZoom,
+      attribution: cfg.attribution
     }).addTo(placesMap);
 
     placesMarkersLayer = L.layerGroup().addTo(placesMap);
@@ -247,18 +272,8 @@ function ensurePlacesMapInitialized() {
   return true;
 }
 
-function updatePlacesMapTiles(themeId) {
-  const mode = (themeId || window.state.settings.Theme || 'sakura') === 'velvet' ? 'dark' : 'light';
-  const url = getCartoTileUrl(themeId);
-
-  if (placesMap && placesTileLayer && currentTileMode !== mode) {
-    placesTileLayer.setUrl(url);
-    currentTileMode = mode;
-  }
-  if (pickerMap && pickerTileLayer && pickerTileMode !== mode) {
-    pickerTileLayer.setUrl(url);
-    pickerTileMode = mode;
-  }
+function updatePlacesMapTiles() {
+  // Mode gelap/terang kini ditangani otomatis via CSS filter pada .leaflet-tile-pane
 }
 
 function refreshPlacesMapView() {
@@ -771,12 +786,10 @@ function ensurePickerMapInitialized() {
 
   if (!pickerMap) {
     pickerMap = L.map(container, { zoomControl: true }).setView([-2.5, 118.0], 5);
-    const mode = (window.state.settings.Theme || 'sakura') === 'velvet' ? 'dark' : 'light';
-    pickerTileMode = mode;
-    pickerTileLayer = L.tileLayer(getCartoTileUrl(), {
-      maxZoom: 19,
-      subdomains: 'abcd',
-      attribution: '&copy; OSM &copy; CARTO'
+    const cfg = getTileLayerConfig(mapStyleMode);
+    pickerTileLayer = L.tileLayer(cfg.url, {
+      maxZoom: cfg.maxZoom,
+      attribution: cfg.attribution
     }).addTo(pickerMap);
 
     pickerMap.on('click', (ev) => {
