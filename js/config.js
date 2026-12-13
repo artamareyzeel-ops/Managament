@@ -87,7 +87,18 @@ window.state = {
     LockBgBlur: cachedSettings.LockBgBlur || 'soft',
     UsePinChibi: cachedSettings.UsePinChibi !== undefined ? cachedSettings.UsePinChibi : 'true',
     PinChibiPack: cachedSettings.PinChibiPack || '{}',
-    UnlockAnim: cachedSettings.UnlockAnim || 'curtain'
+    UnlockAnim: cachedSettings.UnlockAnim || 'curtain',
+    TapeStyle: cachedSettings.TapeStyle || 'polka',
+    NoteSticker: cachedSettings.NoteSticker || '💌',
+    SongTitle: cachedSettings.SongTitle || '',
+    SongArtist: cachedSettings.SongArtist || '',
+    SongUrl: cachedSettings.SongUrl || '',
+    TimeCapsules: cachedSettings.TimeCapsules || '[]',
+    CalendarEvents: cachedSettings.CalendarEvents || '[]',
+    TargetChecklists: cachedSettings.TargetChecklists || '{}',
+    PlaceItinerary: cachedSettings.PlaceItinerary || '[]',
+    SpinWheelCustom: cachedSettings.SpinWheelCustom || '[]',
+    CoupleWishlist: cachedSettings.CoupleWishlist || '[]'
   },
   mediaCache: {},
   currentTab: 'home',
@@ -99,11 +110,12 @@ window.state = {
 };
 
 window.THEMES = [
-  { id: 'sakura', name: 'Blush Sakura', emoji: '🌸', colors: ['#FFF8FA', '#DB2777', '#F472B6'], particles: ['💗', '🌸', '✨', '💕', '🤍'] },
-  { id: 'champagne', name: 'Champagne', emoji: '🥂', colors: ['#FDF9F5', '#B56576', '#D4A373'], particles: ['✨', '🤍', '🥂', '🌹', '💫'] },
-  { id: 'matcha', name: 'Matcha Cream', emoji: '🍵', colors: ['#F8FAF5', '#5C8357', '#C68B59'], particles: ['🍃', '✨', '🌿', '🤍', '🌸'] },
-  { id: 'sky', name: 'Pastel Sky', emoji: '☁️', colors: ['#F5F9FF', '#4F7DF3', '#8B80F9'], particles: ['☁️', '✨', '💙', '🫧', '⭐'] },
-  { id: 'velvet', name: 'Velvet Night', emoji: '🌙', colors: ['#160F1D', '#EC6D9A', '#F3B89A'], particles: ['✨', '🌙', '💫', '💗', '⭐'] }
+  { id: 'sakura', name: 'Blush Sakura', emoji: '🌸', dark: false, colors: ['#FFF8FA', '#DB2777', '#F472B6'], particles: ['💗', '🌸', '✨', '💕', '🤍'] },
+  { id: 'velvet', name: 'Velvet Night', emoji: '🌙', dark: true, colors: ['#160F1D', '#EC6D9A', '#F3B89A'], particles: ['✨', '🌙', '💫', '💗', '⭐'] },
+  { id: 'midnight', name: 'Midnight Star', emoji: '🌌', dark: true, colors: ['#0E1528', '#818CF8', '#7DD3FC'], particles: ['✨', '🌌', '⭐', '💙', '🌙'] },
+  { id: 'crimson', name: 'Crimson Noir', emoji: '🥀', dark: true, colors: ['#1A0D13', '#FB7185', '#F5CBA7'], particles: ['🥀', '✨', '❤️', '💫', '🌙'] },
+  { id: 'emerald', name: 'Emerald Dusk', emoji: '🌲', dark: true, colors: ['#0D1916', '#34D399', '#FDE68A'], particles: ['✨', '🌿', '💚', '🌙', '💫'] },
+  { id: 'obsidian', name: 'Obsidian Gold', emoji: '🖤', dark: true, colors: ['#131118', '#EAB308', '#F9A8D4'], particles: ['✨', '🖤', '💛', '💫', '⭐'] }
 ];
 
 window.MOOD_OPTIONS = [
@@ -273,11 +285,12 @@ function showToast(msg, duration = 2600) {
 }
 
 function applyTheme(themeId) {
-  const valid = window.THEMES.find(t => t.id === themeId) ? themeId : 'sakura';
+  const themeObj = window.THEMES.find(t => t.id === themeId) || window.THEMES[0];
+  const valid = themeObj.id;
   document.documentElement.setAttribute('data-theme', valid);
+  document.documentElement.setAttribute('data-mode', themeObj.dark ? 'dark' : 'light');
   const metaTheme = document.querySelector('meta[name="theme-color"]');
-  const themeObj = window.THEMES.find(t => t.id === valid);
-  if (metaTheme && themeObj) metaTheme.setAttribute('content', themeObj.colors[1]);
+  if (metaTheme && themeObj) metaTheme.setAttribute('content', themeObj.dark ? themeObj.colors[0] : themeObj.colors[1]);
   if (typeof initAmbientParticles === 'function') {
     initAmbientParticles(valid);
   }

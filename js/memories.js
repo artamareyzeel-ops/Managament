@@ -39,11 +39,17 @@ const STUDIO_TEMPLATES = [
 
 const STUDIO_BG_PRESETS = [
   { id: 'ai', label: '✨ AI Auto' },
-  { id: 'blush', label: '🌸 Blush', bg1: '#FFF3F7', bg2: '#FCE4EC', text: '#5A1E3A', muted: '#9D5D79', accent: '#DB2777', card: '#FFFFFF' },
-  { id: 'cream', label: '🤍 Cream', bg1: '#FCF8F2', bg2: '#F5EBDF', text: '#3F2E27', muted: '#8B7368', accent: '#B56576', card: '#FFFFFF' },
-  { id: 'velvet', label: '🌙 Velvet', bg1: '#1A1124', bg2: '#2B1836', text: '#FFF2F8', muted: '#C8AECF', accent: '#EC6D9A', card: '#FFF9FB' },
-  { id: 'matcha', label: '🍵 Matcha', bg1: '#F4F8F0', bg2: '#E4EFE0', text: '#243A2C', muted: '#647F6D', accent: '#5C8357', card: '#FFFFFC' }
+  { id: 'blush', label: '🌸 Blush', dark: false, bg1: '#FFF3F7', bg2: '#FCE4EC', text: '#5A1E3A', muted: '#9D5D79', accent: '#DB2777', card: '#FFFFFF' },
+  { id: 'velvet', label: '🌙 Velvet', dark: true, bg1: '#1A1124', bg2: '#2B1836', text: '#FFF2F8', muted: '#C8AECF', accent: '#EC6D9A', card: '#24192E' },
+  { id: 'midnight', label: '🌌 Midnight', dark: true, bg1: '#0E1528', bg2: '#1C294E', text: '#F4F8FF', muted: '#9DB2D9', accent: '#818CF8', card: '#17213A' },
+  { id: 'crimson', label: '🥀 Crimson', dark: true, bg1: '#1A0D13', bg2: '#371825', text: '#FFF5F7', muted: '#CFA4B1', accent: '#FB7185', card: '#2D161F' },
+  { id: 'emerald', label: '🌲 Emerald', dark: true, bg1: '#0D1916', bg2: '#19322B', text: '#F2FCF8', muted: '#98C2B5', accent: '#34D399', card: '#152923' },
+  { id: 'obsidian', label: '🖤 Obsidian', dark: true, bg1: '#131118', bg2: '#262130', text: '#FFFBF4', muted: '#B8AEBF', accent: '#F0C36D', card: '#1F1C26' }
 ];
+
+function isStudioDarkPreset() {
+  return Boolean(STUDIO_BG_PRESETS.find(p => p.id === studioState.bgPreset)?.dark);
+}
 
 const STUDIO_FILTER_TONES = [
   { id: 'original', label: '✨ Original', css: 'none', glaze: '' },
@@ -1075,7 +1081,7 @@ async function drawStudioToCanvas(canvas) {
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
   } else if (studioState.template === 'newspaper') {
-    ctx.fillStyle = studioState.bgPreset === 'velvet' ? '#1E1B18' : '#F4EFE4';
+    ctx.fillStyle = isStudioDarkPreset() ? '#1E1B18' : '#F4EFE4';
     ctx.fillRect(0, 0, W, H);
   } else {
     const g = ctx.createLinearGradient(0, 0, W, H);
@@ -1379,7 +1385,7 @@ function drawColorPaletteTemplate(ctx, W, H, loaded, colors, titleText, subText,
   ctx.shadowColor = 'rgba(0,0,0,0.14)';
   ctx.shadowBlur = 42;
   ctx.shadowOffsetY = 18;
-  ctx.fillStyle = studioState.bgPreset === 'velvet' ? '#24192E' : '#FFFFFF';
+  ctx.fillStyle = isStudioDarkPreset() ? (colors.card || '#24192E') : '#FFFFFF';
   roundRectPath(ctx, pad, cardTop, cardW, cardH, getEffectiveRadius(42));
   ctx.fill();
   ctx.restore();
@@ -1429,7 +1435,7 @@ function drawColorPaletteTemplate(ctx, W, H, loaded, colors, titleText, subText,
 
   const textBaseY = swatchY + swatchH + 64;
   ctx.textAlign = 'left';
-  ctx.fillStyle = studioState.bgPreset === 'velvet' ? '#FFF1F7' : colors.text;
+  ctx.fillStyle = isStudioDarkPreset() ? colors.text : colors.text;
   ctx.font = getStudioTitleFont(46);
   ctx.fillText(titleText.slice(0, 26), contentX, textBaseY);
 
@@ -1449,7 +1455,7 @@ function drawColorPaletteTemplate(ctx, W, H, loaded, colors, titleText, subText,
 
 // --- TEMPLATE 5: PHOTOBOX 4-STRIP (LIFE4CUTS KOREAN PHOTOBOOTH) ---
 function drawPhotoboxTemplate(ctx, W, H, loaded, colors, titleText, subText, coupleTag) {
-  const isDarkBg = studioState.bgPreset === 'velvet';
+  const isDarkBg = isStudioDarkPreset();
   const stripW = H > 1400 ? Math.round(W * 0.66) : Math.round(W * 0.78);
   const stripX = Math.round((W - stripW) / 2);
   const stripY = Math.round(H * 0.048);
@@ -1526,7 +1532,7 @@ function drawPhotoboxTemplate(ctx, W, H, loaded, colors, titleText, subText, cou
 
 // --- TEMPLATE 6: VINTAGE NEWSPAPER ("THE COUPLE TIMES") ---
 function drawNewspaperTemplate(ctx, W, H, loaded, colors, titleText, subText, coupleTag) {
-  const isDark = studioState.bgPreset === 'velvet';
+  const isDark = isStudioDarkPreset();
   const ink = isDark ? '#F3ECE2' : '#231F1C';
   const softInk = isDark ? '#B9AEA0' : '#6A6156';
   const pad = Math.round(W * 0.068);
@@ -1622,14 +1628,14 @@ function drawMusicPlayerTemplate(ctx, W, H, loaded, colors, titleText, subText, 
   const cardW = W - pad * 2;
   const cardH = Math.min(H - Math.round(H * 0.14), Math.round(cardW * 1.48));
   const cardY = Math.round((H - cardH) / 2);
-  const isVelvet = studioState.bgPreset === 'velvet';
+  const isVelvet = isStudioDarkPreset();
 
   // Frosted Glass Music Card
   ctx.save();
   ctx.shadowColor = 'rgba(0,0,0,0.2)';
   ctx.shadowBlur = 46;
   ctx.shadowOffsetY = 20;
-  ctx.fillStyle = isVelvet ? 'rgba(36, 25, 46, 0.94)' : 'rgba(255, 255, 255, 0.94)';
+  ctx.fillStyle = isVelvet ? (colors.card || '#24192E') : 'rgba(255, 255, 255, 0.94)';
   roundRectPath(ctx, pad, cardY, cardW, cardH, getEffectiveRadius(44));
   ctx.fill();
   ctx.restore();
