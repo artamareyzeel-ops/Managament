@@ -104,6 +104,8 @@ window.state = {
     EmailNotifEnabled: cachedSettings.EmailNotifEnabled || 'false',
     EmailWebhookUrl: cachedSettings.EmailWebhookUrl || '',
     EmailSecretToken: cachedSettings.EmailSecretToken || '',
+    EmailNotif1: cachedSettings.EmailNotif1 || '',
+    EmailNotif2: cachedSettings.EmailNotif2 || '',
     EmailTriggers: cachedSettings.EmailTriggers || '{"hug":true,"finance":true,"memory":true,"wishlist":true,"capsule":true,"place":true,"note":true,"mood":false}'
   },
   mediaCache: (() => { try { const m = JSON.parse(localStorage.getItem('ourFutureMediaCache') || '{}'); const now = Date.now(); const valid = {}; Object.keys(m).forEach(k => { if (m[k]?.url && m[k]?.expiresAt > now + 30000) valid[k] = m[k]; }); return valid; } catch (_) { return {}; } })(),
