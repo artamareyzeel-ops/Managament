@@ -1,5 +1,5 @@
 /* ============================================================================
-   OUR FUTURE v3 — 5 ROMANTIC AESTHETIC THEMES, SCRAPBOOK & BENTO STYLES
+   OUR FUTURE v13 — BLUSH SAKURA + 5 LUXURY DARK VELVET THEMES
    ============================================================================ */
 
 :root,
@@ -39,114 +39,6 @@
   --chart-6: #BE185D;
 }
 
-[data-theme="champagne"] {
-  --bg-outer: #EFE3DA;
-  --bg-app: #FDF9F5;
-  --dot-color: rgba(181, 101, 118, 0.08);
-  --aura-1: rgba(212, 163, 115, 0.24);
-  --aura-2: rgba(181, 101, 118, 0.16);
-  --bg-card: rgba(255, 253, 250, 0.9);
-  --bg-card-solid: #FFFDFA;
-  --bg-soft: #F9EFE9;
-  --bg-input: #FAF3EE;
-  --bg-badge: #F6E6DF;
-  --sticky-bg: linear-gradient(145deg, #FFFDF8 0%, #FAF0E6 100%);
-  --banner-grad: linear-gradient(150deg, #F7E5DC 0%, #FBF3EC 52%, #FFF9F2 100%);
-  --text-main: #4A3237;
-  --text-strong: #6D3B47;
-  --text-muted: #96727A;
-  --accent: #B56576;
-  --accent-deep: #7F414F;
-  --accent-soft: #D4A373;
-  --border-color: #EAD3C8;
-  --border-subtle: rgba(181, 101, 118, 0.24);
-  --hero-grad: linear-gradient(135deg, #7F414F 0%, #B56576 55%, #D4A373 100%);
-  --splash-grad: linear-gradient(180deg, #F8ECE5 0%, #F4E3D7 50%, #FDF9F5 100%);
-  --nav-bg: rgba(255, 252, 248, 0.92);
-  --shadow-accent: rgba(181, 101, 118, 0.34);
-  --polaroid-bg: #FFFDFA;
-  --polaroid-text: #4A3237;
-  --tape-color: rgba(212, 163, 115, 0.4);
-  --chart-1: #B56576;
-  --chart-2: #D4A373;
-  --chart-3: #7F414F;
-  --chart-4: #E5989B;
-  --chart-5: #C9ADA7;
-  --chart-6: #9A5563;
-}
-
-[data-theme="matcha"] {
-  --bg-outer: #E1EAE0;
-  --bg-app: #F8FAF5;
-  --dot-color: rgba(92, 131, 87, 0.08);
-  --aura-1: rgba(140, 179, 131, 0.24);
-  --aura-2: rgba(223, 176, 137, 0.18);
-  --bg-card: rgba(255, 255, 252, 0.9);
-  --bg-card-solid: #FFFFFC;
-  --bg-soft: #EEF4E9;
-  --bg-input: #F2F7EE;
-  --bg-badge: #E4F0DC;
-  --sticky-bg: linear-gradient(145deg, #FFFDF5 0%, #F1F6EB 100%);
-  --banner-grad: linear-gradient(150deg, #E3F0DC 0%, #F2F7EE 52%, #FDF8EF 100%);
-  --text-main: #2F4236;
-  --text-strong: #23382B;
-  --text-muted: #687F70;
-  --accent: #5C8357;
-  --accent-deep: #3B5B39;
-  --accent-soft: #96B88E;
-  --border-color: #D2E3CA;
-  --border-subtle: rgba(92, 131, 87, 0.24);
-  --hero-grad: linear-gradient(135deg, #3B5B39 0%, #5C8357 55%, #8CB383 100%);
-  --splash-grad: linear-gradient(180deg, #EBF3E6 0%, #E1EEDB 50%, #F8FAF5 100%);
-  --nav-bg: rgba(252, 254, 249, 0.92);
-  --shadow-accent: rgba(92, 131, 87, 0.32);
-  --polaroid-bg: #FFFFFC;
-  --polaroid-text: #2F4236;
-  --tape-color: rgba(198, 139, 89, 0.36);
-  --chart-1: #5C8357;
-  --chart-2: #8CB383;
-  --chart-3: #C68B59;
-  --chart-4: #3B5B39;
-  --chart-5: #B5C9A8;
-  --chart-6: #DFB089;
-}
-
-[data-theme="sky"] {
-  --bg-outer: #DFEBFF;
-  --bg-app: #F5F9FF;
-  --dot-color: rgba(79, 125, 243, 0.08);
-  --aura-1: rgba(139, 128, 249, 0.22);
-  --aura-2: rgba(56, 189, 248, 0.18);
-  --bg-card: rgba(255, 255, 255, 0.9);
-  --bg-card-solid: #FFFFFF;
-  --bg-soft: #EAF2FF;
-  --bg-input: #EFF6FF;
-  --bg-badge: #DCEBFF;
-  --sticky-bg: linear-gradient(145deg, #FFFDF8 0%, #EEF4FF 100%);
-  --banner-grad: linear-gradient(150deg, #DCEBFF 0%, #EFEAFF 52%, #F5FAFF 100%);
-  --text-main: #203257;
-  --text-strong: #17274A;
-  --text-muted: #657BA6;
-  --accent: #4F7DF3;
-  --accent-deep: #3254B8;
-  --accent-soft: #8B80F9;
-  --border-color: #C7DCFF;
-  --border-subtle: rgba(79, 125, 243, 0.24);
-  --hero-grad: linear-gradient(135deg, #3254B8 0%, #4F7DF3 52%, #8B80F9 100%);
-  --splash-grad: linear-gradient(180deg, #E6F0FF 0%, #EDE9FE 55%, #F5F9FF 100%);
-  --nav-bg: rgba(255, 255, 255, 0.92);
-  --shadow-accent: rgba(79, 125, 243, 0.34);
-  --polaroid-bg: #FFFFFF;
-  --polaroid-text: #203257;
-  --tape-color: rgba(139, 128, 249, 0.34);
-  --chart-1: #4F7DF3;
-  --chart-2: #8B80F9;
-  --chart-3: #38BDF8;
-  --chart-4: #3254B8;
-  --chart-5: #A5B4FC;
-  --chart-6: #F472B6;
-}
-
 [data-theme="velvet"] {
   --bg-outer: #0C0711;
   --bg-app: #160F1D;
@@ -181,6 +73,150 @@
   --chart-4: #D9468F;
   --chart-5: #F9A8D4;
   --chart-6: #818CF8;
+}
+
+[data-theme="midnight"] {
+  --bg-outer: #060913;
+  --bg-app: #0E1528;
+  --dot-color: rgba(129, 140, 248, 0.11);
+  --aura-1: rgba(129, 140, 248, 0.2);
+  --aura-2: rgba(56, 189, 248, 0.16);
+  --bg-card: rgba(23, 33, 58, 0.88);
+  --bg-card-solid: #17213A;
+  --bg-soft: #1E2B4B;
+  --bg-input: #1A2642;
+  --bg-badge: #263661;
+  --sticky-bg: linear-gradient(145deg, #1D2947 0%, #243257 100%);
+  --banner-grad: linear-gradient(150deg, #1A284F 0%, #15203E 55%, #101830 100%);
+  --text-main: #E6EEFF;
+  --text-strong: #F4F8FF;
+  --text-muted: #9DB2D9;
+  --accent: #818CF8;
+  --accent-deep: #4F46E5;
+  --accent-soft: #7DD3FC;
+  --border-color: #2E416E;
+  --border-subtle: rgba(129, 140, 248, 0.28);
+  --hero-grad: linear-gradient(135deg, #253478 0%, #4F5BD5 52%, #7C83FD 100%);
+  --splash-grad: linear-gradient(180deg, #131D38 0%, #1C294E 55%, #0E1528 100%);
+  --nav-bg: rgba(21, 31, 55, 0.92);
+  --shadow-accent: rgba(129, 140, 248, 0.34);
+  --polaroid-bg: #F8FBFF;
+  --polaroid-text: #1B2848;
+  --tape-color: rgba(125, 211, 252, 0.42);
+  --chart-1: #818CF8;
+  --chart-2: #7DD3FC;
+  --chart-3: #A78BFA;
+  --chart-4: #60A5FA;
+  --chart-5: #C4B5FD;
+  --chart-6: #F472B6;
+}
+
+[data-theme="crimson"] {
+  --bg-outer: #0E0609;
+  --bg-app: #1A0D13;
+  --dot-color: rgba(251, 113, 133, 0.11);
+  --aura-1: rgba(225, 29, 72, 0.18);
+  --aura-2: rgba(245, 203, 167, 0.15);
+  --bg-card: rgba(45, 22, 31, 0.88);
+  --bg-card-solid: #2D161F;
+  --bg-soft: #391D28;
+  --bg-input: #341A24;
+  --bg-badge: #4A2332;
+  --sticky-bg: linear-gradient(145deg, #361B26 0%, #42212E 100%);
+  --banner-grad: linear-gradient(150deg, #431928 0%, #2F1520 55%, #220F17 100%);
+  --text-main: #FCE7EC;
+  --text-strong: #FFF5F7;
+  --text-muted: #CFA4B1;
+  --accent: #FB7185;
+  --accent-deep: #BE123C;
+  --accent-soft: #F5CBA7;
+  --border-color: #592C3D;
+  --border-subtle: rgba(251, 113, 133, 0.28);
+  --hero-grad: linear-gradient(135deg, #6B142C 0%, #B91C4A 54%, #E67E8A 100%);
+  --splash-grad: linear-gradient(180deg, #27111A 0%, #371825 55%, #1A0D13 100%);
+  --nav-bg: rgba(43, 21, 30, 0.92);
+  --shadow-accent: rgba(251, 113, 133, 0.34);
+  --polaroid-bg: #FFF9FA;
+  --polaroid-text: #3E1824;
+  --tape-color: rgba(245, 203, 167, 0.42);
+  --chart-1: #FB7185;
+  --chart-2: #F5CBA7;
+  --chart-3: #F43F5E;
+  --chart-4: #FDA4AF;
+  --chart-5: #E8998D;
+  --chart-6: #C084FC;
+}
+
+[data-theme="emerald"] {
+  --bg-outer: #060D0B;
+  --bg-app: #0D1916;
+  --dot-color: rgba(52, 211, 153, 0.1);
+  --aura-1: rgba(52, 211, 153, 0.17);
+  --aura-2: rgba(253, 230, 138, 0.14);
+  --bg-card: rgba(21, 41, 35, 0.88);
+  --bg-card-solid: #152923;
+  --bg-soft: #1C352E;
+  --bg-input: #193029;
+  --bg-badge: #214238;
+  --sticky-bg: linear-gradient(145deg, #1B332C 0%, #223E35 100%);
+  --banner-grad: linear-gradient(150deg, #16372E 0%, #142B25 55%, #0F211C 100%);
+  --text-main: #E4F7F0;
+  --text-strong: #F2FCF8;
+  --text-muted: #98C2B5;
+  --accent: #34D399;
+  --accent-deep: #059669;
+  --accent-soft: #FDE68A;
+  --border-color: #2B5246;
+  --border-subtle: rgba(52, 211, 153, 0.28);
+  --hero-grad: linear-gradient(135deg, #0F4C3A 0%, #1E8564 55%, #66C49D 100%);
+  --splash-grad: linear-gradient(180deg, #12241F 0%, #19322B 55%, #0D1916 100%);
+  --nav-bg: rgba(19, 38, 33, 0.92);
+  --shadow-accent: rgba(52, 211, 153, 0.3);
+  --polaroid-bg: #F9FFFC;
+  --polaroid-text: #1A332B;
+  --tape-color: rgba(253, 230, 138, 0.42);
+  --chart-1: #34D399;
+  --chart-2: #FDE68A;
+  --chart-3: #2DD4BF;
+  --chart-4: #6EE7B7;
+  --chart-5: #A7F3D0;
+  --chart-6: #F472B6;
+}
+
+[data-theme="obsidian"] {
+  --bg-outer: #09080C;
+  --bg-app: #131118;
+  --dot-color: rgba(240, 195, 109, 0.1);
+  --aura-1: rgba(240, 195, 109, 0.16);
+  --aura-2: rgba(249, 168, 212, 0.14);
+  --bg-card: rgba(31, 28, 38, 0.9);
+  --bg-card-solid: #1F1C26;
+  --bg-soft: #282432;
+  --bg-input: #24202D;
+  --bg-badge: #352E40;
+  --sticky-bg: linear-gradient(145deg, #272230 0%, #30293A 100%);
+  --banner-grad: linear-gradient(150deg, #2C2536 0%, #211D29 55%, #18151F 100%);
+  --text-main: #F5F1EB;
+  --text-strong: #FFFBF4;
+  --text-muted: #B8AEBF;
+  --accent: #F0C36D;
+  --accent-deep: #B47B2B;
+  --accent-soft: #F9A8D4;
+  --border-color: #423A4E;
+  --border-subtle: rgba(240, 195, 109, 0.28);
+  --hero-grad: linear-gradient(135deg, #4B3720 0%, #9E7334 54%, #DFB56A 100%);
+  --splash-grad: linear-gradient(180deg, #1B1822 0%, #262130 55%, #131118 100%);
+  --nav-bg: rgba(28, 25, 35, 0.92);
+  --shadow-accent: rgba(240, 195, 109, 0.28);
+  --polaroid-bg: #FFFDF9;
+  --polaroid-text: #272230;
+  --tape-color: rgba(240, 195, 109, 0.44);
+  --chart-1: #F0C36D;
+  --chart-2: #F9A8D4;
+  --chart-3: #D99A4E;
+  --chart-4: #C4B5FD;
+  --chart-5: #FDE68A;
+  --chart-6: #FB7185;
 }
 
 * { box-sizing: border-box; }
@@ -266,7 +302,7 @@ body {
   color: var(--accent-deep);
   transition: transform 0.15s ease;
 }
-[data-theme="velvet"] .btn-soft { color: var(--accent-soft); }
+[data-mode="dark"] .btn-soft { color: var(--accent-soft); }
 .btn-soft:active { transform: scale(0.96); }
 
 /* ================= ROMANTIC COUPLE BANNER ================= */
@@ -494,7 +530,7 @@ body {
   filter: saturate(0.92) contrast(1.02);
 }
 
-[data-theme="velvet"] .map-iframe-wrap iframe {
+[data-mode="dark"] .map-iframe-wrap iframe {
   filter: invert(90%) hue-rotate(180deg) saturate(0.85) contrast(0.95);
 }
 
@@ -595,12 +631,12 @@ body {
 .place-cover-city { background: linear-gradient(135deg, #DBEAFE 0%, #EDE9FE 100%); }
 .place-cover-other { background: linear-gradient(135deg, #FCE7F3 0%, #FEF3C7 100%); }
 
-[data-theme="velvet"] .place-cover-cafe { background: linear-gradient(135deg, #4A2B36 0%, #3A223A 100%); }
-[data-theme="velvet"] .place-cover-nature { background: linear-gradient(135deg, #1F3A34 0%, #2B2440 100%); }
-[data-theme="velvet"] .place-cover-stay { background: linear-gradient(135deg, #32244D 0%, #4A2545 100%); }
-[data-theme="velvet"] .place-cover-fun { background: linear-gradient(135deg, #4C2B3B 0%, #3E223A 100%); }
-[data-theme="velvet"] .place-cover-city { background: linear-gradient(135deg, #242E4C 0%, #39234A 100%); }
-[data-theme="velvet"] .place-cover-other { background: linear-gradient(135deg, #442542 0%, #33213D 100%); }
+[data-mode="dark"] .place-cover-cafe { background: linear-gradient(135deg, #4A2B36 0%, #3A223A 100%); }
+[data-mode="dark"] .place-cover-nature { background: linear-gradient(135deg, #1F3A34 0%, #2B2440 100%); }
+[data-mode="dark"] .place-cover-stay { background: linear-gradient(135deg, #32244D 0%, #4A2545 100%); }
+[data-mode="dark"] .place-cover-fun { background: linear-gradient(135deg, #4C2B3B 0%, #3E223A 100%); }
+[data-mode="dark"] .place-cover-city { background: linear-gradient(135deg, #242E4C 0%, #39234A 100%); }
+[data-mode="dark"] .place-cover-other { background: linear-gradient(135deg, #442542 0%, #33213D 100%); }
 
 
 /* ================= V5: LEAFLET MULTI-PIN AESTHETIC MAP ================= */
@@ -748,12 +784,12 @@ body {
   padding: 0 4px !important;
 }
 
-[data-theme="velvet"] .leaflet-control-attribution {
-  background: rgba(22, 15, 29, 0.72) !important;
-  color: #BEA5C9 !important;
+[data-mode="dark"] .leaflet-control-attribution {
+  background: rgba(14, 12, 20, 0.72) !important;
+  color: var(--text-muted) !important;
 }
-[data-theme="velvet"] .leaflet-control-attribution a {
-  color: #EC6D9A !important;
+[data-mode="dark"] .leaflet-control-attribution a {
+  color: var(--accent) !important;
 }
 
 
@@ -762,7 +798,7 @@ body {
   filter: saturate(0.86) brightness(1.03) contrast(0.98);
 }
 
-[data-theme="velvet"] .leaflet-map-box:not(.map-satellite) .leaflet-tile-pane {
+[data-mode="dark"] .leaflet-map-box:not(.map-satellite) .leaflet-tile-pane {
   filter: invert(96%) hue-rotate(180deg) brightness(92%) contrast(88%) saturate(0.75);
 }
 
@@ -1005,8 +1041,8 @@ body {
   transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, opacity 0.2s ease;
 }
 
-[data-theme="velvet"] .pin-key-btn,
-[data-theme="velvet"] .pin-key-util {
+[data-mode="dark"] .pin-key-btn,
+[data-mode="dark"] .pin-key-util {
   background: radial-gradient(
     circle at 30% 26%,
     rgba(255, 255, 255, 0.34) 0%,
@@ -1398,28 +1434,34 @@ body {
   overflow: hidden;
 }
 
-[data-theme="champagne"] .couple-vault-card {
-  background:
-    radial-gradient(circle at 85% 18%, rgba(255, 236, 209, 0.3) 0%, transparent 46%),
-    linear-gradient(135deg, #2C1B20 0%, #6B3644 48%, #B87B65 100%);
-}
-
-[data-theme="matcha"] .couple-vault-card {
-  background:
-    radial-gradient(circle at 85% 18%, rgba(235, 250, 226, 0.26) 0%, transparent 46%),
-    linear-gradient(135deg, #18291E 0%, #345637 50%, #68915E 100%);
-}
-
-[data-theme="sky"] .couple-vault-card {
-  background:
-    radial-gradient(circle at 85% 18%, rgba(224, 242, 254, 0.28) 0%, transparent 46%),
-    linear-gradient(135deg, #14224A 0%, #2F52B2 50%, #6D66E8 100%);
-}
-
 [data-theme="velvet"] .couple-vault-card {
   background:
     radial-gradient(circle at 85% 18%, rgba(243, 184, 154, 0.24) 0%, transparent 46%),
     linear-gradient(135deg, #1B0D24 0%, #591D48 52%, #A6366C 100%);
+}
+
+[data-theme="midnight"] .couple-vault-card {
+  background:
+    radial-gradient(circle at 85% 18%, rgba(125, 211, 252, 0.24) 0%, transparent 46%),
+    linear-gradient(135deg, #0D1530 0%, #273880 52%, #5C67D6 100%);
+}
+
+[data-theme="crimson"] .couple-vault-card {
+  background:
+    radial-gradient(circle at 85% 18%, rgba(245, 203, 167, 0.24) 0%, transparent 46%),
+    linear-gradient(135deg, #210A12 0%, #6D1431 52%, #BD3356 100%);
+}
+
+[data-theme="emerald"] .couple-vault-card {
+  background:
+    radial-gradient(circle at 85% 18%, rgba(253, 230, 138, 0.22) 0%, transparent 46%),
+    linear-gradient(135deg, #0B1B17 0%, #155342 52%, #2B8C6C 100%);
+}
+
+[data-theme="obsidian"] .couple-vault-card {
+  background:
+    radial-gradient(circle at 85% 18%, rgba(249, 168, 212, 0.2) 0%, transparent 46%),
+    linear-gradient(135deg, #15121B 0%, #443423 52%, #9B743A 100%);
 }
 
 .couple-vault-card::after {
@@ -1504,19 +1546,19 @@ body {
   border-color: var(--border-color);
 }
 
-[data-theme="velvet"] .dream-theme-wedding {
+[data-mode="dark"] .dream-theme-wedding {
   background: linear-gradient(155deg, rgba(48, 28, 52, 0.94) 0%, rgba(62, 30, 56, 0.92) 100%);
   border-color: rgba(243, 184, 154, 0.35);
 }
-[data-theme="velvet"] .dream-theme-travel {
+[data-mode="dark"] .dream-theme-travel {
   background: linear-gradient(155deg, rgba(28, 34, 60, 0.94) 0%, rgba(42, 28, 58, 0.92) 100%);
   border-color: rgba(129, 140, 248, 0.35);
 }
-[data-theme="velvet"] .dream-theme-house {
+[data-mode="dark"] .dream-theme-house {
   background: linear-gradient(155deg, rgba(25, 44, 38, 0.94) 0%, rgba(38, 28, 52, 0.92) 100%);
   border-color: rgba(110, 231, 183, 0.32);
 }
-[data-theme="velvet"] .dream-theme-general {
+[data-mode="dark"] .dream-theme-general {
   background: var(--bg-card);
   border-color: var(--border-color);
 }
@@ -1558,7 +1600,7 @@ body {
   box-shadow: inset 0 2px 8px rgba(255, 255, 255, 0.8), 0 6px 14px -8px var(--shadow-accent);
 }
 
-[data-theme="velvet"] .dream-jar-glass {
+[data-mode="dark"] .dream-jar-glass {
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(255, 255, 255, 0.24);
   box-shadow: inset 0 2px 8px rgba(255, 255, 255, 0.14);
@@ -2315,4 +2357,18 @@ body {
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+
+/* ================= V13: DARK MODE POLISH FOR ALL VELVET-STYLE THEMES ================= */
+[data-mode="dark"] #heroCountdownPill {
+  background: var(--bg-card);
+  color: var(--text-strong);
+  border-color: var(--border-color);
+}
+[data-mode="dark"] .wishlist-done-stamp,
+[data-mode="dark"] .visited-stamp {
+  background: rgba(6, 78, 59, 0.82);
+  color: #6EE7B7;
+  border-color: rgba(52, 211, 153, 0.85);
 }
