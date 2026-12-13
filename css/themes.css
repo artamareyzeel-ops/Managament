@@ -3041,3 +3041,96 @@ body {
   color: #4A1D33;
   box-shadow: 0 10px 20px -12px rgba(0, 0, 0, 0.25);
 }
+
+
+/* ================= V17: APP-STYLE CATEGORIZED SETTINGS & DEDICATED THEME PICKER ================= */
+
+.settings-profile-card {
+  background: var(--banner-grad);
+  border: 1px solid var(--border-color);
+  border-radius: 1.5rem;
+  padding: 13px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 10px 22px -14px var(--shadow-accent);
+  transition: transform 0.16s ease;
+}
+
+.settings-profile-card:active {
+  transform: scale(0.98);
+}
+
+.settings-menu-group {
+  background: var(--bg-soft);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1.5rem;
+  overflow: hidden;
+}
+
+.settings-menu-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  text-align: left;
+  transition: background-color 0.16s ease, transform 0.14s ease;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.settings-menu-row:last-child {
+  border-bottom: none;
+}
+
+.settings-menu-row:active {
+  background: var(--bg-badge);
+  transform: scale(0.99);
+}
+
+.settings-menu-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+
+.settings-chevron {
+  font-size: 1.15rem;
+  line-height: 1;
+  color: var(--text-muted);
+  opacity: 0.7;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.settings-subpage {
+  animation: fadeSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.theme-picker-tile {
+  position: relative;
+  border: 2px solid var(--border-subtle);
+  background: var(--bg-soft);
+  border-radius: 1.25rem;
+  padding: 11px 12px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transition: transform 0.16s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.theme-picker-tile:active {
+  transform: scale(0.96);
+}
+
+.theme-picker-tile.selected {
+  border-color: var(--accent);
+  background: var(--bg-badge);
+  box-shadow: 0 8px 18px -10px var(--shadow-accent);
+}
