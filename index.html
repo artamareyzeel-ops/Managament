@@ -20,8 +20,8 @@
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <link rel="stylesheet" href="./css/themes.css?v=16.0">
-  <link rel="stylesheet" href="./css/animations.css?v=16.0">
+  <link rel="stylesheet" href="./css/themes.css?v=16.1">
+  <link rel="stylesheet" href="./css/animations.css?v=16.1">
 </head>
 <body class="min-h-screen flex justify-center">
 
@@ -1359,6 +1359,16 @@
           </label>
           <input type="url" id="setEmailWebhookUrl" placeholder="URL Web App Google Apps Script (https://script.google.com/.../exec)" class="theme-input w-full p-2 rounded-xl text-[11px]">
           <input type="text" id="setEmailSecretToken" placeholder="Secret Token (samakan dengan di google-email-script.gs)" class="theme-input w-full p-2 rounded-xl text-[11px]">
+          <div class="grid grid-cols-2 gap-1.5">
+            <div>
+              <label class="text-[9.5px] text-muted font-semibold">Gmail Asli Nama 1</label>
+              <input type="email" id="setEmailNotif1" placeholder="gmail_asli_1@gmail.com" class="theme-input w-full p-2 mt-0.5 rounded-xl text-[11px]">
+            </div>
+            <div>
+              <label class="text-[9.5px] text-muted font-semibold">Gmail Asli Nama 2</label>
+              <input type="email" id="setEmailNotif2" placeholder="gmail_asli_2@gmail.com" class="theme-input w-full p-2 mt-0.5 rounded-xl text-[11px]">
+            </div>
+          </div>
           <div class="space-y-1.5 pt-0.5">
             <p class="text-[10px] font-bold text-muted">Kirim email saat pasangan:</p>
             <div class="grid grid-cols-2 gap-1.5 text-[10px] text-strong">
@@ -1372,7 +1382,7 @@
               <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="setEmailTrig_mood" class="accent-pink-600"><span>🥰 Ganti Mood</span></label>
             </div>
           </div>
-          <p class="text-[9.5px] text-muted leading-snug">Pastikan <b>Email 1</b> &amp; <b>Email 2</b> di atas sudah diisi. Kode kurir Gmail tersedia di file <code>supabase/google-email-script.gs</code>.</p>
+          <p class="text-[9.5px] text-muted leading-snug">Isi <b>Gmail Asli Nama 1 &amp; Nama 2</b> di atas (samakan dengan <code>ALLOWED_EMAILS</code> di skrip Google). Aman walau email login Supabase pakai email fake!</p>
         </div>
 
         <div class="theme-soft p-3 rounded-2xl flex items-center justify-between gap-2">
@@ -1767,11 +1777,11 @@
   </div>
 
   <!-- App Modules -->
-  <script src="./js/config.js?v=16.0"></script>
-  <script src="./js/finance.js?v=16.0"></script>
-  <script src="./js/places.js?v=16.0"></script>
-  <script src="./js/memories.js?v=16.0"></script>
-  <script src="./js/extras.js?v=16.0"></script>
-  <script src="./js/app.js?v=16.0"></script>
+  <script src="./js/config.js?v=16.1"></script>
+  <script src="./js/finance.js?v=16.1"></script>
+  <script src="./js/places.js?v=16.1"></script>
+  <script src="./js/memories.js?v=16.1"></script>
+  <script src="./js/extras.js?v=16.1"></script>
+  <script src="./js/app.js?v=16.1"></script>
 </body>
 </html>
