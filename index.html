@@ -349,32 +349,88 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 3: JALAN-JALAN ==================== -->
+      <!-- ==================== TAB 3: JALAN-JALAN (TRAVEL PASSPORT & GOOGLE MAPS) ==================== -->
       <section id="tab-places" class="tab-content space-y-4 pt-1">
-        <div class="flex justify-between items-center">
-          <div>
-            <h2 class="font-serif-romantic text-xl font-bold text-strong">Jalan-Jalan Kita 🗺️</h2>
-            <p class="text-[11px] text-muted"><span id="placeCountWishlist">0</span> Wishlist • <span id="placeCountVisited">0</span> Sudah Dikunjungi</p>
+
+        <!-- 1. Couple Travel Passport Hero Card -->
+        <div class="passport-banner rounded-[2rem] p-4 space-y-3.5">
+          <div class="flex justify-between items-start gap-2 relative z-10">
+            <div>
+              <span class="inline-block text-[9px] uppercase tracking-[0.22em] font-bold theme-badge px-2.5 py-0.5 rounded-full mb-1">🛂 Couple Travel Passport</span>
+              <h2 class="font-serif-romantic text-xl font-bold text-strong leading-tight">Jalan-Jalan Kita 🗺️</h2>
+              <p id="passportCoupleLabel" class="text-[11px] font-semibold text-accent mt-0.5">Aku ✈️ Kamu</p>
+            </div>
+            <button onclick="openPlaceModal()" class="btn-primary text-xs px-3.5 py-2 rounded-2xl font-bold shrink-0">+ Tambah</button>
           </div>
-          <button onclick="openPlaceModal()" class="btn-primary text-xs px-3.5 py-2 rounded-xl font-bold">+ Tambah</button>
+
+          <!-- 3 Mini Passport Counters -->
+          <div class="grid grid-cols-3 gap-2 relative z-10">
+            <div class="passport-stat-pill rounded-2xl p-2.5 text-center">
+              <p class="text-[10px] text-muted font-semibold">✨ Wishlist</p>
+              <p id="placeCountWishlist" class="text-base font-bold text-strong mt-0.5">0</p>
+            </div>
+            <div class="passport-stat-pill rounded-2xl p-2.5 text-center">
+              <p class="text-[10px] text-muted font-semibold">🛂 Stempel</p>
+              <p id="placeCountVisited" class="text-base font-bold text-emerald-500 mt-0.5">0</p>
+            </div>
+            <div class="passport-stat-pill rounded-2xl p-2.5 text-center">
+              <p class="text-[10px] text-muted font-semibold">💰 Budget</p>
+              <p id="placeBudgetWishlist" class="text-xs font-bold text-accent mt-1 truncate">Rp 0</p>
+            </div>
+          </div>
+
+          <!-- Date Roulette Bar -->
+          <button type="button" onclick="openDateRoulette()" class="w-full py-2.5 px-3.5 rounded-2xl theme-card flex items-center justify-between text-left active:scale-[0.98] transition relative z-10">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-lg">🎲</span>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-strong truncate">Bingung mau kencan ke mana?</p>
+                <p class="text-[10px] text-muted truncate">Putar acak dari daftar Wishlist kita!</p>
+              </div>
+            </div>
+            <span class="text-[11px] font-bold text-accent shrink-0">Acak →</span>
+          </button>
         </div>
 
+        <!-- 2. Aesthetic Embedded Google Maps Explorer -->
+        <div id="placesMapSection" class="map-frame-shell rounded-[1.85rem] p-3.5 space-y-2.5">
+          <div class="flex justify-between items-center px-1">
+            <div class="flex items-center gap-1.5">
+              <span class="text-sm">📍</span>
+              <p class="text-xs font-bold text-strong">Peta Destinasi Google Maps</p>
+            </div>
+            <button type="button" id="btnTogglePlacesMap" onclick="togglePlacesMap()" class="text-[10px] font-bold text-accent px-2 py-0.5 rounded-full theme-soft active:scale-95 transition">Tutup Peta ▲</button>
+          </div>
+
+          <div id="placesMapBody" class="space-y-2.5">
+            <div class="map-iframe-wrap h-52">
+              <iframe id="placesGoogleMapFrame" title="Google Maps Destinasi Kita" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+              <!-- Floating Glass Info Bar -->
+              <div class="map-overlay-glass absolute bottom-2.5 left-2.5 right-2.5 rounded-2xl px-3 py-2 flex items-center justify-between gap-2 shadow-lg">
+                <div class="min-w-0">
+                  <p id="mapActiveTitle" class="text-xs font-bold text-strong truncate">🗺️ Peta Petualangan Kita</p>
+                  <p id="mapActiveLoc" class="text-[10px] text-muted truncate">Tambahkan tempat pertama agar pin muncul di peta!</p>
+                </div>
+                <a id="mapDirectionsBtn" href="#" target="_blank" rel="noopener" class="hidden btn-primary text-[10px] font-bold px-2.5 py-1.5 rounded-xl shrink-0">🧭 Rute</a>
+              </div>
+            </div>
+
+            <!-- Horizontal Quick-Switch Destination Pins -->
+            <div id="mapPlaceChips" class="hidden flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+          </div>
+        </div>
+
+        <!-- 3. Status Filter Pills -->
         <div class="grid grid-cols-3 gap-1.5 p-1 theme-soft rounded-2xl">
           <button id="filterPlace_all" onclick="setPlaceStatusFilter('all')" class="pill-tab active py-2 rounded-xl text-[11px] font-bold">Semua</button>
           <button id="filterPlace_wishlist" onclick="setPlaceStatusFilter('wishlist')" class="pill-tab py-2 rounded-xl text-[11px] font-bold">✨ Mau Pergi</button>
-          <button id="filterPlace_visited" onclick="setPlaceStatusFilter('visited')" class="pill-tab py-2 rounded-xl text-[11px] font-bold">✓ Sudah Pergi</button>
+          <button id="filterPlace_visited" onclick="setPlaceStatusFilter('visited')" class="pill-tab py-2 rounded-xl text-[11px] font-bold">🛂 Sudah Pergi</button>
         </div>
 
-        <select onchange="setPlaceCategoryFilter(this.value)" class="theme-input w-full px-3 py-2 rounded-xl text-xs font-semibold">
-          <option value="all">🏷️ Semua Kategori Tempat</option>
-          <option value="Kafe & Kuliner">☕ Kafe & Kuliner</option>
-          <option value="Wisata Alam">🌿 Wisata Alam</option>
-          <option value="Staycation">🏨 Staycation</option>
-          <option value="Hiburan & Event">🎡 Hiburan & Event</option>
-          <option value="Belanja & Kota">🛍️ Belanja & Kota</option>
-          <option value="Lainnya">✨ Lainnya</option>
-        </select>
+        <!-- 4. Horizontal Aesthetic Category Chips -->
+        <div id="placeCategoryChips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
 
+        <!-- 5. Boarding Pass Destination Cards -->
         <div id="placesList" class="space-y-3.5"></div>
       </section>
 
@@ -619,7 +675,15 @@
         </div>
 
         <input type="text" id="placeLokasi" placeholder="Kota / Daerah (Misal: Bandung)" class="theme-input w-full p-2.5 rounded-xl text-sm">
-        <input type="url" id="placeMapsUrl" placeholder="Link Google Maps (Opsional)" class="theme-input w-full p-2.5 rounded-xl text-xs">
+        <div class="space-y-2">
+          <div class="flex gap-1.5">
+            <input type="url" id="placeMapsUrl" placeholder="Tempel link Google Maps (opsional)" class="theme-input flex-1 p-2.5 rounded-xl text-xs">
+            <button type="button" onclick="previewPlaceOnModalMap()" class="btn-soft px-3 rounded-xl text-[11px] font-bold shrink-0">📍 Cek Peta</button>
+          </div>
+          <div id="placeModalMapWrap" class="hidden map-iframe-wrap h-36">
+            <iframe id="placeModalMapFrame" title="Preview Peta" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          </div>
+        </div>
 
         <div class="grid grid-cols-2 gap-2">
           <div>
@@ -644,6 +708,28 @@
           <button type="submit" id="btnSavePlace" class="flex-1 py-2.5 rounded-xl btn-primary text-xs font-bold disabled:opacity-50">Simpan Destinasi</button>
         </div>
       </form>
+    </div>
+
+    <!-- ================= MODAL ACAK KENCAN (DATE ROULETTE) ================= -->
+    <div id="dateRouletteModal" onclick="if(event.target===this) closeDateRoulette()" class="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm hidden items-center justify-center p-5">
+      <div class="modal-box theme-card-solid w-full max-w-xs rounded-[2rem] p-6 text-center shadow-2xl space-y-4">
+        <span class="inline-block text-[10px] uppercase tracking-widest font-bold theme-badge px-3 py-1 rounded-full">🎲 Takdir Kencan Hari Ini</span>
+        <div class="theme-soft rounded-3xl p-5 space-y-2">
+          <div id="rouletteIcon" class="text-4xl animate-float">🗺️</div>
+          <h3 id="rouletteName" class="font-serif-romantic text-xl font-bold text-strong leading-snug">Memilih...</h3>
+          <p id="rouletteLoc" class="text-xs text-muted">...</p>
+        </div>
+        <div id="rouletteActions" class="space-y-2 transition-opacity">
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="viewRouletteOnMap()" class="btn-soft py-2.5 rounded-xl text-xs font-bold">📍 Lihat Peta</button>
+            <a id="rouletteDirBtn" href="#" target="_blank" rel="noopener" class="btn-primary py-2.5 rounded-xl text-xs font-bold flex items-center justify-center">🧭 Buka Rute</a>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="spinDateRoulette()" class="theme-soft py-2.5 rounded-xl text-xs font-bold text-strong active:scale-95 transition">🎲 Acak Lagi</button>
+            <button type="button" onclick="closeDateRoulette()" class="theme-soft py-2.5 rounded-xl text-xs font-bold text-muted active:scale-95 transition">Tutup</button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- ================= MODAL ABADIKAN KENANGAN ================= -->
