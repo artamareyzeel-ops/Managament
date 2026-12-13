@@ -1,0 +1,329 @@
+// ============================================================================
+// KONFIGURASI SUPABASE & HELPER GLOBAL
+// Ganti SUPABASE_URL dan SUPABASE_ANON_KEY dengan milik proyek Supabase kamu
+// (Ambil di Supabase Dashboard -> Project Settings -> API)
+// ============================================================================
+
+const DEFAULT_SUPABASE_URL = "https://GANTI-PROJECT-ID-KAMU.supabase.co";
+const DEFAULT_SUPABASE_ANON_KEY = "GANTI-DENGAN-ANON-PUBLIC-KEY-KAMU";
+
+const STORAGE_BUCKET = "couple-media";
+
+// Ambil konfigurasi (mendukung override lewat localStorage jika diatur dari layar login)
+function getSupabaseConfig() {
+  const custom = JSON.parse(localStorage.getItem('ourFutureSupabaseCfg') || '{}');
+  return {
+    url: (custom.url || DEFAULT_SUPABASE_URL || '').trim(),
+    key: (custom.key || DEFAULT_SUPABASE_ANON_KEY || '').trim()
+  };
+}
+
+function isSupabaseConfigured() {
+  const cfg = getSupabaseConfig();
+  return (
+    cfg.url.startsWith('https://') &&
+    !cfg.url.includes('GANTI-PROJECT-ID') &&
+    cfg.key.length > 20 &&
+    !cfg.key.includes('GANTI-DENGAN')
+  );
+}
+
+window.sb = null;
+
+function initSupabaseClient() {
+  if (!isSupabaseConfigured()) {
+    window.sb = null;
+    return false;
+  }
+  const cfg = getSupabaseConfig();
+  window.sb = window.supabase.createClient(cfg.url, cfg.key, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true
+    }
+  });
+  return true;
+}
+
+// State Global Aplikasi
+const cachedSettings = JSON.parse(localStorage.getItem('ourFutureSettings') || '{}');
+
+window.state = {
+  session: null,
+  targets: [],
+  transaksi: [],
+  places: [],
+  memories: [],
+  settings: {
+    PIN: cachedSettings.PIN || '123456',
+    RequirePIN: cachedSettings.RequirePIN || 'false',
+    AppTitle: cachedSettings.AppTitle || 'Our Future',
+    Partner1: cachedSettings.Partner1 || 'Aku',
+    Partner2: cachedSettings.Partner2 || 'Kamu',
+    Partner1Email: cachedSettings.Partner1Email || '',
+    Partner2Email: cachedSettings.Partner2Email || '',
+    Anniversary: cachedSettings.Anniversary || '',
+    Quote: cachedSettings.Quote || 'Langkah kecil hari ini, untuk masa depan kita berdua.',
+    CouplePhoto: cachedSettings.CouplePhoto || '',
+    FrameStyle: cachedSettings.FrameStyle || 'polaroid',
+    Theme: cachedSettings.Theme || 'sakura',
+    ShowAmbient: cachedSettings.ShowAmbient !== undefined ? cachedSettings.ShowAmbient : 'true'
+  },
+  mediaCache: {}, // path -> { url, expiresAt }
+  currentTab: 'home',
+  financeSubTab: 'targets',
+  placeStatusFilter: 'all',
+  placeCategoryFilter: 'all',
+  memoryMoodFilter: 'all',
+  pinUnlocked: false
+};
+
+// Daftar 5 Tema Pilihan
+window.THEMES = [
+  { id: 'sakura', name: 'Blush Sakura', emoji: '🌸', colors: ['#FFF7F9', '#DB2777', '#F472B6'], particles: ['💗', '🌸', '✨', '💕', '🤍'] },
+  { id: 'champagne', name: 'Champagne', emoji: '🥂', colors: ['#FDF9F5', '#B56576', '#D4A373'], particles: ['✨', '🤍', '🥂', '🌹', '💫'] },
+  { id: 'matcha', name: 'Matcha Cream', emoji: '🍵', colors: ['#F8FAF5', '#5C8357', '#C68B59'], particles: ['🍃', '✨', '🌿', '🤍', '🌸'] },
+  { id: 'sky', name: 'Pastel Sky', emoji: '☁️', colors: ['#F4F9FF', '#4F7DF3', '#8B80F9'], particles: ['☁️', '✨', '💙', '🫧', '⭐'] },
+  { id: 'velvet', name: 'Velvet Night', emoji: '🌙', colors: ['#17101E', '#EC6D9A', '#F3B89A'], particles: ['✨', '🌙', '💫', '💗', '⭐'] }
+];
+
+// ================= HELPER FUNCTIONS =================
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatRp(num) {
+  return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+}
+
+function formatCurrencyInput(el) {
+  const raw = el.value.replace(/\D/g, '');
+  el.value = raw ? Number(raw).toLocaleString('id-ID') : '';
+}
+
+function parseCurrency(val) {
+  return Number(String(val || '').replace(/\D/g, '')) || 0;
+}
+
+function cleanDate(d) {
+  return String(d || '').slice(0, 10);
+}
+
+function formatPrettyDate(dateStr) {
+  const clean = cleanDate(dateStr);
+  if (!clean) return '-';
+  const parts = clean.split('-');
+  if (parts.length !== 3) return clean;
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const m = months[Number(parts[1]) - 1] || parts[1];
+  return `${Number(parts[2])} ${m} ${parts[0]}`;
+}
+
+function daysTogether(annivDate) {
+  const clean = cleanDate(annivDate);
+  if (!clean) return null;
+  const start = new Date(clean + 'T00:00:00');
+  if (isNaN(start.getTime())) return null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const diff = Math.floor((today - start) / (1000 * 60 * 60 * 24));
+  return diff >= 0 ? diff + 1 : null;
+}
+
+function getCurrentActorName() {
+  const email = (window.state.session?.user?.email || '').toLowerCase();
+  const p1Email = (window.state.settings.Partner1Email || '').toLowerCase().trim();
+  const p2Email = (window.state.settings.Partner2Email || '').toLowerCase().trim();
+  if (email && p1Email && email === p1Email) return window.state.settings.Partner1 || 'Aku';
+  if (email && p2Email && email === p2Email) return window.state.settings.Partner2 || 'Kamu';
+  return window.state.settings.Partner1 || 'Aku';
+}
+
+function showToast(msg, duration = 2600) {
+  const t = document.getElementById('toast');
+  if (!t) return;
+  t.innerText = msg;
+  t.style.opacity = '1';
+  t.style.transform = 'translate(-50%, 0)';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => {
+    t.style.opacity = '0';
+    t.style.transform = 'translate(-50%, -8px)';
+  }, duration);
+}
+
+function applyTheme(themeId) {
+  const valid = window.THEMES.find(t => t.id === themeId) ? themeId : 'sakura';
+  document.documentElement.setAttribute('data-theme', valid);
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  const themeObj = window.THEMES.find(t => t.id === valid);
+  if (metaTheme && themeObj) metaTheme.setAttribute('content', themeObj.colors[1]);
+  if (typeof initAmbientParticles === 'function') {
+    initAmbientParticles(valid);
+  }
+}
+
+function triggerHeartBurst() {
+  const themeObj = window.THEMES.find(t => t.id === (window.state.settings.Theme || 'sakura')) || window.THEMES[0];
+  const icons = themeObj.particles;
+  const cx = window.innerWidth / 2;
+  const cy = window.innerHeight / 2;
+  for (let i = 0; i < 18; i++) {
+    const el = document.createElement('span');
+    el.className = 'burst-heart';
+    el.innerText = icons[i % icons.length];
+    el.style.left = cx + 'px';
+    el.style.top = cy + 'px';
+    const angle = (Math.PI * 2 * i) / 18;
+    const dist = 70 + Math.random() * 90;
+    el.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+    el.style.setProperty('--ty', (Math.sin(angle) * dist - 40) + 'px');
+    el.style.setProperty('--rot', (Math.random() * 60 - 30) + 'deg');
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1400);
+  }
+}
+
+// ================= MEDIA COMPRESSION & PRIVATE SUPABASE STORAGE =================
+
+function compressImageToBlob(file, { maxDim = 1080, square = false, quality = 0.82 } = {}) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Gagal membaca file gambar'));
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Format gambar tidak valid'));
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        if (square) {
+          const minSide = Math.min(img.width, img.height);
+          const size = Math.min(maxDim, minSide);
+          canvas.width = size;
+          canvas.height = size;
+          ctx.drawImage(
+            img,
+            (img.width - minSide) / 2,
+            (img.height - minSide) / 2,
+            minSide,
+            minSide,
+            0,
+            0,
+            size,
+            size
+          );
+        } else {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          ctx.drawImage(img, 0, 0, w, h);
+        }
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) reject(new Error('Gagal mengompres gambar'));
+            else resolve(blob);
+          },
+          'image/jpeg',
+          quality
+        );
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function uploadMedia(file, folder = 'memories', opts = {}) {
+  if (!window.sb) throw new Error('Supabase belum terhubung');
+  const blob = await compressImageToBlob(file, opts);
+  const rand = Math.random().toString(36).slice(2, 8);
+  const path = `${folder}/${Date.now()}-${rand}.jpg`;
+
+  const { error } = await window.sb.storage
+    .from(STORAGE_BUCKET)
+    .upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+
+  if (error) throw error;
+  await resolveMediaUrl(path);
+  return path;
+}
+
+async function deleteMedia(path) {
+  if (!window.sb || !path) return;
+  if (path.startsWith('http') || path.startsWith('data:')) return;
+  try {
+    await window.sb.storage.from(STORAGE_BUCKET).remove([path]);
+    delete window.state.mediaCache[path];
+  } catch (_) {
+    // Abaikan error hapus storage agar tidak memblokir hapus record
+  }
+}
+
+async function resolveMediaUrl(pathOrUrl) {
+  if (!pathOrUrl) return '';
+  if (pathOrUrl.startsWith('http') || pathOrUrl.startsWith('data:')) return pathOrUrl;
+
+  const cached = window.state.mediaCache[pathOrUrl];
+  if (cached && cached.expiresAt > Date.now() + 60000) {
+    return cached.url;
+  }
+  if (!window.sb) return '';
+
+  const { data, error } = await window.sb.storage
+    .from(STORAGE_BUCKET)
+    .createSignedUrl(pathOrUrl, 3600);
+
+  if (error || !data?.signedUrl) return '';
+  window.state.mediaCache[pathOrUrl] = {
+    url: data.signedUrl,
+    expiresAt: Date.now() + 50 * 60 * 1000
+  };
+  return data.signedUrl;
+}
+
+async function prefetchMediaUrls(paths) {
+  if (!window.sb) return;
+  const uniquePaths = [...new Set(
+    (paths || []).filter(p => p && !p.startsWith('http') && !p.startsWith('data:'))
+  )].filter(p => {
+    const c = window.state.mediaCache[p];
+    return !(c && c.expiresAt > Date.now() + 60000);
+  });
+
+  if (!uniquePaths.length) return;
+
+  const { data, error } = await window.sb.storage
+    .from(STORAGE_BUCKET)
+    .createSignedUrls(uniquePaths, 3600);
+
+  if (!error && Array.isArray(data)) {
+    const expiresAt = Date.now() + 50 * 60 * 1000;
+    data.forEach(item => {
+      if (item.path && item.signedUrl) {
+        window.state.mediaCache[item.path] = { url: item.signedUrl, expiresAt };
+      }
+    });
+  }
+}
+
+function getCachedMediaUrl(pathOrUrl) {
+  if (!pathOrUrl) return '';
+  if (pathOrUrl.startsWith('http') || pathOrUrl.startsWith('data:')) return pathOrUrl;
+  return window.state.mediaCache[pathOrUrl]?.url || '';
+}
