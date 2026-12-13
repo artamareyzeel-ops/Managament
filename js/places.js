@@ -35,7 +35,7 @@ function renderStars(rating) {
 }
 
 function renderPlaces() {
-  const places = window.state.places;
+  const places = window.state.places || [];
   const wishlistCount = places.filter(p => p.status === 'wishlist').length;
   const visitedCount = places.filter(p => p.status === 'visited').length;
 
@@ -44,7 +44,7 @@ function renderPlaces() {
   if (statW) statW.innerText = wishlistCount;
   if (statV) statV.innerText = visitedCount;
 
-  // Preview di Beranda (Wishlist berikutnya)
+  // Preview ala Tiket Jalan-Jalan di Beranda
   const homePlaceEl = document.getElementById('homeNextPlace');
   if (homePlaceEl) {
     const nextWishlist = places.find(p => p.status === 'wishlist') || places[0];
@@ -52,28 +52,32 @@ function renderPlaces() {
       const imgUrl = getCachedMediaUrl(nextWishlist.foto_url);
       const catIcon = PLACE_CATEGORY_ICONS[nextWishlist.kategori] || '📍';
       homePlaceEl.innerHTML = `
-        <div onclick="switchTab('places')" class="theme-card p-3.5 rounded-2xl flex items-center gap-3 cursor-pointer active:scale-[0.98] transition">
-          <div class="w-14 h-14 rounded-xl overflow-hidden theme-soft flex items-center justify-center text-2xl shrink-0">
+        <div onclick="switchTab('places')" class="travel-ticket px-4 py-3.5 rounded-3xl flex items-center gap-3.5 cursor-pointer active:scale-[0.98] transition shadow-sm">
+          <div class="w-14 h-14 rounded-2xl overflow-hidden theme-soft flex items-center justify-center text-2xl shrink-0">
             ${imgUrl ? `<img src="${imgUrl}" class="w-full h-full object-cover" alt="Place">` : catIcon}
           </div>
-          <div class="flex-1 min-w-0">
+          <div class="flex-1 min-w-0 border-l border-dashed border-theme pl-3">
             <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full ${nextWishlist.status === 'visited' ? 'bg-emerald-500/15 text-emerald-500' : 'theme-badge'} mb-1">
-              ${nextWishlist.status === 'visited' ? '✓ Sudah Dikunjungi' : '🗺️ Mau Pergi'}
+              ${nextWishlist.status === 'visited' ? '✓ Sudah Dikunjungi' : '🎫 Next Date Wishlist'}
             </span>
             <h4 class="text-sm font-bold text-strong truncate">${escapeHtml(nextWishlist.nama)}</h4>
             <p class="text-[11px] text-muted truncate">📍 ${escapeHtml(nextWishlist.lokasi || nextWishlist.kategori)}${nextWishlist.estimasi_biaya ? ' • ' + formatRp(nextWishlist.estimasi_biaya) : ''}</p>
           </div>
-          <span class="text-accent text-sm font-bold">→</span>
+          <span class="text-accent text-base font-bold shrink-0">→</span>
         </div>`;
     } else {
       homePlaceEl.innerHTML = `
-        <div onclick="openPlaceModal()" class="theme-card p-4 rounded-2xl text-center text-xs text-muted cursor-pointer">
-          🗺️ Belum ada rencana jalan-jalan. Ketuk untuk tambah tempat kencan impian!
+        <div onclick="openPlaceModal()" class="travel-ticket px-5 py-4 rounded-3xl flex items-center gap-3.5 cursor-pointer active:scale-[0.98] transition shadow-sm">
+          <div class="w-12 h-12 rounded-2xl theme-soft flex items-center justify-center text-2xl shrink-0">✈️</div>
+          <div class="flex-1 min-w-0 border-l border-dashed border-theme pl-3">
+            <p class="text-xs font-bold text-strong">Mau jalan-jalan ke mana next date?</p>
+            <p class="text-[11px] text-muted mt-0.5">Ketuk untuk catat kafe lucu atau destinasi impian kita!</p>
+          </div>
+          <span class="text-accent text-lg font-bold">+</span>
         </div>`;
     }
   }
 
-  // Filter daftar lengkap di Tab Jalan-Jalan
   const filtered = places.filter(p => {
     if (window.state.placeStatusFilter !== 'all' && p.status !== window.state.placeStatusFilter) return false;
     if (window.state.placeCategoryFilter !== 'all' && p.kategori !== window.state.placeCategoryFilter) return false;
@@ -158,8 +162,6 @@ function renderPlaces() {
   }).join('');
 }
 
-// ================= MODAL TAMBAH / EDIT TEMPAT =================
-
 function openPlaceModal(editId = '', forceVisited = false) {
   closeQuickAddSheet();
   tempPlaceFile = null;
@@ -206,9 +208,7 @@ function openPlaceModal(editId = '', forceVisited = false) {
   m.classList.add('flex');
 }
 
-function quickMarkVisited(id) {
-  openPlaceModal(id, true);
-}
+function quickMarkVisited(id) { openPlaceModal(id, true); }
 
 function closePlaceModal() {
   const m = document.getElementById('placeModal');

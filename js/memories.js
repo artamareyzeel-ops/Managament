@@ -11,39 +11,43 @@ function setMemoryMoodFilter(mood) {
 }
 
 function renderMemories() {
-  const memories = window.state.memories;
+  const memories = window.state.memories || [];
 
   const countEl = document.getElementById('memoryTotalCount');
   if (countEl) countEl.innerText = `${memories.length} Momen`;
 
-  // Preview 1 Kenangan Terbaru di Beranda
+  // Preview 2 Polaroid Terbaru Berdampingan di Beranda
   const homeMemEl = document.getElementById('homeLatestMemory');
   if (homeMemEl) {
-    const latest = memories[0];
-    if (latest) {
-      const imgUrl = getCachedMediaUrl(latest.foto_url);
+    const latestTwo = memories.slice(0, 2);
+    if (latestTwo.length) {
       homeMemEl.innerHTML = `
-        <div onclick="openLightbox('${escapeHtml(latest.id)}')" class="polaroid-card cursor-pointer max-w-full">
-          <div class="w-full h-44 rounded-lg overflow-hidden bg-pink-50">
-            ${imgUrl ? `<img src="${imgUrl}" class="w-full h-full object-cover" alt="${escapeHtml(latest.judul)}">` : '<div class="w-full h-full flex items-center justify-center text-3xl">📸</div>'}
-          </div>
-          <div class="pt-2.5 px-1 flex justify-between items-end gap-2">
-            <div class="min-w-0">
-              <p class="font-handwriting text-xl leading-tight font-bold truncate">${escapeHtml(latest.judul)}</p>
-              <p class="text-[10px] opacity-65 mt-0.5">${formatPrettyDate(latest.tanggal)}${latest.lokasi ? ' • ' + escapeHtml(latest.lokasi) : ''}</p>
-            </div>
-            <span class="text-xs shrink-0">${escapeHtml(latest.mood || '💖')}</span>
-          </div>
+        <div class="grid ${latestTwo.length === 1 ? 'grid-cols-1' : 'grid-cols-2'} gap-3 pt-1">
+          ${latestTwo.map(m => {
+            const imgUrl = getCachedMediaUrl(m.foto_url);
+            return `
+              <div onclick="openLightbox('${escapeHtml(m.id)}')" class="polaroid-card cursor-pointer flex flex-col">
+                <div class="${latestTwo.length === 1 ? 'h-44' : 'aspect-square'} w-full rounded-lg overflow-hidden bg-pink-50/70 relative">
+                  ${imgUrl ? `<img src="${imgUrl}" class="w-full h-full object-cover" alt="${escapeHtml(m.judul)}">` : '<div class="w-full h-full flex items-center justify-center text-3xl">📸</div>'}
+                  <span class="absolute bottom-1.5 right-1.5 text-[10px] bg-white/90 px-1.5 py-0.5 rounded-full shadow-sm">${escapeHtml((m.mood || '💖').split(' ')[0])}</span>
+                </div>
+                <div class="pt-2 px-0.5">
+                  <p class="font-handwriting text-lg font-bold leading-tight truncate">${escapeHtml(m.judul)}</p>
+                  <p class="text-[10px] opacity-65 mt-0.5 truncate">${formatPrettyDate(m.tanggal)}</p>
+                </div>
+              </div>`;
+          }).join('')}
         </div>`;
     } else {
       homeMemEl.innerHTML = `
-        <div onclick="openMemoryModal()" class="theme-card p-5 rounded-2xl text-center text-xs text-muted cursor-pointer">
-          📸 Album kenangan masih kosong. Ketuk untuk abadikan foto berdua pertama kita!
+        <div onclick="openMemoryModal()" class="polaroid-card cursor-pointer text-center py-6 px-4 space-y-1.5">
+          <div class="text-3xl">📸🎞️</div>
+          <p class="font-handwriting text-xl font-bold">Abadikan Momen Pertama Kita!</p>
+          <p class="text-[11px] opacity-70">Ketuk bingkai ini untuk menyimpan foto kenangan berdua secara privat.</p>
         </div>`;
     }
   }
 
-  // Filter Mood di Tab Kenangan
   const filtered = window.state.memoryMoodFilter === 'all'
     ? memories
     : memories.filter(m => m.mood === window.state.memoryMoodFilter);
@@ -76,8 +80,6 @@ function renderMemories() {
       </div>`;
   }).join('');
 }
-
-// ================= MODAL UPLOAD KENANGAN =================
 
 function openMemoryModal() {
   closeQuickAddSheet();
@@ -152,8 +154,6 @@ async function saveMemory(e) {
   }
 }
 
-// ================= LIGHTBOX POLAROID =================
-
 function openLightbox(id) {
   const mem = window.state.memories.find(m => m.id === id);
   if (!mem) return;
@@ -205,9 +205,13 @@ function shareCurrentMemoryWA() {
   if (!currentLightboxId) return;
   const mem = window.state.memories.find(m => m.id === currentLightboxId);
   if (!mem) return;
-  let msg = `📸 *Kenangan Kita: ${mem.judul}*\n📅 ${formatPrettyDate(mem.tanggal)}`;
-  if (mem.lokasi) msg += `\n📍 ${mem.lokasi}`;
-  if (mem.cerita) msg += `\n\n"${mem.cerita}"`;
-  msg += `\n\n— ${window.state.settings.AppTitle || 'Our Future'} 💖`;
-  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+  const lines = [
+    `📸 *Kenangan Kita: ${mem.judul}*`,
+    `📅 ${formatPrettyDate(mem.tanggal)}`
+  ];
+  if (mem.lokasi) lines.push(`📍 ${mem.lokasi}`);
+  if (mem.cerita) { lines.push(''); lines.push(`"${mem.cerita}"`); }
+  lines.push('');
+  lines.push(`— ${window.state.settings.AppTitle || 'Our Future'} 💖`);
+  window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
 }

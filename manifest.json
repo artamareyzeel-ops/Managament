@@ -1,7 +1,7 @@
 {
   "name": "Our Future — Ruang Kita Berdua",
   "short_name": "Our Future",
-  "description": "Tabungan bersama, bucket list jalan-jalan, dan album kenangan romantis berdua.",
+  "description": "Tabungan bersama, bucket list jalan-jalan, mood berdua, dan album kenangan romantis.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#FFF6F8",

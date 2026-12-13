@@ -1,11 +1,12 @@
 // ============================================================================
-// CORE APP: SUPABASE AUTH, OPSIONAL PIN LOCK, PENGATURAN, REALTIME & NAVIGASI
+// CORE APP v3: AUTH, PIN, REALTIME, MOOD BERDUA, KIRIM PELUK, COUNTDOWN, THEME
 // ============================================================================
 
 let currentPin = '';
 let tempCouplePhotoFile = null;
 let tempCouplePhotoRemoved = false;
 let tempSelectedTheme = 'sakura';
+let editingMoodSlot = 'Mood1';
 let realtimeChannel = null;
 
 // ================= AMBIENT FLOATING PARTICLES =================
@@ -59,7 +60,7 @@ function toggleCustomConfig() {
 }
 
 function saveCustomConfig() {
-  const url = document.getElementById('cfgSupabaseUrl').value.trim();
+  const url = normalizeSupabaseUrl(document.getElementById('cfgSupabaseUrl').value);
   const key = document.getElementById('cfgSupabaseKey').value.trim();
   if (!url.startsWith('https://') || key.length < 20) {
     return showToast('URL atau Anon Key Supabase tidak valid!');
@@ -93,7 +94,7 @@ async function handleLogin(e) {
     if (error) throw error;
 
     window.state.session = data.session;
-    window.state.pinUnlocked = true; // Baru saja login dengan password -> langsung masuk
+    window.state.pinUnlocked = true;
     hideAuthScreen();
     await loadAllData(false);
     setupRealtime();
@@ -177,10 +178,7 @@ function pressPin(num) {
   }
 }
 
-function clearPin() {
-  currentPin = currentPin.slice(0, -1);
-  updatePinDots();
-}
+function clearPin() { currentPin = currentPin.slice(0, -1); updatePinDots(); }
 
 function updatePinDots() {
   const dots = document.getElementById('pinDots')?.children;
@@ -190,6 +188,122 @@ function updatePinDots() {
       ? 'w-3.5 h-3.5 rounded-full bg-accent scale-110 transition-all duration-200'
       : 'w-3.5 h-3.5 rounded-full border-2 border-theme transition-all duration-200';
   }
+}
+
+// ================= HELPER SIMPAN SINGLE SETTING =================
+
+async function upsertSettingsKeys(updatesObj) {
+  window.state.settings = { ...window.state.settings, ...updatesObj };
+  localStorage.setItem('ourFutureSettings', JSON.stringify(window.state.settings));
+  if (!window.sb || !window.state.session) return;
+  const rows = Object.entries(updatesObj).map(([key, value]) => ({ key, value: String(value) }));
+  const { error } = await window.sb.from('settings').upsert(rows, { onConflict: 'key' });
+  if (error) throw error;
+}
+
+// ================= INTERAKTIF BERANDA: MOOD, KIRIM PELUK, QUICK NOTE, QUICK THEME =================
+
+function openMoodModal(slot) {
+  editingMoodSlot = slot;
+  const pName = slot === 'Mood1' ? (window.state.settings.Partner1 || 'Aku') : (window.state.settings.Partner2 || 'Kamu');
+  const currentMood = window.state.settings[slot] || '🥰 Bahagia';
+
+  document.getElementById('moodModalTitle').innerText = `Mood ${pName} Hari Ini`;
+  document.getElementById('moodOptionsGrid').innerHTML = window.MOOD_OPTIONS.map(m => {
+    const active = m === currentMood;
+    return `
+      <button type="button" onclick="selectMood('${escapeHtml(m)}')"
+        class="p-3 rounded-2xl text-xs font-bold text-left transition active:scale-95 ${active ? 'btn-primary' : 'theme-soft text-strong'}">
+        ${escapeHtml(m)}
+      </button>`;
+  }).join('');
+
+  const modal = document.getElementById('moodModal');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+function closeMoodModal() {
+  const modal = document.getElementById('moodModal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+async function selectMood(moodText) {
+  closeMoodModal();
+  try {
+    await upsertSettingsKeys({ [editingMoodSlot]: moodText });
+    applyBrandingAndHero();
+    showToast(`Mood diperbarui: ${moodText}`);
+  } catch (err) {
+    showToast('Gagal memperbarui mood: ' + err.message);
+  }
+}
+
+async function sendCoupleHug() {
+  const actor = getCurrentActorName();
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  const hugs = [
+    `${actor} kirim peluk hangat 🤗`,
+    `${actor} lagi kangen banget 💌`,
+    `${actor} kirim semangat hari ini ✨`,
+    `${actor} kirim cium jauh 💋`
+  ];
+  const chosen = hugs[Math.floor(Math.random() * hugs.length)] + ` • ${hh}:${mm}`;
+
+  triggerHeartBurst(['🤗', '💖', '💌', '✨', '💕']);
+  try {
+    await upsertSettingsKeys({ LastPoke: chosen });
+    applyBrandingAndHero();
+    showToast(`${chosen} 💖`);
+  } catch (err) {
+    showToast('Gagal mengirim peluk: ' + err.message);
+  }
+}
+
+function openQuickNoteModal() {
+  document.getElementById('quickNoteInput').value = window.state.settings.Quote || '';
+  const m = document.getElementById('quickNoteModal');
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+  setTimeout(() => document.getElementById('quickNoteInput')?.focus(), 100);
+}
+
+function closeQuickNoteModal() {
+  const m = document.getElementById('quickNoteModal');
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+}
+
+async function saveQuickNote(e) {
+  e.preventDefault();
+  const val = document.getElementById('quickNoteInput').value.trim();
+  if (!val) return showToast('Tulis catatan kecil dulu ya 💌');
+  try {
+    await upsertSettingsKeys({ Quote: val });
+    closeQuickNoteModal();
+    applyBrandingAndHero();
+    triggerHeartBurst(['💌', '✨', '💖']);
+    showToast('Love Note diperbarui 💌');
+  } catch (err) {
+    showToast('Gagal menyimpan catatan: ' + err.message);
+  }
+}
+
+async function cycleThemeQuick() {
+  const current = window.state.settings.Theme || 'sakura';
+  const idx = window.THEMES.findIndex(t => t.id === current);
+  const next = window.THEMES[(idx + 1) % window.THEMES.length];
+  applyTheme(next.id);
+  showToast(`Tema: ${next.emoji} ${next.name}`);
+  try {
+    await upsertSettingsKeys({ Theme: next.id });
+    if (window.state.currentTab === 'finance' && window.state.financeSubTab === 'report') {
+      renderHistoryAndChart();
+    }
+  } catch (_) {}
 }
 
 // ================= LOAD DATA & REALTIME SYNC =================
@@ -224,7 +338,6 @@ async function loadAllData(silent = false) {
     window.state.places = plcRes.data || [];
     window.state.memories = memRes.data || [];
 
-    // Prefetch semua Signed URL foto privat secara paralel
     const allMediaPaths = [
       settingsObj.CouplePhoto,
       ...window.state.places.map(p => p.foto_url),
@@ -234,7 +347,6 @@ async function loadAllData(silent = false) {
 
     renderAll();
 
-    // Tampilkan layar PIN jika diaktifkan & belum terbuka
     if (settingsObj.RequirePIN === 'true' && !window.state.pinUnlocked) {
       showPinScreen();
     }
@@ -266,7 +378,7 @@ function setupRealtime() {
     .subscribe();
 }
 
-// ================= RENDER BRANDING, HERO & SEMUA TAB =================
+// ================= RENDER BRANDING, HERO BANNER & COUPLE WIDGETS =================
 
 function applyBrandingAndHero() {
   const s = window.state.settings;
@@ -290,6 +402,10 @@ function applyBrandingAndHero() {
     if (el) el.innerText = `${p1} & ${p2}`;
   });
 
+  // Sapaan waktu dinamis
+  const greetEl = document.getElementById('heroGreeting');
+  if (greetEl) greetEl.innerText = `${getTimeGreeting()}, ruang kita ✨`;
+
   // Anniversary & Penghitung Hari Bersama
   const days = daysTogether(s.Anniversary);
   const annivBadge = document.getElementById('heroDaysBadge');
@@ -304,11 +420,54 @@ function applyBrandingAndHero() {
       startupAnniv.classList.remove('hidden');
     }
   } else {
-    annivBadge?.classList.add('hidden');
+    if (annivBadge) {
+      annivBadge.innerText = '✨ Atur tanggal jadian di ⚙️';
+      annivBadge.classList.remove('hidden');
+    }
     startupAnniv?.classList.add('hidden');
   }
 
-  // Bingkai Foto Pasangan (Startup, PIN, Header, Hero Beranda)
+  // Countdown Pintar (Custom CountdownDate -> fallback ke deadline target terdekat)
+  let cdTitle = s.CountdownTitle || '';
+  let cdDate = s.CountdownDate || '';
+  if (!cdDate && window.state.targets?.length) {
+    const withDeadlines = window.state.targets
+      .filter(t => t.deadline && daysUntil(t.deadline) !== null && daysUntil(t.deadline) >= 0)
+      .sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
+    if (withDeadlines.length) {
+      cdTitle = `${withDeadlines[0].ikon || '💍'} ${withDeadlines[0].nama}`;
+      cdDate = withDeadlines[0].deadline;
+    }
+  }
+  const cdPill = document.getElementById('heroCountdownPill');
+  if (cdPill) {
+    const leftDays = daysUntil(cdDate);
+    if (leftDays !== null && leftDays >= 0) {
+      cdPill.innerText = leftDays === 0
+        ? `🎉 Hari ini: ${cdTitle || 'Hari Spesial'}!`
+        : `⏳ ${leftDays.toLocaleString('id-ID')} hari menuju ${cdTitle || 'Hari Spesial'}`;
+      cdPill.classList.remove('hidden');
+    } else {
+      cdPill.classList.add('hidden');
+    }
+  }
+
+  // Mood Berdua & Kirim Peluk Widget
+  const m1Name = document.getElementById('moodName1');
+  const m2Name = document.getElementById('moodName2');
+  const m1Val = document.getElementById('moodVal1');
+  const m2Val = document.getElementById('moodVal2');
+  if (m1Name) m1Name.innerText = p1;
+  if (m2Name) m2Name.innerText = p2;
+  if (m1Val) m1Val.innerText = s.Mood1 || '🥰 Bahagia';
+  if (m2Val) m2Val.innerText = s.Mood2 || '💖 Semangat';
+
+  const pokeEl = document.getElementById('lastPokeText');
+  if (pokeEl) {
+    pokeEl.innerText = s.LastPoke || 'Ketuk untuk kirim peluk hangat ke pasangan!';
+  }
+
+  // Bingkai Foto Pasangan
   const contentHTML = photoUrl
     ? `<img src="${photoUrl}" class="w-full h-full object-cover" alt="Couple">`
     : `<div class="frame-placeholder w-full h-full flex items-center justify-center text-white" style="background: var(--hero-grad);">👩‍❤️‍👨</div>`;
@@ -322,7 +481,7 @@ function applyBrandingAndHero() {
 
   applyFrame('startupFrame', 'w-32 h-32 text-5xl');
   applyFrame('pinFrame', 'w-24 h-24 text-3xl animate-float');
-  applyFrame('heroCoupleFrame', 'w-24 h-24 text-3xl shrink-0');
+  applyFrame('heroCoupleFrame', 'w-24 h-24 text-3xl');
 
   const ha = document.getElementById('headerAvatar');
   if (ha) {
@@ -335,20 +494,18 @@ function applyBrandingAndHero() {
   const quoteEl = document.getElementById('displayQuote');
   if (quoteEl) quoteEl.innerText = `"${s.Quote || 'Langkah kecil hari ini, untuk masa depan kita berdua.'}"`;
 
-  // Tombol Lock Manual di Header (tampil jika RequirePIN aktif)
   const lockBtn = document.getElementById('manualLockBtn');
   if (lockBtn) lockBtn.classList.toggle('hidden', s.RequirePIN !== 'true');
 
-  // Ambient visibility
   const ambientEl = document.getElementById('ambientBg');
   if (ambientEl) ambientEl.style.display = s.ShowAmbient === 'false' ? 'none' : 'block';
 }
 
 function renderAll() {
-  applyBrandingAndHero();
-  renderFinance();
-  renderPlaces();
-  renderMemories();
+  try { applyBrandingAndHero(); } catch (e) { console.error('Hero render error:', e); }
+  try { if (typeof renderFinance === 'function') renderFinance(); } catch (e) { console.error('Finance render error:', e); }
+  try { if (typeof renderPlaces === 'function') renderPlaces(); } catch (e) { console.error('Places render error:', e); }
+  try { if (typeof renderMemories === 'function') renderMemories(); } catch (e) { console.error('Memories render error:', e); }
 }
 
 // ================= NAVIGASI & QUICK ACTION SHEET =================
@@ -419,6 +576,8 @@ function toggleSettingsModal(show) {
     document.getElementById('setPartner1Email').value = s.Partner1Email || '';
     document.getElementById('setPartner2Email').value = s.Partner2Email || '';
     document.getElementById('setAnniversary').value = cleanDate(s.Anniversary);
+    document.getElementById('setCountdownTitle').value = s.CountdownTitle || '';
+    document.getElementById('setCountdownDate').value = cleanDate(s.CountdownDate);
     document.getElementById('setQuote').value = s.Quote || '';
     document.getElementById('setFrameStyle').value = s.FrameStyle || 'polaroid';
     document.getElementById('setRequirePin').checked = s.RequirePIN === 'true';
@@ -429,7 +588,6 @@ function toggleSettingsModal(show) {
     renderThemeSwatches();
     renderSettingsPhotoPreview();
   } else {
-    // Kembalikan tema tersimpan jika batal
     applyTheme(window.state.settings.Theme || 'sakura');
   }
   m.classList.toggle('hidden', !show);
@@ -451,9 +609,7 @@ function removeCouplePhoto() {
   renderSettingsPhotoPreview();
 }
 
-function previewFrameStyle() {
-  renderSettingsPhotoPreview();
-}
+function previewFrameStyle() { renderSettingsPhotoPreview(); }
 
 function renderSettingsPhotoPreview() {
   const preview = document.getElementById('settingsPhotoPreview');
@@ -502,6 +658,8 @@ async function saveSettings(e) {
       Partner1Email: document.getElementById('setPartner1Email').value.trim(),
       Partner2Email: document.getElementById('setPartner2Email').value.trim(),
       Anniversary: document.getElementById('setAnniversary').value,
+      CountdownTitle: document.getElementById('setCountdownTitle').value.trim(),
+      CountdownDate: document.getElementById('setCountdownDate').value,
       Quote: document.getElementById('setQuote').value.trim(),
       CouplePhoto: couplePhotoPath,
       FrameStyle: document.getElementById('setFrameStyle').value,
@@ -511,13 +669,7 @@ async function saveSettings(e) {
       ShowAmbient: String(document.getElementById('setShowAmbient').checked)
     };
 
-    const rows = Object.entries(updates).map(([key, value]) => ({ key, value: String(value) }));
-    const { error } = await window.sb.from('settings').upsert(rows, { onConflict: 'key' });
-    if (error) throw error;
-
-    window.state.settings = { ...window.state.settings, ...updates };
-    localStorage.setItem('ourFutureSettings', JSON.stringify(window.state.settings));
-
+    await upsertSettingsKeys(updates);
     toggleSettingsModal(false);
     renderAll();
     showToast('Semua pengaturan tersimpan 💖');
@@ -533,7 +685,7 @@ async function saveSettings(e) {
 // ================= INISIALISASI APLIKASI =================
 
 async function initApp() {
-  applyBrandingAndHero();
+  renderAll();
 
   const now = new Date();
   const filterMonth = document.getElementById('filterMonth');
@@ -541,15 +693,14 @@ async function initApp() {
     filterMonth.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   }
 
-  // Sembunyikan splash screen setelah animasi singkat
   setTimeout(() => {
     const startup = document.getElementById('startupScreen');
     if (startup) {
       startup.style.opacity = '0';
       startup.style.transform = 'scale(1.04)';
-      setTimeout(() => startup.style.display = 'none', 550);
+      setTimeout(() => startup.style.display = 'none', 520);
     }
-  }, 1700);
+  }, 1500);
 
   if (!initSupabaseClient()) {
     showAuthScreen();
@@ -571,7 +722,6 @@ async function initApp() {
     showAuthScreen();
   }
 
-  // Pantau perubahan status sesi (misalnya sesi kedaluwarsa)
   window.sb.auth.onAuthStateChange((event, session) => {
     window.state.session = session;
     if (event === 'SIGNED_OUT') {

@@ -1,7 +1,7 @@
 // ============================================================================
-// KONFIGURASI SUPABASE & HELPER GLOBAL
-// Ganti SUPABASE_URL dan SUPABASE_ANON_KEY dengan milik proyek Supabase kamu
-// (Ambil di Supabase Dashboard -> Project Settings -> API)
+// KONFIGURASI SUPABASE & HELPER GLOBAL (v3)
+// Ganti DEFAULT_SUPABASE_URL & DEFAULT_SUPABASE_ANON_KEY dengan milikmu
+// (Project Settings -> Data API / API di Supabase)
 // ============================================================================
 
 const DEFAULT_SUPABASE_URL = "https://GANTI-PROJECT-ID-KAMU.supabase.co";
@@ -9,12 +9,22 @@ const DEFAULT_SUPABASE_ANON_KEY = "GANTI-DENGAN-ANON-PUBLIC-KEY-KAMU";
 
 const STORAGE_BUCKET = "couple-media";
 
-// Ambil konfigurasi (mendukung override lewat localStorage jika diatur dari layar login)
+function normalizeSupabaseUrl(rawUrl) {
+  const trimmed = String(rawUrl || '').trim();
+  if (!trimmed) return '';
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.origin; // Pastikan bersih hanya https://xxxxx.supabase.co
+  } catch (_) {
+    return trimmed.replace(/\/+$/, '');
+  }
+}
+
 function getSupabaseConfig() {
   const custom = JSON.parse(localStorage.getItem('ourFutureSupabaseCfg') || '{}');
   return {
-    url: (custom.url || DEFAULT_SUPABASE_URL || '').trim(),
-    key: (custom.key || DEFAULT_SUPABASE_ANON_KEY || '').trim()
+    url: normalizeSupabaseUrl(custom.url || DEFAULT_SUPABASE_URL || ''),
+    key: String(custom.key || DEFAULT_SUPABASE_ANON_KEY || '').trim()
   };
 }
 
@@ -45,7 +55,6 @@ function initSupabaseClient() {
   return true;
 }
 
-// State Global Aplikasi
 const cachedSettings = JSON.parse(localStorage.getItem('ourFutureSettings') || '{}');
 
 window.state = {
@@ -67,9 +76,14 @@ window.state = {
     CouplePhoto: cachedSettings.CouplePhoto || '',
     FrameStyle: cachedSettings.FrameStyle || 'polaroid',
     Theme: cachedSettings.Theme || 'sakura',
-    ShowAmbient: cachedSettings.ShowAmbient !== undefined ? cachedSettings.ShowAmbient : 'true'
+    ShowAmbient: cachedSettings.ShowAmbient !== undefined ? cachedSettings.ShowAmbient : 'true',
+    Mood1: cachedSettings.Mood1 || '🥰 Bahagia',
+    Mood2: cachedSettings.Mood2 || '💖 Semangat',
+    LastPoke: cachedSettings.LastPoke || '',
+    CountdownTitle: cachedSettings.CountdownTitle || '',
+    CountdownDate: cachedSettings.CountdownDate || ''
   },
-  mediaCache: {}, // path -> { url, expiresAt }
+  mediaCache: {},
   currentTab: 'home',
   financeSubTab: 'targets',
   placeStatusFilter: 'all',
@@ -78,13 +92,23 @@ window.state = {
   pinUnlocked: false
 };
 
-// Daftar 5 Tema Pilihan
 window.THEMES = [
-  { id: 'sakura', name: 'Blush Sakura', emoji: '🌸', colors: ['#FFF7F9', '#DB2777', '#F472B6'], particles: ['💗', '🌸', '✨', '💕', '🤍'] },
+  { id: 'sakura', name: 'Blush Sakura', emoji: '🌸', colors: ['#FFF8FA', '#DB2777', '#F472B6'], particles: ['💗', '🌸', '✨', '💕', '🤍'] },
   { id: 'champagne', name: 'Champagne', emoji: '🥂', colors: ['#FDF9F5', '#B56576', '#D4A373'], particles: ['✨', '🤍', '🥂', '🌹', '💫'] },
   { id: 'matcha', name: 'Matcha Cream', emoji: '🍵', colors: ['#F8FAF5', '#5C8357', '#C68B59'], particles: ['🍃', '✨', '🌿', '🤍', '🌸'] },
-  { id: 'sky', name: 'Pastel Sky', emoji: '☁️', colors: ['#F4F9FF', '#4F7DF3', '#8B80F9'], particles: ['☁️', '✨', '💙', '🫧', '⭐'] },
-  { id: 'velvet', name: 'Velvet Night', emoji: '🌙', colors: ['#17101E', '#EC6D9A', '#F3B89A'], particles: ['✨', '🌙', '💫', '💗', '⭐'] }
+  { id: 'sky', name: 'Pastel Sky', emoji: '☁️', colors: ['#F5F9FF', '#4F7DF3', '#8B80F9'], particles: ['☁️', '✨', '💙', '🫧', '⭐'] },
+  { id: 'velvet', name: 'Velvet Night', emoji: '🌙', colors: ['#160F1D', '#EC6D9A', '#F3B89A'], particles: ['✨', '🌙', '💫', '💗', '⭐'] }
+];
+
+window.MOOD_OPTIONS = [
+  '🥰 Bahagia',
+  '💌 Kangen',
+  '💖 Semangat',
+  '🥹 Butuh Peluk',
+  '☕ Santai',
+  '🍜 Laper',
+  '😴 Ngantuk',
+  '💼 Lagi Sibuk'
 ];
 
 // ================= HELPER FUNCTIONS =================
@@ -125,6 +149,14 @@ function formatPrettyDate(dateStr) {
   return `${Number(parts[2])} ${m} ${parts[0]}`;
 }
 
+function getTimeGreeting() {
+  const h = new Date().getHours();
+  if (h < 11) return '☀️ Selamat Pagi';
+  if (h < 15) return '🌤️ Selamat Siang';
+  if (h < 18) return '🌅 Selamat Sore';
+  return '🌙 Selamat Malam';
+}
+
 function daysTogether(annivDate) {
   const clean = cleanDate(annivDate);
   if (!clean) return null;
@@ -134,6 +166,16 @@ function daysTogether(annivDate) {
   today.setHours(0, 0, 0, 0);
   const diff = Math.floor((today - start) / (1000 * 60 * 60 * 24));
   return diff >= 0 ? diff + 1 : null;
+}
+
+function daysUntil(targetDateStr) {
+  const clean = cleanDate(targetDateStr);
+  if (!clean) return null;
+  const target = new Date(clean + 'T00:00:00');
+  if (isNaN(target.getTime())) return null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
 }
 
 function getCurrentActorName() {
@@ -169,9 +211,9 @@ function applyTheme(themeId) {
   }
 }
 
-function triggerHeartBurst() {
+function triggerHeartBurst(customIcons) {
   const themeObj = window.THEMES.find(t => t.id === (window.state.settings.Theme || 'sakura')) || window.THEMES[0];
-  const icons = themeObj.particles;
+  const icons = customIcons || themeObj.particles;
   const cx = window.innerWidth / 2;
   const cy = window.innerHeight / 2;
   for (let i = 0; i < 18; i++) {
@@ -181,7 +223,7 @@ function triggerHeartBurst() {
     el.style.left = cx + 'px';
     el.style.top = cy + 'px';
     const angle = (Math.PI * 2 * i) / 18;
-    const dist = 70 + Math.random() * 90;
+    const dist = 70 + Math.random() * 95;
     el.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
     el.style.setProperty('--ty', (Math.sin(angle) * dist - 40) + 'px');
     el.style.setProperty('--rot', (Math.random() * 60 - 30) + 'deg');
@@ -270,9 +312,7 @@ async function deleteMedia(path) {
   try {
     await window.sb.storage.from(STORAGE_BUCKET).remove([path]);
     delete window.state.mediaCache[path];
-  } catch (_) {
-    // Abaikan error hapus storage agar tidak memblokir hapus record
-  }
+  } catch (_) {}
 }
 
 async function resolveMediaUrl(pathOrUrl) {
@@ -280,9 +320,7 @@ async function resolveMediaUrl(pathOrUrl) {
   if (pathOrUrl.startsWith('http') || pathOrUrl.startsWith('data:')) return pathOrUrl;
 
   const cached = window.state.mediaCache[pathOrUrl];
-  if (cached && cached.expiresAt > Date.now() + 60000) {
-    return cached.url;
-  }
+  if (cached && cached.expiresAt > Date.now() + 60000) return cached.url;
   if (!window.sb) return '';
 
   const { data, error } = await window.sb.storage

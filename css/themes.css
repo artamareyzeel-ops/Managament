@@ -1,31 +1,36 @@
 /* ============================================================================
-   OUR FUTURE — 5 ROMANTIC AESTHETIC THEMES & CORE STYLES
+   OUR FUTURE v3 — 5 ROMANTIC AESTHETIC THEMES, SCRAPBOOK & BENTO STYLES
    ============================================================================ */
 
 :root,
 [data-theme="sakura"] {
-  --bg-outer: #FBE6EE;
-  --bg-app: #FFF7F9;
-  --bg-card: rgba(255, 255, 255, 0.92);
+  --bg-outer: #F9E0EA;
+  --bg-app: #FFF8FA;
+  --dot-color: rgba(219, 39, 119, 0.08);
+  --aura-1: rgba(244, 114, 182, 0.24);
+  --aura-2: rgba(253, 186, 116, 0.18);
+  --bg-card: rgba(255, 255, 255, 0.88);
   --bg-card-solid: #FFFFFF;
   --bg-soft: #FFF0F5;
   --bg-input: #FFF5F8;
   --bg-badge: #FCE7F3;
+  --sticky-bg: linear-gradient(145deg, #FFFDF5 0%, #FFF3F7 100%);
+  --banner-grad: linear-gradient(150deg, #FFE4EE 0%, #FFF3F8 52%, #FFF9F2 100%);
   --text-main: #501B35;
   --text-strong: #831843;
-  --text-muted: #A66A84;
+  --text-muted: #9E6580;
   --accent: #DB2777;
   --accent-deep: #9D174D;
   --accent-soft: #F472B6;
   --border-color: #FBCFE8;
-  --border-subtle: rgba(244, 114, 182, 0.22);
+  --border-subtle: rgba(244, 114, 182, 0.24);
   --hero-grad: linear-gradient(135deg, #9D174D 0%, #DB2777 52%, #F472B6 100%);
-  --splash-grad: linear-gradient(180deg, #FFEBF2 0%, #FCE7F3 50%, #FFF7F9 100%);
-  --nav-bg: rgba(255, 255, 255, 0.88);
+  --splash-grad: linear-gradient(180deg, #FFEBF2 0%, #FCE7F3 50%, #FFF8FA 100%);
+  --nav-bg: rgba(255, 255, 255, 0.9);
   --shadow-accent: rgba(219, 39, 119, 0.34);
   --polaroid-bg: #FFFFFF;
   --polaroid-text: #501B35;
-  --tape-color: rgba(244, 114, 182, 0.32);
+  --tape-color: rgba(244, 114, 182, 0.34);
   --chart-1: #DB2777;
   --chart-2: #F472B6;
   --chart-3: #9D174D;
@@ -35,28 +40,33 @@
 }
 
 [data-theme="champagne"] {
-  --bg-outer: #F2E7DF;
+  --bg-outer: #EFE3DA;
   --bg-app: #FDF9F5;
-  --bg-card: rgba(255, 253, 250, 0.94);
+  --dot-color: rgba(181, 101, 118, 0.08);
+  --aura-1: rgba(212, 163, 115, 0.24);
+  --aura-2: rgba(181, 101, 118, 0.16);
+  --bg-card: rgba(255, 253, 250, 0.9);
   --bg-card-solid: #FFFDFA;
   --bg-soft: #F9EFE9;
   --bg-input: #FAF3EE;
   --bg-badge: #F6E6DF;
+  --sticky-bg: linear-gradient(145deg, #FFFDF8 0%, #FAF0E6 100%);
+  --banner-grad: linear-gradient(150deg, #F7E5DC 0%, #FBF3EC 52%, #FFF9F2 100%);
   --text-main: #4A3237;
   --text-strong: #6D3B47;
-  --text-muted: #9A767E;
+  --text-muted: #96727A;
   --accent: #B56576;
   --accent-deep: #7F414F;
   --accent-soft: #D4A373;
   --border-color: #EAD3C8;
-  --border-subtle: rgba(181, 101, 118, 0.22);
+  --border-subtle: rgba(181, 101, 118, 0.24);
   --hero-grad: linear-gradient(135deg, #7F414F 0%, #B56576 55%, #D4A373 100%);
   --splash-grad: linear-gradient(180deg, #F8ECE5 0%, #F4E3D7 50%, #FDF9F5 100%);
-  --nav-bg: rgba(255, 252, 248, 0.9);
+  --nav-bg: rgba(255, 252, 248, 0.92);
   --shadow-accent: rgba(181, 101, 118, 0.34);
   --polaroid-bg: #FFFDFA;
   --polaroid-text: #4A3237;
-  --tape-color: rgba(212, 163, 115, 0.38);
+  --tape-color: rgba(212, 163, 115, 0.4);
   --chart-1: #B56576;
   --chart-2: #D4A373;
   --chart-3: #7F414F;
@@ -66,28 +76,33 @@
 }
 
 [data-theme="matcha"] {
-  --bg-outer: #E4ECE0;
+  --bg-outer: #E1EAE0;
   --bg-app: #F8FAF5;
-  --bg-card: rgba(255, 255, 252, 0.94);
+  --dot-color: rgba(92, 131, 87, 0.08);
+  --aura-1: rgba(140, 179, 131, 0.24);
+  --aura-2: rgba(223, 176, 137, 0.18);
+  --bg-card: rgba(255, 255, 252, 0.9);
   --bg-card-solid: #FFFFFC;
   --bg-soft: #EEF4E9;
   --bg-input: #F2F7EE;
   --bg-badge: #E4F0DC;
+  --sticky-bg: linear-gradient(145deg, #FFFDF5 0%, #F1F6EB 100%);
+  --banner-grad: linear-gradient(150deg, #E3F0DC 0%, #F2F7EE 52%, #FDF8EF 100%);
   --text-main: #2F4236;
   --text-strong: #23382B;
-  --text-muted: #6C8273;
+  --text-muted: #687F70;
   --accent: #5C8357;
   --accent-deep: #3B5B39;
   --accent-soft: #96B88E;
   --border-color: #D2E3CA;
-  --border-subtle: rgba(92, 131, 87, 0.22);
+  --border-subtle: rgba(92, 131, 87, 0.24);
   --hero-grad: linear-gradient(135deg, #3B5B39 0%, #5C8357 55%, #8CB383 100%);
   --splash-grad: linear-gradient(180deg, #EBF3E6 0%, #E1EEDB 50%, #F8FAF5 100%);
-  --nav-bg: rgba(252, 254, 249, 0.9);
+  --nav-bg: rgba(252, 254, 249, 0.92);
   --shadow-accent: rgba(92, 131, 87, 0.32);
   --polaroid-bg: #FFFFFC;
   --polaroid-text: #2F4236;
-  --tape-color: rgba(198, 139, 89, 0.34);
+  --tape-color: rgba(198, 139, 89, 0.36);
   --chart-1: #5C8357;
   --chart-2: #8CB383;
   --chart-3: #C68B59;
@@ -97,28 +112,33 @@
 }
 
 [data-theme="sky"] {
-  --bg-outer: #E2EDFF;
-  --bg-app: #F4F9FF;
-  --bg-card: rgba(255, 255, 255, 0.93);
+  --bg-outer: #DFEBFF;
+  --bg-app: #F5F9FF;
+  --dot-color: rgba(79, 125, 243, 0.08);
+  --aura-1: rgba(139, 128, 249, 0.22);
+  --aura-2: rgba(56, 189, 248, 0.18);
+  --bg-card: rgba(255, 255, 255, 0.9);
   --bg-card-solid: #FFFFFF;
   --bg-soft: #EAF2FF;
   --bg-input: #EFF6FF;
   --bg-badge: #DCEBFF;
+  --sticky-bg: linear-gradient(145deg, #FFFDF8 0%, #EEF4FF 100%);
+  --banner-grad: linear-gradient(150deg, #DCEBFF 0%, #EFEAFF 52%, #F5FAFF 100%);
   --text-main: #203257;
   --text-strong: #17274A;
-  --text-muted: #697EA8;
+  --text-muted: #657BA6;
   --accent: #4F7DF3;
   --accent-deep: #3254B8;
   --accent-soft: #8B80F9;
   --border-color: #C7DCFF;
-  --border-subtle: rgba(79, 125, 243, 0.22);
+  --border-subtle: rgba(79, 125, 243, 0.24);
   --hero-grad: linear-gradient(135deg, #3254B8 0%, #4F7DF3 52%, #8B80F9 100%);
-  --splash-grad: linear-gradient(180deg, #E6F0FF 0%, #EDE9FE 55%, #F4F9FF 100%);
-  --nav-bg: rgba(255, 255, 255, 0.9);
+  --splash-grad: linear-gradient(180deg, #E6F0FF 0%, #EDE9FE 55%, #F5F9FF 100%);
+  --nav-bg: rgba(255, 255, 255, 0.92);
   --shadow-accent: rgba(79, 125, 243, 0.34);
   --polaroid-bg: #FFFFFF;
   --polaroid-text: #203257;
-  --tape-color: rgba(139, 128, 249, 0.32);
+  --tape-color: rgba(139, 128, 249, 0.34);
   --chart-1: #4F7DF3;
   --chart-2: #8B80F9;
   --chart-3: #38BDF8;
@@ -128,28 +148,33 @@
 }
 
 [data-theme="velvet"] {
-  --bg-outer: #0E0913;
-  --bg-app: #17101E;
-  --bg-card: rgba(36, 25, 46, 0.92);
+  --bg-outer: #0C0711;
+  --bg-app: #160F1D;
+  --dot-color: rgba(236, 109, 154, 0.1);
+  --aura-1: rgba(236, 109, 154, 0.18);
+  --aura-2: rgba(139, 92, 246, 0.16);
+  --bg-card: rgba(36, 25, 46, 0.88);
   --bg-card-solid: #24192E;
   --bg-soft: #2E203B;
   --bg-input: #2A1D36;
   --bg-badge: #3A2548;
+  --sticky-bg: linear-gradient(145deg, #2D1E3B 0%, #372343 100%);
+  --banner-grad: linear-gradient(150deg, #32183E 0%, #271734 55%, #1E1329 100%);
   --text-main: #F6E6F2;
   --text-strong: #FFF1F7;
   --text-muted: #BEA5C9;
   --accent: #EC6D9A;
   --accent-deep: #B83B6D;
   --accent-soft: #F3B89A;
-  --border-color: #442E54;
-  --border-subtle: rgba(236, 109, 154, 0.26);
+  --border-color: #462F57;
+  --border-subtle: rgba(236, 109, 154, 0.28);
   --hero-grad: linear-gradient(135deg, #531D42 0%, #9E2E61 55%, #D97A8F 100%);
-  --splash-grad: linear-gradient(180deg, #1E1228 0%, #2B1736 55%, #17101E 100%);
+  --splash-grad: linear-gradient(180deg, #1E1228 0%, #2B1736 55%, #160F1D 100%);
   --nav-bg: rgba(34, 23, 44, 0.92);
-  --shadow-accent: rgba(236, 109, 154, 0.32);
+  --shadow-accent: rgba(236, 109, 154, 0.34);
   --polaroid-bg: #FFF9FB;
   --polaroid-text: #3B1E32;
-  --tape-color: rgba(243, 184, 154, 0.4);
+  --tape-color: rgba(243, 184, 154, 0.42);
   --chart-1: #EC6D9A;
   --chart-2: #F3B89A;
   --chart-3: #B583E6;
@@ -158,10 +183,7 @@
   --chart-6: #818CF8;
 }
 
-/* Base Typography & Theme Bindings */
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   font-family: 'Plus Jakarta Sans', sans-serif;
@@ -171,23 +193,25 @@ body {
   transition: background-color 0.35s ease, color 0.35s ease;
 }
 
+/* Dotted Romantic Journal Paper Canvas */
 .app-shell {
   background-color: var(--bg-app);
+  background-image:
+    radial-gradient(circle at 12% 4%, var(--aura-1) 0%, transparent 40%),
+    radial-gradient(circle at 90% 18%, var(--aura-2) 0%, transparent 38%),
+    radial-gradient(var(--dot-color) 1.1px, transparent 1.1px);
+  background-size: 100% 100%, 100% 100%, 18px 18px;
   transition: background-color 0.35s ease;
 }
 
-.font-serif-romantic {
-  font-family: 'Playfair Display', serif;
-}
-
-.font-handwriting {
-  font-family: 'Caveat', cursive;
-}
+.font-serif-romantic { font-family: 'Playfair Display', serif; }
+.font-handwriting { font-family: 'Caveat', cursive; }
 
 .theme-card {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .theme-card-solid {
@@ -235,29 +259,73 @@ body {
   box-shadow: 0 10px 22px -8px var(--shadow-accent);
   transition: transform 0.15s ease, opacity 0.2s ease;
 }
-
-.btn-primary:active {
-  transform: scale(0.96);
-}
+.btn-primary:active { transform: scale(0.96); }
 
 .btn-soft {
   background: var(--bg-badge);
   color: var(--accent-deep);
   transition: transform 0.15s ease;
 }
+[data-theme="velvet"] .btn-soft { color: var(--accent-soft); }
+.btn-soft:active { transform: scale(0.96); }
 
-[data-theme="velvet"] .btn-soft {
-  color: var(--accent-soft);
+/* ================= ROMANTIC COUPLE BANNER ================= */
+.couple-hero-banner {
+  background: var(--banner-grad);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 14px 32px -16px var(--shadow-accent);
+  position: relative;
+  overflow: hidden;
 }
 
-.btn-soft:active {
-  transform: scale(0.96);
+/* ================= WASHI-TAPE LOVE NOTE STICKY ================= */
+.love-note-card {
+  background: var(--sticky-bg);
+  border: 1px dashed var(--border-color);
+  box-shadow: 0 10px 24px -14px var(--shadow-accent);
+  position: relative;
 }
 
-/* Hero Card */
+.love-note-card::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+  width: 68px;
+  height: 16px;
+  background: var(--tape-color);
+  border-radius: 3px;
+  backdrop-filter: blur(2px);
+}
+
+/* ================= TRAVEL TICKET / POSTCARD ================= */
+.travel-ticket {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  position: relative;
+  overflow: hidden;
+}
+
+.travel-ticket::before,
+.travel-ticket::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--bg-app);
+  border: 1px solid var(--border-color);
+  transform: translateY(-50%);
+}
+.travel-ticket::before { left: -8px; }
+.travel-ticket::after { right: -8px; }
+
+/* ================= SAVINGS HERO CARD ================= */
 .hero-savings-card {
   background: var(--hero-grad);
-  box-shadow: 0 16px 34px -12px var(--shadow-accent);
+  box-shadow: 0 18px 36px -12px var(--shadow-accent);
   position: relative;
   overflow: hidden;
 }
@@ -275,14 +343,13 @@ body {
   pointer-events: none;
 }
 
-/* Couple Frames */
+/* ================= COUPLE FRAMES ================= */
 .frame-circle {
   border-radius: 9999px;
   padding: 4px;
   background: var(--hero-grad);
   box-shadow: 0 12px 28px -6px var(--shadow-accent);
 }
-
 .frame-circle img,
 .frame-circle .frame-placeholder {
   border-radius: 9999px;
@@ -298,23 +365,17 @@ body {
   transform: rotate(-2.5deg);
   transition: transform 0.3s ease;
 }
-
-.frame-polaroid:hover {
-  transform: rotate(0deg) scale(1.02);
-}
-
+.frame-polaroid:hover { transform: rotate(0deg) scale(1.02); }
 .frame-polaroid img,
-.frame-polaroid .frame-placeholder {
-  border-radius: 9px;
-}
+.frame-polaroid .frame-placeholder { border-radius: 9px; }
 
-/* Scrapbook Polaroid Memory Card */
+/* ================= SCRAPBOOK POLAROID MEMORY CARD ================= */
 .polaroid-card {
   background: var(--polaroid-bg);
   color: var(--polaroid-text);
   padding: 8px 8px 14px 8px;
   border-radius: 12px;
-  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.18);
   border: 1px solid rgba(0, 0, 0, 0.05);
   position: relative;
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
@@ -333,19 +394,11 @@ body {
   backdrop-filter: blur(2px);
 }
 
-.polaroid-card:nth-child(odd) {
-  transform: rotate(-1.3deg);
-}
+.polaroid-card:nth-child(odd) { transform: rotate(-1.5deg); }
+.polaroid-card:nth-child(even) { transform: rotate(1.5deg); }
+.polaroid-card:active { transform: scale(0.97) rotate(0deg); }
 
-.polaroid-card:nth-child(even) {
-  transform: rotate(1.3deg);
-}
-
-.polaroid-card:active {
-  transform: scale(0.97) rotate(0deg);
-}
-
-/* Floating Glass Bottom Navigation */
+/* ================= FLOATING GLASS BOTTOM NAV ================= */
 .floating-nav {
   background: var(--nav-bg);
   backdrop-filter: blur(18px);
@@ -358,50 +411,31 @@ body {
   color: var(--text-muted);
   transition: color 0.2s ease, transform 0.2s ease;
 }
-
 .nav-item.active {
   color: var(--accent);
   font-weight: 700;
 }
+.nav-item.active .nav-icon { transform: translateY(-2px) scale(1.08); }
 
-.nav-item.active .nav-icon {
-  transform: translateY(-2px) scale(1.08);
-}
+.splash-bg { background: var(--splash-grad); }
 
-/* Splash background */
-.splash-bg {
-  background: var(--splash-grad);
-}
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 999px; }
 
-/* Custom thin scrollbar */
-::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--border-color);
-  border-radius: 999px;
-}
-
-/* Pill Tabs */
 .pill-tab {
   color: var(--text-muted);
   transition: all 0.2s ease;
 }
-
 .pill-tab.active {
   background: var(--bg-card-solid);
   color: var(--accent);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
-/* Theme Swatch Selector */
 .theme-swatch {
   border: 2px solid transparent;
   transition: transform 0.18s ease, border-color 0.18s ease;
 }
-
 .theme-swatch.selected {
   border-color: var(--accent);
   transform: scale(1.04);

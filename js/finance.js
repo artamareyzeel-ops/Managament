@@ -20,10 +20,10 @@ function getMonthlyEstimate(targetNominal, terkumpul, deadline) {
 
 function switchFinanceSubTab(sub) {
   window.state.financeSubTab = sub;
-  document.getElementById('financeSubTargets').classList.toggle('hidden', sub !== 'targets');
-  document.getElementById('financeSubReport').classList.toggle('hidden', sub !== 'report');
-  document.getElementById('btnSubTargets').classList.toggle('active', sub === 'targets');
-  document.getElementById('btnSubReport').classList.toggle('active', sub === 'report');
+  document.getElementById('financeSubTargets')?.classList.toggle('hidden', sub !== 'targets');
+  document.getElementById('financeSubReport')?.classList.toggle('hidden', sub !== 'report');
+  document.getElementById('btnSubTargets')?.classList.toggle('active', sub === 'targets');
+  document.getElementById('btnSubReport')?.classList.toggle('active', sub === 'report');
   if (sub === 'report') renderHistoryAndChart();
 }
 
@@ -31,23 +31,28 @@ function renderFinance() {
   const s = window.state.settings;
   const p1 = s.Partner1 || 'Aku';
   const p2 = s.Partner2 || 'Kamu';
-  const targets = window.state.targets;
-  const transaksi = window.state.transaksi;
+  const targets = window.state.targets || [];
+  const transaksi = window.state.transaksi || [];
 
   const totalSaved = targets.reduce((acc, t) => acc + Number(t.terkumpul || 0), 0);
+  const totalGoal = targets.reduce((acc, t) => acc + Number(t.target_nominal || 0), 0);
+  const overallPct = totalGoal > 0 ? Math.min(100, Math.round((totalSaved / totalGoal) * 100)) : 0;
+
   const masukSum = transaksi.filter(t => t.tipe === 'MASUK').reduce((a, b) => a + Number(b.nominal), 0);
   const nabungSum = transaksi.filter(t => t.tipe === 'NABUNG').reduce((a, b) => a + Number(b.nominal), 0);
   const keluarSum = transaksi.filter(t => t.tipe === 'KELUAR').reduce((a, b) => a + Number(b.nominal), 0);
 
-  // Update Home & Finance Summary
   const setText = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
   setText('homeTotalTabungan', formatRp(totalSaved));
+  setText('homeOverallGoalLabel', totalGoal > 0 ? `${overallPct}% dari total ${formatRp(totalGoal)}` : 'Yuk mulai buat target impian pertama!');
+  const overallBar = document.getElementById('homeOverallBar');
+  if (overallBar) overallBar.style.width = `${overallPct}%`;
+
   setText('totalTabungan', formatRp(totalSaved));
   setText('statMasuk', '+ ' + formatRp(masukSum));
   setText('statNabung', formatRp(nabungSum));
   setText('statKeluar', '- ' + formatRp(keluarSum));
 
-  // Populate dropdown "Oleh Siapa?"
   const txOlehEl = document.getElementById('txOleh');
   if (txOlehEl) {
     txOlehEl.innerHTML = `
@@ -58,7 +63,6 @@ function renderFinance() {
     txOlehEl.value = getCurrentActorName();
   }
 
-  // Render Target Cards
   const renderTargetCard = (t, showActions) => {
     const pct = Math.min(100, Math.round((Number(t.terkumpul) / Number(t.target_nominal)) * 100)) || 0;
     const txTarget = transaksi.filter(tx => tx.tipe === 'NABUNG' && tx.target_id === t.id);
@@ -69,19 +73,22 @@ function renderFinance() {
     const safeId = escapeHtml(t.id);
 
     return `
-      <div class="theme-card p-4 rounded-2xl shadow-sm transition hover:shadow-md">
-        <div class="flex justify-between items-center mb-2">
+      <div class="theme-card p-4 rounded-3xl shadow-sm transition hover:shadow-md">
+        <div class="flex justify-between items-center mb-2.5 gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-10 h-10 rounded-xl theme-soft flex items-center justify-center text-lg shrink-0">${escapeHtml(t.ikon || '💖')}</span>
+            <span class="w-11 h-11 rounded-2xl theme-soft flex items-center justify-center text-xl shrink-0">${escapeHtml(t.ikon || '💖')}</span>
             <div class="min-w-0">
               <h4 class="text-sm font-bold text-strong truncate">${escapeHtml(t.nama)}</h4>
               <p class="text-[11px] text-muted">Target: ${formatRp(t.target_nominal)}</p>
             </div>
           </div>
-          <span class="text-xs font-bold theme-badge px-2.5 py-1 rounded-full shrink-0">${pct}%</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-xs font-bold theme-badge px-2.5 py-1 rounded-full">${pct}%</span>
+            ${!showActions ? `<button onclick="openTxModal('NABUNG', '${safeId}')" class="text-[11px] btn-primary px-2.5 py-1 rounded-full font-bold">+ Setor</button>` : ''}
+          </div>
         </div>
 
-        <div class="w-full h-2.5 theme-soft rounded-full overflow-hidden mt-3">
+        <div class="w-full h-2.5 theme-soft rounded-full overflow-hidden">
           <div class="progress-fill h-full rounded-full" style="width: ${pct}%; background: var(--hero-grad);"></div>
         </div>
 
@@ -108,17 +115,20 @@ function renderFinance() {
 
   const homeList = document.getElementById('homeTargetsList');
   if (homeList) {
-    homeList.innerHTML = targets.slice(0, 2).map(t => renderTargetCard(t, false)).join('') ||
-      '<div class="theme-card p-4 rounded-2xl text-center text-xs text-muted">Belum ada target tabungan. Yuk buat impian pertama kita! ✨</div>';
+    homeList.innerHTML = targets.slice(0, 2).map(t => renderTargetCard(t, false)).join('') || `
+      <div onclick="openTargetModal()" class="theme-card p-5 rounded-3xl text-center space-y-1.5 cursor-pointer border-dashed border-2 border-theme active:scale-[0.98] transition">
+        <div class="text-2xl">💍✨</div>
+        <p class="text-xs font-bold text-strong">Belum ada target tabungan</p>
+        <p class="text-[11px] text-muted">Ketuk di sini untuk buat impian pertama kita!</p>
+      </div>`;
   }
 
   const allList = document.getElementById('allTargetsList');
   if (allList) {
     allList.innerHTML = targets.map(t => renderTargetCard(t, true)).join('') ||
-      '<div class="theme-card p-6 rounded-2xl text-center text-xs text-muted">Klik <b>+ Target Baru</b> untuk memulai rencana masa depan kita.</div>';
+      '<div class="theme-card p-6 rounded-3xl text-center text-xs text-muted">Klik <b>+ Target</b> untuk memulai rencana masa depan kita.</div>';
   }
 
-  // Dropdown target untuk Nabung & Sumber Dana Keluar
   const txTargetId = document.getElementById('txTargetId');
   if (txTargetId) {
     txTargetId.innerHTML = targets.length
@@ -142,8 +152,8 @@ function getFilteredTransactions() {
   const monthInput = document.getElementById('filterMonth');
   const selectedMonth = monthInput ? monthInput.value : '';
   return selectedMonth
-    ? window.state.transaksi.filter(tx => cleanDate(tx.tanggal).startsWith(selectedMonth))
-    : window.state.transaksi;
+    ? (window.state.transaksi || []).filter(tx => cleanDate(tx.tanggal).startsWith(selectedMonth))
+    : (window.state.transaksi || []);
 }
 
 function resetMonthFilter() {
@@ -198,7 +208,6 @@ function renderHistoryAndChart() {
     }).join('') || '<div class="theme-card p-6 rounded-2xl text-center text-xs text-muted">Belum ada transaksi di periode ini.</div>';
   }
 
-  // Chart Pengeluaran
   const expenses = filtered.filter(t => t.tipe === 'KELUAR');
   const canvas = document.getElementById('expenseChart');
   const emptyMsg = document.getElementById('emptyChartMsg');
@@ -222,6 +231,7 @@ function renderHistoryAndChart() {
   const labelColor = styles.getPropertyValue('--text-main').trim() || '#501B35';
 
   if (expenseChart) expenseChart.destroy();
+  if (typeof Chart === 'undefined') return;
   expenseChart = new Chart(canvas, {
     type: 'doughnut',
     data: {
@@ -253,13 +263,13 @@ function renderHistoryAndChart() {
 function exportCSV() {
   const data = getFilteredTransactions();
   if (!data.length) return showToast('Tidak ada data untuk diekspor');
-  let csv = 'Tanggal,Tipe,Kategori,SumberTarget,Nominal,Oleh,Catatan\n';
+  const lines = ['Tanggal,Tipe,Kategori,SumberTarget,Nominal,Oleh,Catatan'];
   data.forEach(tx => {
     const note = String(tx.catatan || '').replace(/"/g, '""');
     const srcTarget = tx.target_id ? (window.state.targets.find(t => t.id === tx.target_id)?.nama || tx.target_id) : '-';
-    csv += `${cleanDate(tx.tanggal)},${tx.tipe},"${tx.kategori}","${srcTarget}",${tx.nominal},"${tx.oleh}","${note}"\n`;
+    lines.push(`${cleanDate(tx.tanggal)},${tx.tipe},"${tx.kategori}","${srcTarget}",${tx.nominal},"${tx.oleh}","${note}"`);
   });
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   const period = document.getElementById('filterMonth')?.value || 'Semua';
@@ -688,21 +698,24 @@ function closeWaModal() {
 function sendLastTxWA(fromAppreciation = false) {
   if (!lastSavedTx) return;
   const title = window.state.settings.AppTitle || 'Our Future';
-  let msg = '';
+  const lines = [];
   if (lastSavedTx.tipe === 'NABUNG') {
     const target = window.state.targets.find(t => t.id === lastSavedTx.target_id);
     const pct = target ? Math.min(100, Math.round((Number(target.terkumpul) / Number(target.target_nominal)) * 100)) : 0;
     const sisa = target ? Math.max(0, Number(target.target_nominal) - Number(target.terkumpul)) : 0;
-    msg = `💖 *Update ${title}*\nAlhamdulillah, *${lastSavedTx.oleh}* baru saja nabung *${formatRp(lastSavedTx.nominal)}* ke target *${lastSavedTx.kategori}* ✨\n📊 Progress sekarang: *${pct}%*` +
-      (sisa > 0 ? ` (Kurang ${formatRp(sisa)} lagi!)` : ` (🎉 Target Tercapai!)`);
+    lines.push(`💖 *Update ${title}*`);
+    lines.push(`Alhamdulillah, *${lastSavedTx.oleh}* baru saja nabung *${formatRp(lastSavedTx.nominal)}* ke target *${lastSavedTx.kategori}* ✨`);
+    lines.push(`📊 Progress sekarang: *${pct}%*` + (sisa > 0 ? ` (Kurang ${formatRp(sisa)} lagi!)` : ' (🎉 Target Tercapai!)'));
   } else if (lastSavedTx.tipe === 'MASUK') {
-    msg = `💵 *Pemasukan Tercatat*\n*${lastSavedTx.oleh}* baru mencatat pemasukan *${formatRp(lastSavedTx.nominal)}* (${lastSavedTx.kategori}).`;
+    lines.push('💵 *Pemasukan Tercatat*');
+    lines.push(`*${lastSavedTx.oleh}* baru mencatat pemasukan *${formatRp(lastSavedTx.nominal)}* (${lastSavedTx.kategori}).`);
   } else {
-    msg = `💸 *Catatan Pengeluaran*\n*${lastSavedTx.oleh}* baru mencatat pengeluaran *${formatRp(lastSavedTx.nominal)}* untuk *${lastSavedTx.kategori}*.`;
-    if (lastSavedTx.sumberDanaNama) msg += `\n🏦 Diambil dari: *${lastSavedTx.sumberDanaNama}*`;
+    lines.push('💸 *Catatan Pengeluaran*');
+    lines.push(`*${lastSavedTx.oleh}* baru mencatat pengeluaran *${formatRp(lastSavedTx.nominal)}* untuk *${lastSavedTx.kategori}*.`);
+    if (lastSavedTx.sumberDanaNama) lines.push(`🏦 Diambil dari: *${lastSavedTx.sumberDanaNama}*`);
   }
-  if (lastSavedTx.catatan) msg += `\n📝 Catatan: ${lastSavedTx.catatan}`;
-  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+  if (lastSavedTx.catatan) lines.push(`📝 Catatan: ${lastSavedTx.catatan}`);
+  window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
   if (fromAppreciation) closeAppreciationModal();
   else closeWaModal();
 }
@@ -710,10 +723,15 @@ function sendLastTxWA(fromAppreciation = false) {
 function shareSummaryWA() {
   const title = window.state.settings.AppTitle || 'Our Future';
   const totalSaved = window.state.targets.reduce((acc, t) => acc + Number(t.terkumpul || 0), 0);
-  let msg = `👩‍❤️‍👨 *Rekap ${title} Kita*\n💰 Total Tabungan: *${formatRp(totalSaved)}*\n\n*Progress Target:*\n`;
+  const lines = [
+    `👩‍❤️‍👨 *Rekap ${title} Kita*`,
+    `💰 Total Tabungan: *${formatRp(totalSaved)}*`,
+    '',
+    '*Progress Target:*'
+  ];
   window.state.targets.forEach(t => {
     const pct = Math.min(100, Math.round((Number(t.terkumpul) / Number(t.target_nominal)) * 100)) || 0;
-    msg += `${t.ikon || '💖'} ${t.nama}: ${formatRp(t.terkumpul)} / ${formatRp(t.target_nominal)} (*${pct}%*)\n`;
+    lines.push(`${t.ikon || '💖'} ${t.nama}: ${formatRp(t.terkumpul)} / ${formatRp(t.target_nominal)} (*${pct}%*)`);
   });
-  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+  window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
 }
