@@ -75,6 +75,78 @@
   --chart-6: #818CF8;
 }
 
+[data-theme="kuromi"] {
+  --bg-outer: #0D0811;
+  --bg-app: #150E1C;
+  --dot-color: rgba(255, 126, 182, 0.11);
+  --aura-1: rgba(255, 126, 182, 0.22);
+  --aura-2: rgba(244, 114, 182, 0.16);
+  --bg-card: rgba(41, 25, 52, 0.9);
+  --bg-card-solid: #281833;
+  --bg-soft: #331F40;
+  --bg-input: #2E1B3B;
+  --bg-badge: #442554;
+  --sticky-bg: linear-gradient(145deg, #321D3E 0%, #3E224B 100%);
+  --banner-grad: linear-gradient(150deg, #3A1B47 0%, #271533 55%, #1B1024 100%);
+  --text-main: #FFEBF5;
+  --text-strong: #FFF6FB;
+  --text-muted: #D5A8C4;
+  --accent: #FF7EB6;
+  --accent-deep: #C2256B;
+  --accent-soft: #FFC2DC;
+  --border-color: #563269;
+  --border-subtle: rgba(255, 126, 182, 0.3);
+  --hero-grad: linear-gradient(135deg, #6B1743 0%, #D63384 54%, #FF7EB6 100%);
+  --splash-grad: linear-gradient(180deg, #251330 0%, #351A44 55%, #150E1C 100%);
+  --nav-bg: rgba(38, 23, 49, 0.93);
+  --shadow-accent: rgba(255, 126, 182, 0.34);
+  --polaroid-bg: #FFF9FC;
+  --polaroid-text: #451932;
+  --tape-color: rgba(255, 126, 182, 0.45);
+  --chart-1: #FF7EB6;
+  --chart-2: #FFC2DC;
+  --chart-3: #E84393;
+  --chart-4: #F472B6;
+  --chart-5: #FBCFE8;
+  --chart-6: #C084FC;
+}
+
+[data-theme="berry"] {
+  --bg-outer: #11070C;
+  --bg-app: #1B0D14;
+  --dot-color: rgba(255, 107, 157, 0.11);
+  --aura-1: rgba(255, 107, 157, 0.22);
+  --aura-2: rgba(255, 182, 213, 0.16);
+  --bg-card: rgba(48, 22, 34, 0.9);
+  --bg-card-solid: #301522;
+  --bg-soft: #3D1B2C;
+  --bg-input: #361827;
+  --bg-badge: #502239;
+  --sticky-bg: linear-gradient(145deg, #3B192A 0%, #481E33 100%);
+  --banner-grad: linear-gradient(150deg, #47182E 0%, #2F1321 55%, #200D17 100%);
+  --text-main: #FFE8F1;
+  --text-strong: #FFF5F9;
+  --text-muted: #D8A2B8;
+  --accent: #FF6B9D;
+  --accent-deep: #B81D56;
+  --accent-soft: #FFD1E3;
+  --border-color: #632B47;
+  --border-subtle: rgba(255, 107, 157, 0.3);
+  --hero-grad: linear-gradient(135deg, #6E1336 0%, #D92B6B 54%, #FF6B9D 100%);
+  --splash-grad: linear-gradient(180deg, #2C121F 0%, #3E182B 55%, #1B0D14 100%);
+  --nav-bg: rgba(46, 20, 32, 0.93);
+  --shadow-accent: rgba(255, 107, 157, 0.34);
+  --polaroid-bg: #FFF9FB;
+  --polaroid-text: #46172B;
+  --tape-color: rgba(255, 182, 213, 0.46);
+  --chart-1: #FF6B9D;
+  --chart-2: #FFD1E3;
+  --chart-3: #F43F5E;
+  --chart-4: #FB7185;
+  --chart-5: #FDA4AF;
+  --chart-6: #F9A8D4;
+}
+
 [data-theme="midnight"] {
   --bg-outer: #060913;
   --bg-app: #0E1528;
@@ -988,8 +1060,8 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(1.06);
-  transition: filter 0.35s ease, opacity 0.45s ease;
+  transform: scale(1.04);
+  opacity: 1;
 }
 
 .pin-blur-none { filter: blur(0px) brightness(0.95); }
@@ -1462,6 +1534,30 @@ body {
   background:
     radial-gradient(circle at 85% 18%, rgba(249, 168, 212, 0.2) 0%, transparent 46%),
     linear-gradient(135deg, #15121B 0%, #443423 52%, #9B743A 100%);
+}
+
+[data-theme="kuromi"] .couple-vault-card {
+  background:
+    radial-gradient(circle at 85% 18%, rgba(255, 194, 220, 0.28) 0%, transparent 46%),
+    linear-gradient(135deg, #210F2E 0%, #7A1E56 52%, #E85D9A 100%);
+}
+
+[data-theme="berry"] .couple-vault-card {
+  background:
+    radial-gradient(circle at 85% 18%, rgba(255, 209, 227, 0.28) 0%, transparent 46%),
+    linear-gradient(135deg, #260E1B 0%, #821A46 52%, #F05288 100%);
+}
+
+[data-theme="kuromi"] .couple-vault-card {
+  background:
+    radial-gradient(circle at 85% 18%, rgba(255, 194, 220, 0.28) 0%, transparent 46%),
+    linear-gradient(135deg, #210F2E 0%, #7A1E56 52%, #E85D9A 100%);
+}
+
+[data-theme="berry"] .couple-vault-card {
+  background:
+    radial-gradient(circle at 85% 18%, rgba(255, 209, 227, 0.28) 0%, transparent 46%),
+    linear-gradient(135deg, #260E1B 0%, #821A46 52%, #F05288 100%);
 }
 
 .couple-vault-card::after {
@@ -2505,4 +2601,121 @@ body {
 
 [data-mode="dark"] .fab-float-btn {
   border-color: rgba(255, 255, 255, 0.24);
+}
+
+
+/* ================= V15: HOME POLAROID STRIP, ACTIVITY BELL & WISHLIST NOTEBOOK PAPER ================= */
+
+/* 1. Horizontal Polaroid Strip right under Hero Banner (Opsi A) */
+.home-polaroid-strip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 10px 4px 8px;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+
+.home-mini-polaroid {
+  width: 118px;
+  flex-shrink: 0;
+  scroll-snap-align: start;
+  background: var(--polaroid-bg);
+  color: var(--polaroid-text);
+  padding: 6px 6px 10px 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.25);
+  position: relative;
+  transition: transform 0.16s ease;
+}
+
+.home-mini-polaroid::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+  width: 34px;
+  height: 11px;
+  background: var(--tape-color);
+  border-radius: 2px;
+}
+
+.home-mini-polaroid:active {
+  transform: scale(0.95);
+}
+
+/* 2. Activity Bell Badge in Header */
+.activity-bell-badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 9999px;
+  background: #F43F5E;
+  color: #FFFFFF;
+  font-size: 9px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--bg-app);
+  box-shadow: 0 2px 6px rgba(244, 63, 94, 0.45);
+}
+
+/* 3. Wishlist Notebook Paper Card Style (Ruled lines + punch holes) */
+.wishlist-note-card {
+  position: relative;
+  border-radius: 1.25rem;
+  padding: 12px 14px 12px 24px;
+  background-color: var(--bg-card-solid);
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 23px,
+      var(--border-subtle) 23px,
+      var(--border-subtle) 24px
+    );
+  border: 1px solid var(--border-color);
+  box-shadow: 0 8px 20px -14px var(--shadow-accent);
+  overflow: hidden;
+  transition: transform 0.16s ease, opacity 0.2s ease;
+}
+
+/* Spiral / binder punch holes on left margin */
+.wishlist-note-card::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 10px;
+  bottom: 10px;
+  width: 7px;
+  background-image: radial-gradient(circle, var(--bg-app) 3px, transparent 3.4px);
+  background-size: 7px 18px;
+  pointer-events: none;
+}
+
+.wishlist-note-card.prio-high {
+  border-left: 4px solid #F43F5E;
+}
+
+.wishlist-note-card.prio-medium {
+  border-left: 4px solid var(--accent);
+}
+
+.wishlist-note-card.prio-low {
+  border-left: 4px solid #A78BFA;
+}
+
+.wishlist-note-card.is-done {
+  opacity: 0.72;
+}
+
+.wishlist-note-card.is-done .wishlist-title {
+  text-decoration: line-through;
+  opacity: 0.72;
 }

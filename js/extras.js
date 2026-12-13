@@ -225,6 +225,7 @@ async function saveOurSong(e) {
   const url = document.getElementById('songUrlInput').value.trim();
   try {
     await upsertSettingsKeys({ SongTitle: title, SongArtist: artist, SongUrl: url });
+    if (typeof recordCoupleActivity === 'function') await recordCoupleActivity('song', `memasang lagu "${title}"`);
     isVinylSpinning = true;
     closeSongModal();
     renderVinylWidget();
@@ -403,6 +404,7 @@ async function saveNewCapsule(e) {
     });
 
     await upsertSettingsKeys({ TimeCapsules: JSON.stringify(capsules) });
+    if (typeof recordCoupleActivity === 'function') await recordCoupleActivity('capsule', `menyegel kapsul waktu "${title}"`);
     closeCapsuleCreateModal();
     renderCapsulesList();
     renderCapsuleHomeSummary();
@@ -798,6 +800,7 @@ async function addCalendarEvent(e) {
       author: getCurrentActorName()
     });
     await upsertSettingsKeys({ CalendarEvents: JSON.stringify(events) });
+    if (typeof recordCoupleActivity === 'function') await recordCoupleActivity('calendar', `menambah jadwal "${title}"`);
     if (titleEl) titleEl.value = '';
     renderCalendarModal();
     renderCalendarHomeSummary();
@@ -831,6 +834,7 @@ function renderHomeExtras() {
   renderCalendarHomeSummary();
   renderWishlistPage();
   renderHomeSpotlightUI();
+  renderActivityBell();
 }
 
 
@@ -1179,6 +1183,7 @@ let homeSpotlightTab = 'wishlist'; // 'wishlist' | 'targets' | 'places' | 'memor
 function switchHomeSpotlight(sub) {
   homeSpotlightTab = sub;
   renderHomeSpotlightUI();
+  renderActivityBell();
 }
 
 function goHomeSpotlightTab() {
@@ -1239,7 +1244,7 @@ function renderHomePriorityWishlist() {
     const prioMeta = WISHLIST_PRIORITIES[item.priority] || WISHLIST_PRIORITIES.medium;
     const safeId = escapeHtml(item.id);
     return `
-      <div class="wishlist-card ${prioMeta.cardCls} flex items-center gap-3">
+      <div class="wishlist-note-card ${prioMeta.cardCls} flex items-center gap-3">
         <button type="button" onclick="toggleWishlistDone('${safeId}')" class="wishlist-check-btn" title="Tandai Terwujud"></button>
         <div onclick="switchTab('wishlist')" class="flex-1 min-w-0 cursor-pointer space-y-0.5">
           <div class="flex items-center gap-1.5">
@@ -1374,7 +1379,7 @@ function renderWishlistPage() {
         const isHighlighted = wlPickedRandomId === item.id;
 
         return `
-          <div class="wishlist-card ${prioMeta.cardCls} ${item.done ? 'is-done' : ''} ${isHighlighted ? 'ring-2 ring-pink-500' : ''} space-y-2">
+          <div class="wishlist-note-card ${prioMeta.cardCls} ${item.done ? 'is-done' : ''} ${isHighlighted ? 'ring-2 ring-pink-500' : ''} space-y-2">
             <div class="flex items-start gap-3">
               <button type="button" onclick="toggleWishlistDone('${safeId}')"
                 class="wishlist-check-btn ${item.done ? 'checked' : ''} mt-0.5" title="${item.done ? 'Tandai Belum' : 'Tandai Terwujud'}">
@@ -1500,6 +1505,7 @@ async function saveWishlistItem(e) {
     }
 
     await upsertSettingsKeys({ CoupleWishlist: JSON.stringify(list) });
+    if (typeof recordCoupleActivity === 'function') await recordCoupleActivity('wishlist', `${editId ? 'mengubah' : 'menambah'} wishlist "${title}"`);
     closeWishlistFormModal();
     renderWishlistModal();
     renderWishlistHomeSummary();
@@ -1523,6 +1529,7 @@ async function toggleWishlistDone(id) {
 
   try {
     await upsertSettingsKeys({ CoupleWishlist: JSON.stringify(list) });
+    if (typeof recordCoupleActivity === 'function') await recordCoupleActivity('wishlist', `${item.done ? 'mencentang terwujud' : 'membuka centang'} wishlist "${item.title}"`);
     renderWishlistModal();
     renderWishlistHomeSummary();
     if (item.done) {
@@ -1588,4 +1595,162 @@ function shareWishlistItemWA(id) {
   if (item.link) lines.push(`🔗 Link: ${item.link}`);
   lines.push(item.done ? '✅ Status: Sudah terwujud! 🎉' : '💖 Yuk kita wujudkan bareng!');
   window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
+}
+
+
+
+// ============================================================================
+// 8. PELACAK INTERAKSI PASANGAN (ACTIVITY BELL & LAST SEEN v15)
+// ============================================================================
+
+const ACTIVITY_LAST_SEEN_KEY = 'ourFutureLastSeenMap';
+const ACTIVITY_SEEN_AT_KEY = 'ourFutureBellLastOpenedAt';
+
+function parseActivityLog() {
+  try {
+    const arr = JSON.parse(window.state.settings.CoupleActivityLog || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function formatRelativeTimeId(isoStr) {
+  if (!isoStr) return 'belum tercatat';
+  const diffSec = Math.max(0, Math.floor((Date.now() - new Date(isoStr).getTime()) / 1000));
+  if (diffSec < 60) return 'baru saja';
+  const mins = Math.floor(diffSec / 60);
+  if (mins < 60) return `${mins} mnt lalu`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs} jam lalu`;
+  const days = Math.floor(hrs / 24);
+  return `${days} hr lalu`;
+}
+
+async function recordCoupleActivity(type, text) {
+  try {
+    const actor = getCurrentActorName();
+    const nowIso = new Date().toISOString();
+    const current = parseActivityLog();
+    const entry = {
+      id: 'act-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+      actor,
+      type: type || 'info',
+      text: String(text || '').slice(0, 120),
+      at: nowIso
+    };
+    const next = [entry, ...current].slice(0, 25);
+
+    // Update local last-seen for current actor as well
+    const seenMap = JSON.parse(localStorage.getItem(ACTIVITY_LAST_SEEN_KEY) || '{}');
+    seenMap[actor] = nowIso;
+    localStorage.setItem(ACTIVITY_LAST_SEEN_KEY, JSON.stringify(seenMap));
+
+    await upsertSettingsKeys({ CoupleActivityLog: JSON.stringify(next) });
+    renderActivityBell();
+  } catch (_) {}
+}
+
+function getPartnerLastSeenText() {
+  const s = window.state.settings || {};
+  const me = getCurrentActorName();
+  const partner = me === (s.Partner1 || 'Aku') ? (s.Partner2 || 'Kamu') : (s.Partner1 || 'Aku');
+  const log = parseActivityLog();
+  const partnerAct = log.find(x => x.actor === partner);
+  const seenMap = JSON.parse(localStorage.getItem(ACTIVITY_LAST_SEEN_KEY) || '{}');
+  const latestIso = partnerAct?.at || seenMap[partner] || '';
+
+  if (!latestIso) {
+    return { partner, label: `Terakhir mampir ${partner}: belum ada aktivitas baru`, short: '' };
+  }
+  const rel = formatRelativeTimeId(latestIso);
+  return {
+    partner,
+    label: `${partner} aktif ${rel}${partnerAct?.text ? ` • ${partnerAct.text}` : ''}`,
+    short: `✨ ${partner} aktif ${rel}`
+  };
+}
+
+function renderActivityBell() {
+  const badgeEl = document.getElementById('activityBellBadge');
+  const log = parseActivityLog();
+  const me = getCurrentActorName();
+  const lastOpened = Number(localStorage.getItem(ACTIVITY_SEEN_AT_KEY) || '0');
+
+  const unreadCount = log.filter(item => {
+    if (!item || item.actor === me) return false;
+    const ts = new Date(item.at || 0).getTime();
+    return ts > lastOpened;
+  }).length;
+
+  if (badgeEl) {
+    if (unreadCount > 0) {
+      badgeEl.innerText = unreadCount > 9 ? '9+' : String(unreadCount);
+      badgeEl.classList.remove('hidden');
+    } else {
+      badgeEl.classList.add('hidden');
+    }
+  }
+
+  const partnerStatusEl = document.getElementById('homePartnerStatusPill');
+  if (partnerStatusEl) {
+    const info = getPartnerLastSeenText();
+    if (info.short) {
+      partnerStatusEl.innerText = info.short;
+      partnerStatusEl.classList.remove('hidden');
+    } else {
+      partnerStatusEl.classList.add('hidden');
+    }
+  }
+}
+
+function openActivityModal() {
+  localStorage.setItem(ACTIVITY_SEEN_AT_KEY, String(Date.now()));
+  renderActivityBell();
+
+  const seenInfo = getPartnerLastSeenText();
+  const statusBox = document.getElementById('activityPartnerStatusBox');
+  if (statusBox) {
+    statusBox.innerText = `💕 ${seenInfo.label}`;
+  }
+
+  const listEl = document.getElementById('activityFeedList');
+  const log = parseActivityLog();
+  const typeIconMap = {
+    mood: '🥰',
+    hug: '🤗',
+    note: '💌',
+    song: '🎵',
+    capsule: '⏳',
+    calendar: '📅',
+    wishlist: '🛍️'
+  };
+
+  if (listEl) {
+    if (!log.length) {
+      listEl.innerHTML = '<div class="theme-soft p-5 rounded-2xl text-center text-xs text-muted">Belum ada catatan aktivitas terbaru. Setiap mood, peluk, wishlist, atau jadwal akan muncul di sini!</div>';
+    } else {
+      listEl.innerHTML = log.map(item => {
+        const ic = typeIconMap[item.type] || '💖';
+        return `
+          <div class="theme-soft p-3 rounded-2xl flex items-start gap-2.5">
+            <span class="w-8 h-8 rounded-xl theme-badge flex items-center justify-center text-sm shrink-0">${ic}</span>
+            <div class="flex-1 min-w-0">
+              <p class="text-xs text-strong leading-snug"><b class="text-accent">${escapeHtml(item.actor || 'Pasangan')}</b> ${escapeHtml(item.text || '')}</p>
+              <p class="text-[10px] text-muted mt-0.5">${formatRelativeTimeId(item.at)}</p>
+            </div>
+          </div>`;
+      }).join('');
+    }
+  }
+
+  const m = document.getElementById('activityModal');
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+}
+
+function closeActivityModal() {
+  const m = document.getElementById('activityModal');
+  m.classList.add('hidden');
+  m.classList.remove('flex');
 }

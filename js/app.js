@@ -231,16 +231,17 @@ function showPinScreen() {
   currentPin = '';
   updatePinDots();
   updatePinClock();
-  applyPinWallpaper();
-
-  clearInterval(pinClockInterval);
-  pinClockInterval = setInterval(updatePinClock, 15000);
 
   const screen = document.getElementById('pinScreen');
   screen.style.opacity = '1';
   screen.style.transform = 'scale(1)';
   screen.classList.remove('hidden');
   screen.classList.add('flex');
+
+  applyPinWallpaper();
+
+  clearInterval(pinClockInterval);
+  pinClockInterval = setInterval(updatePinClock, 15000);
 }
 
 function hidePinScreen() {
@@ -477,6 +478,7 @@ async function selectMood(moodText) {
   closeMoodModal();
   try {
     await upsertSettingsKeys({ [editingMoodSlot]: moodText });
+    if (typeof recordCoupleActivity === 'function') await recordCoupleActivity('mood', `mengganti mood ke ${moodText}`);
     applyBrandingAndHero();
     if (typeof renderHomeExtras === 'function') renderHomeExtras();
     showToast(`Mood diperbarui: ${moodText}`);
@@ -501,6 +503,7 @@ async function sendCoupleHug() {
   triggerHeartBurst(['🤗', '💖', '💌', '✨', '💕']);
   try {
     await upsertSettingsKeys({ LastPoke: chosen });
+    if (typeof recordCoupleActivity === 'function') await recordCoupleActivity('hug', chosen.replace(/ • \d{2}:\d{2}$/, ''));
     applyBrandingAndHero();
     showToast(`${chosen} 💖`);
   } catch (err) {
@@ -539,6 +542,7 @@ async function saveQuickNote(e) {
     if (typeof tempQuickTape !== 'undefined') updates.TapeStyle = tempQuickTape;
     if (typeof tempQuickSticker !== 'undefined') updates.NoteSticker = tempQuickSticker;
     await upsertSettingsKeys(updates);
+    if (typeof recordCoupleActivity === 'function') await recordCoupleActivity('note', 'memperbarui Love Note & washi tape');
     closeQuickNoteModal();
     applyBrandingAndHero();
     if (typeof renderHomeExtras === 'function') renderHomeExtras();
@@ -640,13 +644,34 @@ function setupRealtime() {
     debounceTimer = setTimeout(() => loadAllData(true), 450);
   };
 
+  const onRemoteChange = (tableName, payload) => {
+    const prevLog = typeof parseActivityLog === 'function' ? parseActivityLog() : [];
+    const prevTopId = prevLog[0]?.id || '';
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(async () => {
+      await loadAllData(true);
+      const nextLog = typeof parseActivityLog === 'function' ? parseActivityLog() : [];
+      const me = getCurrentActorName();
+      if (nextLog[0] && nextLog[0].id !== prevTopId && nextLog[0].actor !== me) {
+        const act = nextLog[0];
+        showToast(`🔔 ${act.actor} ${act.text}`, 3400);
+      } else if (tableName === 'transaksi' && payload?.new?.oleh && payload.new.oleh !== me) {
+        showToast(`💖 ${payload.new.oleh} baru saja mencatat ${payload.new.kategori} (${formatRp(payload.new.nominal)})`, 3400);
+      } else if (tableName === 'memories' && payload?.new?.oleh && payload.new.oleh !== me) {
+        showToast(`📸 ${payload.new.oleh} mengunggah kenangan "${payload.new.judul || 'baru'}"`, 3400);
+      } else if (tableName === 'places' && payload?.new?.oleh && payload.new.oleh !== me) {
+        showToast(`🗺️ ${payload.new.oleh} menambah tempat "${payload.new.nama || 'baru'}"`, 3400);
+      }
+    }, 350);
+  };
+
   realtimeChannel = window.sb
     .channel('couple-space-realtime')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'settings' }, triggerRefresh)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'targets' }, triggerRefresh)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'transaksi' }, triggerRefresh)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'places' }, triggerRefresh)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'memories' }, triggerRefresh)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'settings' }, (p) => onRemoteChange('settings', p))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'targets' }, (p) => onRemoteChange('targets', p))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'transaksi' }, (p) => onRemoteChange('transaksi', p))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'places' }, (p) => onRemoteChange('places', p))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'memories' }, (p) => onRemoteChange('memories', p))
     .subscribe();
 }
 
@@ -1335,6 +1360,9 @@ async function initApp() {
         showPinScreen();
       }
       await loadAllData(true);
+      if (window.state.settings.RequirePIN === 'true' && !window.state.pinUnlocked) {
+        applyPinWallpaper();
+      }
       setupRealtime();
     } else {
       showAuthScreen();

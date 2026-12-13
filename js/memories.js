@@ -44,7 +44,9 @@ const STUDIO_BG_PRESETS = [
   { id: 'midnight', label: '🌌 Midnight', dark: true, bg1: '#0E1528', bg2: '#1C294E', text: '#F4F8FF', muted: '#9DB2D9', accent: '#818CF8', card: '#17213A' },
   { id: 'crimson', label: '🥀 Crimson', dark: true, bg1: '#1A0D13', bg2: '#371825', text: '#FFF5F7', muted: '#CFA4B1', accent: '#FB7185', card: '#2D161F' },
   { id: 'emerald', label: '🌲 Emerald', dark: true, bg1: '#0D1916', bg2: '#19322B', text: '#F2FCF8', muted: '#98C2B5', accent: '#34D399', card: '#152923' },
-  { id: 'obsidian', label: '🖤 Obsidian', dark: true, bg1: '#131118', bg2: '#262130', text: '#FFFBF4', muted: '#B8AEBF', accent: '#F0C36D', card: '#1F1C26' }
+  { id: 'obsidian', label: '🖤 Obsidian', dark: true, bg1: '#131118', bg2: '#262130', text: '#FFFBF4', muted: '#B8AEBF', accent: '#F0C36D', card: '#1F1C26' },
+  { id: 'kuromi', label: '🎀 Kuromi', dark: true, bg1: '#150E1C', bg2: '#351A44', text: '#FFF6FB', muted: '#D5A8C4', accent: '#FF7EB6', card: '#281833' },
+  { id: 'berry', label: '🍓 Berry', dark: true, bg1: '#1B0D14', bg2: '#3E182B', text: '#FFF5F9', muted: '#D8A2B8', accent: '#FF6B9D', card: '#301522' }
 ];
 
 function isStudioDarkPreset() {
@@ -285,7 +287,8 @@ async function analyzeMemoriesInBackground() {
       } catch (_) {}
     }
     if (analyzedCount > 0 && window.state.currentTab === 'memories') {
-      renderMemoriesGalleryOnly();
+      renderHomeMemoriesStrip();
+  renderMemoriesGalleryOnly();
     }
   } finally {
     isAnalyzingMeta = false;
@@ -338,6 +341,40 @@ function renderMemories() {
   setText('memoryTotalCount', memories.length);
   setText('memoryLocationCount', uniqueLocations);
   setText('memoryTopMood', topMood.split(' ')[0] || '🥰');
+
+function renderHomeMemoriesStrip() {
+  const stripEl = document.getElementById('homeMemoriesStrip');
+  if (!stripEl) return;
+  const memories = window.state.memories || [];
+
+  if (!memories.length) {
+    stripEl.innerHTML = `
+      <div onclick="openMemoryModal()" class="w-full polaroid-card cursor-pointer flex items-center justify-between gap-3 px-4 py-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="text-2xl shrink-0">📸</span>
+          <div class="min-w-0">
+            <p class="font-handwriting text-lg font-bold leading-tight truncate">Belum ada foto kebersamaan</p>
+            <p class="text-[10px] opacity-70 truncate">Ketuk untuk abadikan momen pertama kalian!</p>
+          </div>
+        </div>
+        <span class="text-xs font-bold text-accent shrink-0">+ Foto</span>
+      </div>`;
+    return;
+  }
+
+  stripEl.innerHTML = memories.slice(0, 6).map(m => {
+    const imgUrl = getCachedMediaUrl(m.foto_url);
+    return `
+      <div onclick="openLightbox('${escapeHtml(m.id)}')" class="home-mini-polaroid cursor-pointer">
+        <div class="aspect-square w-full rounded-lg overflow-hidden bg-pink-50/70 relative">
+          ${imgUrl ? `<img src="${imgUrl}" loading="lazy" class="w-full h-full object-cover" alt="${escapeHtml(m.judul)}">` : '<div class="w-full h-full flex items-center justify-center text-2xl">📸</div>'}
+          <span class="absolute bottom-1 right-1 text-[9px] bg-white/90 px-1.5 py-0.5 rounded-full shadow-sm">${escapeHtml((m.mood || '💖').split(' ')[0])}</span>
+        </div>
+        <p class="font-handwriting text-base font-bold leading-tight truncate pt-1.5">${escapeHtml(m.judul)}</p>
+        <p class="text-[9px] opacity-65 truncate">${formatPrettyDate(m.tanggal)}</p>
+      </div>`;
+  }).join('');
+}
 
   // Preview 2 Polaroid Terbaru di Beranda
   const homeMemEl = document.getElementById('homeLatestMemory');

@@ -98,7 +98,8 @@ window.state = {
     TargetChecklists: cachedSettings.TargetChecklists || '{}',
     PlaceItinerary: cachedSettings.PlaceItinerary || '[]',
     SpinWheelCustom: cachedSettings.SpinWheelCustom || '[]',
-    CoupleWishlist: cachedSettings.CoupleWishlist || '[]'
+    CoupleWishlist: cachedSettings.CoupleWishlist || '[]',
+    CoupleActivityLog: cachedSettings.CoupleActivityLog || '[]'
   },
   mediaCache: {},
   currentTab: 'home',
@@ -112,6 +113,8 @@ window.state = {
 window.THEMES = [
   { id: 'sakura', name: 'Blush Sakura', emoji: '🌸', dark: false, colors: ['#FFF8FA', '#DB2777', '#F472B6'], particles: ['💗', '🌸', '✨', '💕', '🤍'] },
   { id: 'velvet', name: 'Velvet Night', emoji: '🌙', dark: true, colors: ['#160F1D', '#EC6D9A', '#F3B89A'], particles: ['✨', '🌙', '💫', '💗', '⭐'] },
+  { id: 'kuromi', name: 'Kuromi Blush', emoji: '🎀', dark: true, colors: ['#150E1C', '#FF7EB6', '#FFC2DC'], particles: ['🎀', '🩷', '✨', '🌙', '💕'] },
+  { id: 'berry', name: 'Berry Milkshake', emoji: '🍓', dark: true, colors: ['#1B0D14', '#FF6B9D', '#FFD1E3'], particles: ['🍓', '🌸', '💖', '✨', '🎀'] },
   { id: 'midnight', name: 'Midnight Star', emoji: '🌌', dark: true, colors: ['#0E1528', '#818CF8', '#7DD3FC'], particles: ['✨', '🌌', '⭐', '💙', '🌙'] },
   { id: 'crimson', name: 'Crimson Noir', emoji: '🥀', dark: true, colors: ['#1A0D13', '#FB7185', '#F5CBA7'], particles: ['🥀', '✨', '❤️', '💫', '🌙'] },
   { id: 'emerald', name: 'Emerald Dusk', emoji: '🌲', dark: true, colors: ['#0D1916', '#34D399', '#FDE68A'], particles: ['✨', '🌿', '💚', '🌙', '💫'] },
