@@ -1382,3 +1382,324 @@ body {
   border-radius: 999px;
   line-height: 1.3;
 }
+
+
+/* ================= V9: COUPLE DREAM VAULT, DREAM JAR & JOURNEY TRACK ================= */
+
+/* Luxury Couple Dream Vault Card (Black-Rose Metallic / Theme Adaptive) */
+.couple-vault-card {
+  background:
+    radial-gradient(circle at 85% 18%, rgba(255, 224, 240, 0.28) 0%, transparent 46%),
+    radial-gradient(circle at 12% 92%, rgba(253, 186, 116, 0.22) 0%, transparent 45%),
+    linear-gradient(135deg, #2D1125 0%, #6D1847 46%, #B82369 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 20px 38px -14px var(--shadow-accent);
+  position: relative;
+  overflow: hidden;
+}
+
+[data-theme="champagne"] .couple-vault-card {
+  background:
+    radial-gradient(circle at 85% 18%, rgba(255, 236, 209, 0.3) 0%, transparent 46%),
+    linear-gradient(135deg, #2C1B20 0%, #6B3644 48%, #B87B65 100%);
+}
+
+[data-theme="matcha"] .couple-vault-card {
+  background:
+    radial-gradient(circle at 85% 18%, rgba(235, 250, 226, 0.26) 0%, transparent 46%),
+    linear-gradient(135deg, #18291E 0%, #345637 50%, #68915E 100%);
+}
+
+[data-theme="sky"] .couple-vault-card {
+  background:
+    radial-gradient(circle at 85% 18%, rgba(224, 242, 254, 0.28) 0%, transparent 46%),
+    linear-gradient(135deg, #14224A 0%, #2F52B2 50%, #6D66E8 100%);
+}
+
+[data-theme="velvet"] .couple-vault-card {
+  background:
+    radial-gradient(circle at 85% 18%, rgba(243, 184, 154, 0.24) 0%, transparent 46%),
+    linear-gradient(135deg, #1B0D24 0%, #591D48 52%, #A6366C 100%);
+}
+
+.couple-vault-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+  transform: skewX(-25deg);
+  animation: cardShimmer 7s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.vault-chip {
+  width: 34px;
+  height: 24px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #FDE68A 0%, #D97706 55%, #FEF3C7 100%);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  position: relative;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.6);
+}
+
+.vault-chip::before {
+  content: '';
+  position: absolute;
+  inset: 4px 6px;
+  border: 1px solid rgba(120, 53, 15, 0.35);
+  border-radius: 2px;
+}
+
+.vault-chibi-peek {
+  width: 66px;
+  height: 66px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.32));
+  pointer-events: none;
+  user-select: none;
+}
+
+.vault-ring-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.2);
+  stroke-width: 5;
+}
+
+.vault-ring-fill {
+  fill: none;
+  stroke: #FDE68A;
+  stroke-width: 5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Dream Target Card — Category-Adaptive Pastel Accents */
+.dream-target-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.22s ease;
+}
+
+.dream-theme-wedding {
+  background: linear-gradient(155deg, rgba(255, 252, 248, 0.95) 0%, rgba(253, 238, 245, 0.92) 100%);
+  border-color: #F5C9DB;
+}
+.dream-theme-travel {
+  background: linear-gradient(155deg, rgba(246, 251, 255, 0.95) 0%, rgba(235, 244, 255, 0.92) 100%);
+  border-color: #C7DEFF;
+}
+.dream-theme-house {
+  background: linear-gradient(155deg, rgba(247, 252, 246, 0.95) 0%, rgba(236, 246, 232, 0.92) 100%);
+  border-color: #C9E2C4;
+}
+.dream-theme-general {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 242, 247, 0.92) 100%);
+  border-color: var(--border-color);
+}
+
+[data-theme="velvet"] .dream-theme-wedding {
+  background: linear-gradient(155deg, rgba(48, 28, 52, 0.94) 0%, rgba(62, 30, 56, 0.92) 100%);
+  border-color: rgba(243, 184, 154, 0.35);
+}
+[data-theme="velvet"] .dream-theme-travel {
+  background: linear-gradient(155deg, rgba(28, 34, 60, 0.94) 0%, rgba(42, 28, 58, 0.92) 100%);
+  border-color: rgba(129, 140, 248, 0.35);
+}
+[data-theme="velvet"] .dream-theme-house {
+  background: linear-gradient(155deg, rgba(25, 44, 38, 0.94) 0%, rgba(38, 28, 52, 0.92) 100%);
+  border-color: rgba(110, 231, 183, 0.32);
+}
+[data-theme="velvet"] .dream-theme-general {
+  background: var(--bg-card);
+  border-color: var(--border-color);
+}
+
+/* Celengan Toples (Mini Dream Jar) — Pure Lightweight CSS Liquid */
+.dream-jar-wrap {
+  position: relative;
+  width: 48px;
+  height: 58px;
+  padding-top: 7px;
+  flex-shrink: 0;
+}
+
+.dream-jar-lid {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28px;
+  height: 8px;
+  border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(180deg, #FDE68A 0%, #D97706 100%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+  z-index: 3;
+}
+
+.dream-jar-glass {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 13px 13px 16px 16px;
+  background: rgba(255, 255, 255, 0.6);
+  border: 2px solid var(--border-color);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 2px 8px rgba(255, 255, 255, 0.8), 0 6px 14px -8px var(--shadow-accent);
+}
+
+[data-theme="velvet"] .dream-jar-glass {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 2px 8px rgba(255, 255, 255, 0.14);
+}
+
+.dream-jar-glass::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 6px;
+  height: 24px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.65);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.dream-jar-liquid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  transition: height 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 1;
+}
+
+.dream-jar-liquid::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: -25%;
+  width: 150%;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+  animation: jarWave 3.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes jarWave {
+  0%, 100% { transform: translateX(-6%) scaleY(0.9); }
+  50% { transform: translateX(6%) scaleY(1.15); }
+}
+
+.dream-jar-icon {
+  position: relative;
+  z-index: 2;
+  font-size: 1.25rem;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15));
+}
+
+/* Peta Perjalanan Impian (Journey Progress Track + Milestone Dots + Walking Runner) */
+.journey-track-wrap {
+  position: relative;
+  padding-top: 18px;
+  padding-bottom: 4px;
+}
+
+.journey-runner {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  transition: left 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: var(--bg-card-solid);
+  border: 1.5px solid var(--border-color);
+  box-shadow: 0 4px 10px -2px var(--shadow-accent);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.journey-bar-bg {
+  position: relative;
+  width: 100%;
+  height: 10px;
+  border-radius: 9999px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+
+.journey-milestones {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 5px;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.journey-ms-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 0.55;
+  transition: opacity 0.2s ease, color 0.2s ease;
+}
+
+.journey-ms-dot.reached {
+  opacity: 1;
+  color: var(--accent);
+}
+
+/* Couple Contribution Split Bar */
+.contrib-split-bar {
+  width: 100%;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--bg-soft);
+  overflow: hidden;
+  display: flex;
+  gap: 2px;
+}
+
+.contrib-seg-p1 {
+  background: linear-gradient(90deg, #DB2777, #F472B6);
+  transition: width 0.8s ease;
+}
+
+.contrib-seg-p2 {
+  background: linear-gradient(90deg, #F59E0B, #FBBF24);
+  transition: width 0.8s ease;
+}
+
+.contrib-seg-both {
+  background: linear-gradient(90deg, #10B981, #34D399);
+  transition: width 0.8s ease;
+}
+
+/* Report Date Group Header */
+.tx-date-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px;
+}
