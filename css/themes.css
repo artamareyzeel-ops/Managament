@@ -440,3 +440,164 @@ body {
   border-color: var(--accent);
   transform: scale(1.04);
 }
+
+
+/* ================= V4: TRAVEL PASSPORT, GOOGLE MAPS & BOARDING PASS ================= */
+
+.passport-banner {
+  background: var(--banner-grad);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 14px 30px -16px var(--shadow-accent);
+  position: relative;
+  overflow: hidden;
+}
+
+.passport-banner::after {
+  content: '✈';
+  position: absolute;
+  right: -8px;
+  top: -12px;
+  font-size: 5.5rem;
+  opacity: 0.06;
+  transform: rotate(-18deg);
+  pointer-events: none;
+}
+
+.passport-stat-pill {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(8px);
+}
+
+/* Aesthetic Embedded Google Maps Frame */
+.map-frame-shell {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 14px 30px -16px var(--shadow-accent);
+  position: relative;
+  overflow: hidden;
+}
+
+.map-iframe-wrap {
+  position: relative;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-soft);
+}
+
+.map-iframe-wrap iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  filter: saturate(0.92) contrast(1.02);
+}
+
+[data-theme="velvet"] .map-iframe-wrap iframe {
+  filter: invert(90%) hue-rotate(180deg) saturate(0.85) contrast(0.95);
+}
+
+.map-overlay-glass {
+  background: var(--nav-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-color);
+}
+
+/* Horizontal Scrollable Chips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.cat-chip {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.cat-chip.active {
+  background: var(--hero-grad);
+  border-color: transparent;
+  color: #FFFFFF;
+  box-shadow: 0 6px 14px -6px var(--shadow-accent);
+}
+
+.map-pin-chip {
+  background: var(--bg-soft);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-strong);
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.map-pin-chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+/* Boarding Pass Destination Card */
+.boarding-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 12px 26px -16px var(--shadow-accent);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.boarding-card:hover {
+  box-shadow: 0 16px 32px -14px var(--shadow-accent);
+}
+
+.boarding-divider {
+  position: relative;
+  border-top: 1.5px dashed var(--border-color);
+}
+
+.boarding-divider::before,
+.boarding-divider::after {
+  content: '';
+  position: absolute;
+  top: -9px;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--bg-app);
+  border: 1px solid var(--border-color);
+}
+.boarding-divider::before { left: -24px; }
+.boarding-divider::after { right: -24px; }
+
+/* Vintage Passport Stamp for Visited Places */
+.visited-stamp {
+  border: 2px dashed rgba(16, 185, 129, 0.85);
+  color: #059669;
+  background: rgba(236, 253, 245, 0.9);
+  transform: rotate(-8deg);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.18);
+}
+
+/* Illustrated Pastel Category Headers (when place has no photo) */
+.place-cover-cafe { background: linear-gradient(135deg, #FDE8D7 0%, #FBD5E5 100%); }
+.place-cover-nature { background: linear-gradient(135deg, #D9F2E1 0%, #E7F5DC 100%); }
+.place-cover-stay { background: linear-gradient(135deg, #E5DDFB 0%, #FCE1F0 100%); }
+.place-cover-fun { background: linear-gradient(135deg, #FFE4C7 0%, #FFD6E4 100%); }
+.place-cover-city { background: linear-gradient(135deg, #DBEAFE 0%, #EDE9FE 100%); }
+.place-cover-other { background: linear-gradient(135deg, #FCE7F3 0%, #FEF3C7 100%); }
+
+[data-theme="velvet"] .place-cover-cafe { background: linear-gradient(135deg, #4A2B36 0%, #3A223A 100%); }
+[data-theme="velvet"] .place-cover-nature { background: linear-gradient(135deg, #1F3A34 0%, #2B2440 100%); }
+[data-theme="velvet"] .place-cover-stay { background: linear-gradient(135deg, #32244D 0%, #4A2545 100%); }
+[data-theme="velvet"] .place-cover-fun { background: linear-gradient(135deg, #4C2B3B 0%, #3E223A 100%); }
+[data-theme="velvet"] .place-cover-city { background: linear-gradient(135deg, #242E4C 0%, #39234A 100%); }
+[data-theme="velvet"] .place-cover-other { background: linear-gradient(135deg, #442542 0%, #33213D 100%); }
