@@ -1,21 +1,98 @@
 // ============================================================================
-// MODUL KEUANGAN & TABUNGAN BERSAMA (TARGETS, TRANSAKSI, GRAFIK, CHIBI MODAL)
+// MODUL KEUANGAN & TABUNGAN BERSAMA v9
+// COUPLE DREAM VAULT + DREAM JAR + JOURNEY TRACK + SPLIT BAR + CHIBI MODAL
 // ============================================================================
 
 let expenseChart = null;
 let lastSavedTx = null;
 let isSubmittingTx = false;
+let isBalanceHidden = localStorage.getItem('ourFutureHideBalance') === 'true';
+
+function formatMaskedRp(num) {
+  return isBalanceHidden ? 'Rp •••••••' : formatRp(num);
+}
+
+function toggleHideBalance() {
+  isBalanceHidden = !isBalanceHidden;
+  localStorage.setItem('ourFutureHideBalance', String(isBalanceHidden));
+  renderFinance();
+  showToast(isBalanceHidden ? '🙈 Saldo disembunyikan' : '👁️ Saldo ditampilkan');
+}
+
+function getTargetVisualMeta(targetName, ikon, pct) {
+  const name = String(targetName || '').toLowerCase();
+  let theme = 'general';
+  if (/nikah|menikah|wedding|lamaran|mahar|halal|akad|resepsi/.test(name)) theme = 'wedding';
+  else if (/liburan|travel|honeymoon|jalan|wisata|trip|holiday/.test(name)) theme = 'travel';
+  else if (/rumah|tanah|kavling|mobil|motor|properti|aset/.test(name)) theme = 'house';
+
+  const palettes = {
+    wedding: {
+      cardClass: 'dream-theme-wedding',
+      fillGrad: 'linear-gradient(180deg, #F472B6 0%, #DB2777 65%, #9D174D 100%)',
+      barGrad: 'linear-gradient(90deg, #DB2777 0%, #F472B6 65%, #FBBF24 100%)',
+      badgeText: '💍 Hari Bahagia',
+      finishIcon: '💍'
+    },
+    travel: {
+      cardClass: 'dream-theme-travel',
+      fillGrad: 'linear-gradient(180deg, #60A5FA 0%, #3B82F6 65%, #2563EB 100%)',
+      barGrad: 'linear-gradient(90deg, #2563EB 0%, #38BDF8 100%)',
+      badgeText: '✈️ Petualangan',
+      finishIcon: '🏝️'
+    },
+    house: {
+      cardClass: 'dream-theme-house',
+      fillGrad: 'linear-gradient(180deg, #6EE7B7 0%, #10B981 65%, #059669 100%)',
+      barGrad: 'linear-gradient(90deg, #059669 0%, #34D399 100%)',
+      badgeText: '🏡 Masa Depan',
+      finishIcon: '🏡'
+    },
+    general: {
+      cardClass: 'dream-theme-general',
+      fillGrad: 'linear-gradient(180deg, #F472B6 0%, #DB2777 100%)',
+      barGrad: 'var(--hero-grad)',
+      badgeText: '💖 Impian Kita',
+      finishIcon: '✨'
+    }
+  };
+
+  let encourager = '🌱 Mulai dari setoran kecil hari ini!';
+  if (pct >= 100) encourager = '🎉 Alhamdulillah, impian ini resmi tercapai!';
+  else if (pct >= 75) encourager = '🚀 Sedikit lagi sampai garis finis!';
+  else if (pct >= 50) encourager = '🔥 Hebat! Sudah lewat setengah jalan!';
+  else if (pct >= 20) encourager = '✨ Progres makin cantik, terus konsisten!';
+  else if (pct > 0) encourager = '💕 Langkah awal yang keren, semangat berdua!';
+
+  return {
+    theme,
+    ...palettes[theme],
+    runnerIcon: ikon || '💖',
+    encourager
+  };
+}
 
 function getMonthlyEstimate(targetNominal, terkumpul, deadline) {
   const sisa = Math.max(0, Number(targetNominal) - Number(terkumpul));
   if (sisa === 0) return '🎉 Target Tercapai!';
   const dStr = cleanDate(deadline);
-  if (!dStr || dStr === '-') return `Kurang ${formatRp(sisa)}`;
+  if (!dStr || dStr === '-') return `Kurang ${formatMaskedRp(sisa)}`;
+
   const today = new Date();
   const end = new Date(dStr + 'T00:00:00');
-  if (isNaN(end.getTime())) return `Kurang ${formatRp(sisa)}`;
+  if (isNaN(end.getTime())) return `Kurang ${formatMaskedRp(sisa)}`;
+
   const months = Math.max(1, (end.getFullYear() - today.getFullYear()) * 12 + (end.getMonth() - today.getMonth()));
-  return `~${formatRp(Math.ceil(sisa / months))}/bln (${months} bln lagi)`;
+  const perMonth = formatMaskedRp(Math.ceil(sisa / months));
+
+  const cd = typeof getCountdownDuration === 'function' ? getCountdownDuration(dStr) : null;
+  if (cd && cd.totalDays > 0) {
+    return `~${perMonth}/bln • ${cd.compact} lagi`;
+  }
+  if (cd && cd.totalDays === 0) {
+    return `Deadline hari ini • Kurang ${formatMaskedRp(sisa)}`;
+  }
+  return `~${perMonth}/bln (${months} bln)`;
 }
 
 function switchFinanceSubTab(sub) {
@@ -28,7 +105,7 @@ function switchFinanceSubTab(sub) {
 }
 
 function renderFinance() {
-  const s = window.state.settings;
+  const s = window.state.settings || {};
   const p1 = s.Partner1 || 'Aku';
   const p2 = s.Partner2 || 'Kamu';
   const targets = window.state.targets || [];
@@ -42,17 +119,49 @@ function renderFinance() {
   const nabungSum = transaksi.filter(t => t.tipe === 'NABUNG').reduce((a, b) => a + Number(b.nominal), 0);
   const keluarSum = transaksi.filter(t => t.tipe === 'KELUAR').reduce((a, b) => a + Number(b.nominal), 0);
 
+  // Hitung jumlah setoran bulan ini untuk Streak Badge
+  const curYM = new Date().toISOString().slice(0, 7);
+  const monthlyDeposits = transaksi.filter(t => t.tipe === 'NABUNG' && cleanDate(t.tanggal).startsWith(curYM)).length;
+
   const setText = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
-  setText('homeTotalTabungan', formatRp(totalSaved));
-  setText('homeOverallGoalLabel', totalGoal > 0 ? `${overallPct}% dari total ${formatRp(totalGoal)}` : 'Yuk mulai buat target impian pertama!');
+
+  // Home Savings Card
+  setText('homeTotalTabungan', formatMaskedRp(totalSaved));
+  setText('homeOverallGoalLabel', totalGoal > 0 ? `${overallPct}% dari total ${formatMaskedRp(totalGoal)}` : 'Yuk mulai buat target impian pertama!');
   const overallBar = document.getElementById('homeOverallBar');
   if (overallBar) overallBar.style.width = `${overallPct}%`;
 
-  setText('totalTabungan', formatRp(totalSaved));
-  setText('statMasuk', '+ ' + formatRp(masukSum));
-  setText('statNabung', formatRp(nabungSum));
-  setText('statKeluar', '- ' + formatRp(keluarSum));
+  const eyeIcon = isBalanceHidden ? '🙈' : '👁️';
+  ['homeHideBalanceBtn', 'vaultHideBalanceBtn'].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) b.innerText = eyeIcon;
+  });
 
+  // Finance Couple Dream Vault Card
+  setText('vaultCoupleNames', `${p1.toUpperCase()}  ♥  ${p2.toUpperCase()}`);
+  setText('totalTabungan', formatMaskedRp(totalSaved));
+  setText('vaultOverallPct', `${overallPct}%`);
+  setText('vaultOverallSub', totalGoal > 0 ? `dari total impian ${formatMaskedRp(totalGoal)}` : 'Belum ada target impian');
+  setText('vaultStreakBadge', monthlyDeposits > 0 ? `🔥 ${monthlyDeposits}x setor bln ini` : '✨ Yuk setor bulan ini');
+
+  const ringEl = document.getElementById('vaultRingProgress');
+  if (ringEl) {
+    const circumference = 2 * Math.PI * 22; // r=22 -> ~138.23
+    ringEl.style.strokeDasharray = `${circumference}`;
+    ringEl.style.strokeDashoffset = `${circumference * (1 - overallPct / 100)}`;
+  }
+
+  // Update Chibi di Vault Card (pakai chibi-4 yang tersimpan/kustom agar serasi)
+  const vaultChibi = document.getElementById('vaultChibiImg');
+  if (vaultChibi && typeof getChibiUrlForDigit === 'function') {
+    vaultChibi.src = getChibiUrlForDigit('4');
+  }
+
+  setText('statMasuk', '+ ' + formatMaskedRp(masukSum));
+  setText('statNabung', formatMaskedRp(nabungSum));
+  setText('statKeluar', '- ' + formatMaskedRp(keluarSum));
+
+  // Populate dropdown "Oleh Siapa?"
   const txOlehEl = document.getElementById('txOleh');
   if (txOlehEl) {
     txOlehEl.innerHTML = `
@@ -63,53 +172,107 @@ function renderFinance() {
     txOlehEl.value = getCurrentActorName();
   }
 
+  // Render Target Card (Dream Jar + Journey Map + Couple Split Bar)
   const renderTargetCard = (t, showActions) => {
-    const pct = Math.min(100, Math.round((Number(t.terkumpul) / Number(t.target_nominal)) * 100)) || 0;
+    const targetNom = Number(t.target_nominal) || 0;
+    const savedNom = Number(t.terkumpul) || 0;
+    const pct = targetNom > 0 ? Math.min(100, Math.round((savedNom / targetNom) * 100)) : 0;
+    const liquidHeight = pct === 0 ? 4 : Math.max(12, pct);
+    const runnerLeft = Math.min(93, Math.max(7, pct));
+
     const txTarget = transaksi.filter(tx => tx.tipe === 'NABUNG' && tx.target_id === t.id);
     const sumP1 = txTarget.filter(x => x.oleh === p1).reduce((a, b) => a + Number(b.nominal), 0);
     const sumP2 = txTarget.filter(x => x.oleh === p2).reduce((a, b) => a + Number(b.nominal), 0);
     const sumPatungan = txTarget.filter(x => x.oleh === 'Patungan').reduce((a, b) => a + Number(b.nominal), 0);
-    const estimate = getMonthlyEstimate(t.target_nominal, t.terkumpul, t.deadline);
+    const sumTotalContrib = sumP1 + sumP2 + sumPatungan;
+
+    const p1Share = sumTotalContrib > 0 ? Math.round((sumP1 / sumTotalContrib) * 100) : 0;
+    const p2Share = sumTotalContrib > 0 ? Math.round((sumP2 / sumTotalContrib) * 100) : 0;
+    const bothShare = sumTotalContrib > 0 ? Math.max(0, 100 - p1Share - p2Share) : 0;
+
+    const estimate = getMonthlyEstimate(targetNom, savedNom, t.deadline);
+    const meta = getTargetVisualMeta(t.nama, t.ikon, pct);
     const safeId = escapeHtml(t.id);
 
     return `
-      <div class="theme-card p-4 rounded-3xl shadow-sm transition hover:shadow-md">
-        <div class="flex justify-between items-center mb-2.5 gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-11 h-11 rounded-2xl theme-soft flex items-center justify-center text-xl shrink-0">${escapeHtml(t.ikon || '💖')}</span>
-            <div class="min-w-0">
-              <h4 class="text-sm font-bold text-strong truncate">${escapeHtml(t.nama)}</h4>
-              <p class="text-[11px] text-muted">Target: ${formatRp(t.target_nominal)}</p>
+      <div class="dream-target-card ${meta.cardClass} p-4 rounded-[1.85rem] shadow-sm space-y-3">
+        <!-- Top Row: Dream Jar + Title + Quick % / Setor -->
+        <div class="flex items-center gap-3.5">
+          <!-- Mini Celengan Toples (Dream Jar) -->
+          <div class="dream-jar-wrap" title="Celengan ${pct}% terisi">
+            <div class="dream-jar-lid"></div>
+            <div class="dream-jar-glass">
+              <div class="dream-jar-liquid" style="height: ${liquidHeight}%; background: ${meta.fillGrad};"></div>
+              <span class="dream-jar-icon">${escapeHtml(t.ikon || '💖')}</span>
             </div>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span class="text-xs font-bold theme-badge px-2.5 py-1 rounded-full">${pct}%</span>
-            ${!showActions ? `<button onclick="openTxModal('NABUNG', '${safeId}')" class="text-[11px] btn-primary px-2.5 py-1 rounded-full font-bold">+ Setor</button>` : ''}
+
+          <div class="flex-1 min-w-0 space-y-0.5">
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="text-[9px] font-bold uppercase tracking-wider text-accent">${meta.badgeText}</span>
+              <span class="text-xs font-extrabold theme-badge px-2.5 py-0.5 rounded-full shrink-0">${pct}%</span>
+            </div>
+            <h4 class="font-serif-romantic text-base font-bold text-strong truncate leading-snug">${escapeHtml(t.nama)}</h4>
+            <p class="text-[11px] text-muted">
+              <strong class="text-strong">${formatMaskedRp(savedNom)}</strong> / ${formatMaskedRp(targetNom)}
+            </p>
           </div>
         </div>
 
-        <div class="w-full h-2.5 theme-soft rounded-full overflow-hidden">
-          <div class="progress-fill h-full rounded-full" style="width: ${pct}%; background: var(--hero-grad);"></div>
+        <!-- Peta Perjalanan Impian (Journey Track + Walking Marker + Milestones) -->
+        <div class="journey-track-wrap">
+          <div class="journey-runner" style="left: ${runnerLeft}%;">${escapeHtml(meta.runnerIcon)}</div>
+          <div class="journey-bar-bg">
+            <div class="progress-fill h-full rounded-full" style="width: ${pct}%; background: ${meta.barGrad};"></div>
+          </div>
+          <div class="journey-milestones">
+            <span class="journey-ms-dot ${pct > 0 ? 'reached' : ''}">Start</span>
+            <span class="journey-ms-dot ${pct >= 25 ? 'reached' : ''}">• 25%</span>
+            <span class="journey-ms-dot ${pct >= 50 ? 'reached' : ''}">• 50%</span>
+            <span class="journey-ms-dot ${pct >= 75 ? 'reached' : ''}">• 75%</span>
+            <span class="journey-ms-dot ${pct >= 100 ? 'reached' : ''}">${meta.finishIcon} 100%</span>
+          </div>
         </div>
 
-        <div class="flex justify-between items-center mt-2 text-[11px] text-muted">
-          <span>Terkumpul: <strong class="text-strong">${formatRp(t.terkumpul)}</strong></span>
-          <span class="text-[10px] font-semibold text-accent">${escapeHtml(estimate)}</span>
+        <!-- Estimate & Encourager Strip -->
+        <div class="flex flex-wrap items-center justify-between gap-1.5 text-[10px]">
+          <span class="text-muted font-medium">${meta.encourager}</span>
+          <span class="font-bold text-accent">${escapeHtml(estimate)}</span>
         </div>
 
         ${showActions ? `
-          <div class="mt-3 pt-2.5 border-t border-theme flex flex-wrap justify-between items-center gap-2">
-            <div class="text-[10px] text-muted leading-tight">
-              ${escapeHtml(p1)}: <b class="text-strong">${formatRp(sumP1)}</b> • ${escapeHtml(p2)}: <b class="text-strong">${formatRp(sumP2)}</b>
-              ${sumPatungan > 0 ? `<br>Patungan: <b class="text-strong">${formatRp(sumPatungan)}</b>` : ''}
+          <!-- Couple Contribution Split Bar & Actions -->
+          <div class="pt-3 border-t border-dashed border-theme space-y-2.5">
+            <div class="space-y-1.5">
+              <div class="contrib-split-bar">
+                ${sumTotalContrib > 0 ? `
+                  ${p1Share > 0 ? `<div class="contrib-seg-p1" style="width:${p1Share}%"></div>` : ''}
+                  ${p2Share > 0 ? `<div class="contrib-seg-p2" style="width:${p2Share}%"></div>` : ''}
+                  ${bothShare > 0 ? `<div class="contrib-seg-both" style="width:${bothShare}%"></div>` : ''}
+                ` : `<div class="w-full h-full opacity-25" style="background: var(--border-color);"></div>`}
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] text-muted">
+                <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-pink-500 inline-block"></span>${escapeHtml(p1)}: <b class="text-strong">${formatMaskedRp(sumP1)}</b>${sumTotalContrib > 0 ? ` (${p1Share}%)` : ''}</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>${escapeHtml(p2)}: <b class="text-strong">${formatMaskedRp(sumP2)}</b>${sumTotalContrib > 0 ? ` (${p2Share}%)` : ''}</span>
+                  ${sumPatungan > 0 ? `<span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>Patungan: <b class="text-strong">${formatMaskedRp(sumPatungan)}</b></span>` : ''}
+                </div>
+              </div>
             </div>
-            <div class="flex gap-1.5">
-              <button onclick="openTxModal('NABUNG', '${safeId}')" class="text-[11px] btn-primary px-2.5 py-1 rounded-lg font-semibold">+ Setor</button>
-              <button onclick="openTargetModal('${safeId}')" class="text-[11px] btn-soft px-2 py-1 rounded-lg" title="Edit">✏️</button>
-              <button onclick="deleteTarget('${safeId}')" class="text-[11px] bg-rose-500/10 text-rose-500 px-2 py-1 rounded-lg" title="Hapus">🗑️</button>
+
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <button onclick="openTxModal('NABUNG', '${safeId}')" class="flex-1 text-xs btn-primary py-2 px-3 rounded-xl font-bold flex items-center justify-center gap-1">
+                <span>💖</span><span>+ Setor ke Celengan</span>
+              </button>
+              <button onclick="openTargetModal('${safeId}')" class="text-xs btn-soft py-2 px-3 rounded-xl font-bold" title="Edit Target">✏️</button>
+              <button onclick="deleteTarget('${safeId}')" class="text-xs bg-rose-500/10 text-rose-500 py-2 px-3 rounded-xl font-bold" title="Hapus Target">🗑️</button>
             </div>
           </div>
-        ` : ''}
+        ` : `
+          <div class="flex justify-end pt-1">
+            <button onclick="openTxModal('NABUNG', '${safeId}')" class="text-[11px] btn-primary px-3 py-1.5 rounded-full font-bold">+ Setor Cepat</button>
+          </div>
+        `}
       </div>`;
   };
 
@@ -119,14 +282,14 @@ function renderFinance() {
       <div onclick="openTargetModal()" class="theme-card p-5 rounded-3xl text-center space-y-1.5 cursor-pointer border-dashed border-2 border-theme active:scale-[0.98] transition">
         <div class="text-2xl">💍✨</div>
         <p class="text-xs font-bold text-strong">Belum ada target tabungan</p>
-        <p class="text-[11px] text-muted">Ketuk di sini untuk buat impian pertama kita!</p>
+        <p class="text-[11px] text-muted">Ketuk di sini untuk buat celengan impian pertama kita!</p>
       </div>`;
   }
 
   const allList = document.getElementById('allTargetsList');
   if (allList) {
     allList.innerHTML = targets.map(t => renderTargetCard(t, true)).join('') ||
-      '<div class="theme-card p-6 rounded-3xl text-center text-xs text-muted">Klik <b>+ Target</b> untuk memulai rencana masa depan kita.</div>';
+      '<div class="theme-card p-6 rounded-3xl text-center text-xs text-muted">Klik <b>+ Target</b> untuk memulai celengan impian masa depan kita.</div>';
   }
 
   const txTargetId = document.getElementById('txTargetId');
@@ -146,7 +309,7 @@ function renderFinance() {
   renderHistoryAndChart();
 }
 
-// ================= LAPORAN, GRAFIK & EXPORT CSV =================
+// ================= LAPORAN, GRAFIK, INSIGHT & RIWAYAT TERKELOMPOK PER TANGGAL =================
 
 function getFilteredTransactions() {
   const monthInput = document.getElementById('filterMonth');
@@ -162,6 +325,21 @@ function resetMonthFilter() {
   renderHistoryAndChart();
 }
 
+function formatGroupDateHeading(dateStr) {
+  const clean = cleanDate(dateStr);
+  if (!clean) return 'Tanggal Lainnya';
+  const today = new Date().toISOString().slice(0, 10);
+  const yestDate = new Date();
+  yestDate.setDate(yestDate.getDate() - 1);
+  const yesterday = yestDate.toISOString().slice(0, 10);
+  if (clean === today) return `Hari Ini • ${formatPrettyDate(clean)}`;
+  if (clean === yesterday) return `Kemarin • ${formatPrettyDate(clean)}`;
+  const d = new Date(clean + 'T00:00:00');
+  const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  const dayName = isNaN(d.getTime()) ? '' : dayNames[d.getDay()] + ', ';
+  return `${dayName}${formatPrettyDate(clean)}`;
+}
+
 function renderHistoryAndChart() {
   const filtered = getFilteredTransactions();
   const sumMasuk = filtered.filter(t => t.tipe === 'MASUK').reduce((a, b) => a + Number(b.nominal), 0);
@@ -169,49 +347,105 @@ function renderHistoryAndChart() {
   const sumKeluar = filtered.filter(t => t.tipe === 'KELUAR').reduce((a, b) => a + Number(b.nominal), 0);
 
   const setText = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
-  setText('filterSumMasuk', formatRp(sumMasuk));
-  setText('filterSumNabung', formatRp(sumNabung));
-  setText('filterSumKeluar', formatRp(sumKeluar));
+  setText('filterSumMasuk', formatMaskedRp(sumMasuk));
+  setText('filterSumNabung', formatMaskedRp(sumNabung));
+  setText('filterSumKeluar', formatMaskedRp(sumKeluar));
 
+  // Group transactions by date
   const historyEl = document.getElementById('historyList');
   if (historyEl) {
-    historyEl.innerHTML = filtered.map(tx => {
-      let icon = '💖', badgeBg = 'theme-badge', textCol = 'text-accent', sign = '+';
-      let sourceTag = '';
+    if (!filtered.length) {
+      historyEl.innerHTML = '<div class="theme-card p-6 rounded-3xl text-center text-xs text-muted">Belum ada transaksi di periode ini.</div>';
+    } else {
+      const groupedByDate = {};
+      filtered.forEach(tx => {
+        const key = cleanDate(tx.tanggal) || 'unknown';
+        if (!groupedByDate[key]) groupedByDate[key] = [];
+        groupedByDate[key].push(tx);
+      });
 
-      if (tx.tipe === 'MASUK') {
-        icon = '💵'; badgeBg = 'bg-emerald-500/15 text-emerald-500'; textCol = 'text-emerald-500'; sign = '+';
-      } else if (tx.tipe === 'KELUAR') {
-        icon = '💸'; badgeBg = 'bg-rose-500/15 text-rose-500'; textCol = 'text-rose-500'; sign = '-';
-        if (tx.target_id) {
-          const srcTarget = window.state.targets.find(t => t.id === tx.target_id);
-          const srcName = srcTarget ? `${srcTarget.ikon || '💖'} ${srcTarget.nama}` : 'Tabungan';
-          sourceTag = `<span class="inline-block text-[10px] bg-rose-500/15 text-rose-500 px-1.5 py-0.5 rounded-md font-semibold mt-0.5">Dari: ${escapeHtml(srcName)}</span>`;
-        }
-      }
+      historyEl.innerHTML = Object.entries(groupedByDate).map(([dateKey, items]) => {
+        const dayTotalNabung = items.filter(x => x.tipe === 'NABUNG').reduce((a, b) => a + Number(b.nominal), 0);
+        const dayTotalKeluar = items.filter(x => x.tipe === 'KELUAR').reduce((a, b) => a + Number(b.nominal), 0);
+        let dayPill = `${items.length} catatan`;
+        if (dayTotalNabung > 0 && dayTotalKeluar === 0) dayPill = `💖 +${formatMaskedRp(dayTotalNabung)}`;
+        else if (dayTotalKeluar > 0 && dayTotalNabung === 0) dayPill = `💸 -${formatMaskedRp(dayTotalKeluar)}`;
 
-      return `
-        <div class="theme-card p-3.5 rounded-2xl flex justify-between items-center gap-2">
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="w-9 h-9 rounded-xl ${badgeBg} flex items-center justify-center text-sm shrink-0">${icon}</div>
-            <div class="min-w-0">
-              <p class="text-xs font-bold text-strong truncate">${escapeHtml(tx.kategori)}</p>
-              <p class="text-[11px] text-muted truncate">${escapeHtml(tx.oleh)} • ${formatPrettyDate(tx.tanggal)}${tx.catatan ? ' • ' + escapeHtml(tx.catatan) : ''}</p>
-              ${sourceTag}
+        return `
+          <div class="space-y-2 mb-3.5">
+            <div class="tx-date-header">
+              <span class="text-[11px] font-bold text-strong">${escapeHtml(formatGroupDateHeading(dateKey))}</span>
+              <span class="text-[10px] font-semibold text-muted">${escapeHtml(dayPill)}</span>
             </div>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <p class="text-xs font-bold ${textCol}">${sign} ${formatRp(tx.nominal)}</p>
-            <button onclick="deleteTransaksi('${escapeHtml(tx.id)}')" class="text-muted hover:text-rose-500 text-xs px-1 transition" title="Hapus">✕</button>
-          </div>
-        </div>`;
-    }).join('') || '<div class="theme-card p-6 rounded-2xl text-center text-xs text-muted">Belum ada transaksi di periode ini.</div>';
+            <div class="space-y-2">
+              ${items.map(tx => {
+                let icon = '💖', badgeBg = 'theme-badge', textCol = 'text-accent', sign = '+';
+                let sourceTag = '';
+                if (tx.tipe === 'MASUK') {
+                  icon = '💵'; badgeBg = 'bg-emerald-500/15 text-emerald-500'; textCol = 'text-emerald-500'; sign = '+';
+                } else if (tx.tipe === 'KELUAR') {
+                  icon = '💸'; badgeBg = 'bg-rose-500/15 text-rose-500'; textCol = 'text-rose-500'; sign = '-';
+                  if (tx.target_id) {
+                    const srcTarget = window.state.targets.find(t => t.id === tx.target_id);
+                    const srcName = srcTarget ? `${srcTarget.ikon || '💖'} ${srcTarget.nama}` : 'Tabungan';
+                    sourceTag = `<span class="inline-block text-[10px] bg-rose-500/15 text-rose-500 px-1.5 py-0.5 rounded-md font-semibold mt-0.5">Dari: ${escapeHtml(srcName)}</span>`;
+                  }
+                }
+                return `
+                  <div class="theme-card p-3.5 rounded-2xl flex justify-between items-center gap-2">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <div class="w-9 h-9 rounded-xl ${badgeBg} flex items-center justify-center text-sm shrink-0">${icon}</div>
+                      <div class="min-w-0">
+                        <p class="text-xs font-bold text-strong truncate">${escapeHtml(tx.kategori)}</p>
+                        <p class="text-[11px] text-muted truncate">${escapeHtml(tx.oleh)}${tx.catatan ? ' • ' + escapeHtml(tx.catatan) : ''}</p>
+                        ${sourceTag}
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <p class="text-xs font-bold ${textCol}">${sign} ${formatMaskedRp(tx.nominal)}</p>
+                      <button onclick="deleteTransaksi('${escapeHtml(tx.id)}')" class="text-muted hover:text-rose-500 text-xs px-1 transition" title="Hapus">✕</button>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }).join('');
+    }
   }
 
+  // Expense Doughnut Chart + Top Category Insight
   const expenses = filtered.filter(t => t.tipe === 'KELUAR');
   const canvas = document.getElementById('expenseChart');
   const emptyMsg = document.getElementById('emptyChartMsg');
+  const insightBox = document.getElementById('reportInsightBox');
   if (!canvas || !emptyMsg) return;
+
+  const grouped = {};
+  expenses.forEach(e => { grouped[e.kategori] = (grouped[e.kategori] || 0) + Number(e.nominal); });
+
+  if (insightBox) {
+    const sortedExp = Object.entries(grouped).sort((a, b) => b[1] - a[1]);
+    const topCat = sortedExp[0];
+    const totalActivity = sumNabung + sumKeluar;
+    const saveRatio = totalActivity > 0 ? Math.round((sumNabung / totalActivity) * 100) : 0;
+
+    if (filtered.length > 0) {
+      insightBox.classList.remove('hidden');
+      insightBox.innerHTML = `
+        <div class="theme-soft p-2.5 rounded-2xl">
+          <p class="text-[9px] uppercase tracking-wider text-muted font-bold">Pengeluaran Terbesar</p>
+          <p class="text-xs font-bold text-strong truncate mt-0.5">${topCat ? escapeHtml(topCat[0]) : 'Belum ada 🎉'}</p>
+          <p class="text-[10px] text-accent font-semibold">${topCat ? `${formatMaskedRp(topCat[1])} (${Math.round((topCat[1] / sumKeluar) * 100)}%)` : 'Hemat banget periode ini!'}</p>
+        </div>
+        <div class="theme-soft p-2.5 rounded-2xl">
+          <p class="text-[9px] uppercase tracking-wider text-muted font-bold">Rasio Menabung</p>
+          <p class="text-xs font-bold text-strong mt-0.5">${saveRatio}% Disisihkan 💖</p>
+          <p class="text-[10px] text-muted">${filtered.filter(t => t.tipe === 'NABUNG').length}x nabung • ${expenses.length}x keluar</p>
+        </div>`;
+    } else {
+      insightBox.classList.add('hidden');
+    }
+  }
 
   if (expenses.length === 0) {
     canvas.classList.add('hidden');
@@ -222,9 +456,6 @@ function renderHistoryAndChart() {
 
   canvas.classList.remove('hidden');
   emptyMsg.classList.add('hidden');
-
-  const grouped = {};
-  expenses.forEach(e => { grouped[e.kategori] = (grouped[e.kategori] || 0) + Number(e.nominal); });
 
   const styles = getComputedStyle(document.documentElement);
   const colors = [1, 2, 3, 4, 5, 6].map(i => styles.getPropertyValue(`--chart-${i}`).trim() || '#DB2777');
@@ -473,7 +704,7 @@ async function saveTarget(e) {
 
     closeTargetModal();
     await loadAllData(true);
-    showToast(editId ? 'Target diperbarui ✨' : 'Target impian ditambahkan 💖');
+    showToast(editId ? 'Target diperbarui ✨' : 'Celengan impian ditambahkan 💖');
     if (!editId) triggerHeartBurst();
   } catch (err) {
     showToast('Gagal menyimpan target: ' + err.message);
