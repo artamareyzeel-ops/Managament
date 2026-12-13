@@ -1,0 +1,408 @@
+/* ============================================================================
+   OUR FUTURE — 5 ROMANTIC AESTHETIC THEMES & CORE STYLES
+   ============================================================================ */
+
+:root,
+[data-theme="sakura"] {
+  --bg-outer: #FBE6EE;
+  --bg-app: #FFF7F9;
+  --bg-card: rgba(255, 255, 255, 0.92);
+  --bg-card-solid: #FFFFFF;
+  --bg-soft: #FFF0F5;
+  --bg-input: #FFF5F8;
+  --bg-badge: #FCE7F3;
+  --text-main: #501B35;
+  --text-strong: #831843;
+  --text-muted: #A66A84;
+  --accent: #DB2777;
+  --accent-deep: #9D174D;
+  --accent-soft: #F472B6;
+  --border-color: #FBCFE8;
+  --border-subtle: rgba(244, 114, 182, 0.22);
+  --hero-grad: linear-gradient(135deg, #9D174D 0%, #DB2777 52%, #F472B6 100%);
+  --splash-grad: linear-gradient(180deg, #FFEBF2 0%, #FCE7F3 50%, #FFF7F9 100%);
+  --nav-bg: rgba(255, 255, 255, 0.88);
+  --shadow-accent: rgba(219, 39, 119, 0.34);
+  --polaroid-bg: #FFFFFF;
+  --polaroid-text: #501B35;
+  --tape-color: rgba(244, 114, 182, 0.32);
+  --chart-1: #DB2777;
+  --chart-2: #F472B6;
+  --chart-3: #9D174D;
+  --chart-4: #FB7185;
+  --chart-5: #FDA4AF;
+  --chart-6: #BE185D;
+}
+
+[data-theme="champagne"] {
+  --bg-outer: #F2E7DF;
+  --bg-app: #FDF9F5;
+  --bg-card: rgba(255, 253, 250, 0.94);
+  --bg-card-solid: #FFFDFA;
+  --bg-soft: #F9EFE9;
+  --bg-input: #FAF3EE;
+  --bg-badge: #F6E6DF;
+  --text-main: #4A3237;
+  --text-strong: #6D3B47;
+  --text-muted: #9A767E;
+  --accent: #B56576;
+  --accent-deep: #7F414F;
+  --accent-soft: #D4A373;
+  --border-color: #EAD3C8;
+  --border-subtle: rgba(181, 101, 118, 0.22);
+  --hero-grad: linear-gradient(135deg, #7F414F 0%, #B56576 55%, #D4A373 100%);
+  --splash-grad: linear-gradient(180deg, #F8ECE5 0%, #F4E3D7 50%, #FDF9F5 100%);
+  --nav-bg: rgba(255, 252, 248, 0.9);
+  --shadow-accent: rgba(181, 101, 118, 0.34);
+  --polaroid-bg: #FFFDFA;
+  --polaroid-text: #4A3237;
+  --tape-color: rgba(212, 163, 115, 0.38);
+  --chart-1: #B56576;
+  --chart-2: #D4A373;
+  --chart-3: #7F414F;
+  --chart-4: #E5989B;
+  --chart-5: #C9ADA7;
+  --chart-6: #9A5563;
+}
+
+[data-theme="matcha"] {
+  --bg-outer: #E4ECE0;
+  --bg-app: #F8FAF5;
+  --bg-card: rgba(255, 255, 252, 0.94);
+  --bg-card-solid: #FFFFFC;
+  --bg-soft: #EEF4E9;
+  --bg-input: #F2F7EE;
+  --bg-badge: #E4F0DC;
+  --text-main: #2F4236;
+  --text-strong: #23382B;
+  --text-muted: #6C8273;
+  --accent: #5C8357;
+  --accent-deep: #3B5B39;
+  --accent-soft: #96B88E;
+  --border-color: #D2E3CA;
+  --border-subtle: rgba(92, 131, 87, 0.22);
+  --hero-grad: linear-gradient(135deg, #3B5B39 0%, #5C8357 55%, #8CB383 100%);
+  --splash-grad: linear-gradient(180deg, #EBF3E6 0%, #E1EEDB 50%, #F8FAF5 100%);
+  --nav-bg: rgba(252, 254, 249, 0.9);
+  --shadow-accent: rgba(92, 131, 87, 0.32);
+  --polaroid-bg: #FFFFFC;
+  --polaroid-text: #2F4236;
+  --tape-color: rgba(198, 139, 89, 0.34);
+  --chart-1: #5C8357;
+  --chart-2: #8CB383;
+  --chart-3: #C68B59;
+  --chart-4: #3B5B39;
+  --chart-5: #B5C9A8;
+  --chart-6: #DFB089;
+}
+
+[data-theme="sky"] {
+  --bg-outer: #E2EDFF;
+  --bg-app: #F4F9FF;
+  --bg-card: rgba(255, 255, 255, 0.93);
+  --bg-card-solid: #FFFFFF;
+  --bg-soft: #EAF2FF;
+  --bg-input: #EFF6FF;
+  --bg-badge: #DCEBFF;
+  --text-main: #203257;
+  --text-strong: #17274A;
+  --text-muted: #697EA8;
+  --accent: #4F7DF3;
+  --accent-deep: #3254B8;
+  --accent-soft: #8B80F9;
+  --border-color: #C7DCFF;
+  --border-subtle: rgba(79, 125, 243, 0.22);
+  --hero-grad: linear-gradient(135deg, #3254B8 0%, #4F7DF3 52%, #8B80F9 100%);
+  --splash-grad: linear-gradient(180deg, #E6F0FF 0%, #EDE9FE 55%, #F4F9FF 100%);
+  --nav-bg: rgba(255, 255, 255, 0.9);
+  --shadow-accent: rgba(79, 125, 243, 0.34);
+  --polaroid-bg: #FFFFFF;
+  --polaroid-text: #203257;
+  --tape-color: rgba(139, 128, 249, 0.32);
+  --chart-1: #4F7DF3;
+  --chart-2: #8B80F9;
+  --chart-3: #38BDF8;
+  --chart-4: #3254B8;
+  --chart-5: #A5B4FC;
+  --chart-6: #F472B6;
+}
+
+[data-theme="velvet"] {
+  --bg-outer: #0E0913;
+  --bg-app: #17101E;
+  --bg-card: rgba(36, 25, 46, 0.92);
+  --bg-card-solid: #24192E;
+  --bg-soft: #2E203B;
+  --bg-input: #2A1D36;
+  --bg-badge: #3A2548;
+  --text-main: #F6E6F2;
+  --text-strong: #FFF1F7;
+  --text-muted: #BEA5C9;
+  --accent: #EC6D9A;
+  --accent-deep: #B83B6D;
+  --accent-soft: #F3B89A;
+  --border-color: #442E54;
+  --border-subtle: rgba(236, 109, 154, 0.26);
+  --hero-grad: linear-gradient(135deg, #531D42 0%, #9E2E61 55%, #D97A8F 100%);
+  --splash-grad: linear-gradient(180deg, #1E1228 0%, #2B1736 55%, #17101E 100%);
+  --nav-bg: rgba(34, 23, 44, 0.92);
+  --shadow-accent: rgba(236, 109, 154, 0.32);
+  --polaroid-bg: #FFF9FB;
+  --polaroid-text: #3B1E32;
+  --tape-color: rgba(243, 184, 154, 0.4);
+  --chart-1: #EC6D9A;
+  --chart-2: #F3B89A;
+  --chart-3: #B583E6;
+  --chart-4: #D9468F;
+  --chart-5: #F9A8D4;
+  --chart-6: #818CF8;
+}
+
+/* Base Typography & Theme Bindings */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background-color: var(--bg-outer);
+  color: var(--text-main);
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+.app-shell {
+  background-color: var(--bg-app);
+  transition: background-color 0.35s ease;
+}
+
+.font-serif-romantic {
+  font-family: 'Playfair Display', serif;
+}
+
+.font-handwriting {
+  font-family: 'Caveat', cursive;
+}
+
+.theme-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  backdrop-filter: blur(10px);
+}
+
+.theme-card-solid {
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border-color);
+}
+
+.theme-soft {
+  background: var(--bg-soft);
+  border: 1px solid var(--border-subtle);
+}
+
+.theme-badge {
+  background: var(--bg-badge);
+  color: var(--accent);
+}
+
+.theme-input {
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  color: var(--text-strong);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.theme-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--border-subtle);
+}
+
+.theme-input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+
+.text-strong { color: var(--text-strong); }
+.text-muted { color: var(--text-muted); }
+.text-accent { color: var(--accent); }
+.bg-accent { background-color: var(--accent); }
+.border-theme { border-color: var(--border-color); }
+
+.btn-primary {
+  background: var(--hero-grad);
+  color: #FFFFFF;
+  box-shadow: 0 10px 22px -8px var(--shadow-accent);
+  transition: transform 0.15s ease, opacity 0.2s ease;
+}
+
+.btn-primary:active {
+  transform: scale(0.96);
+}
+
+.btn-soft {
+  background: var(--bg-badge);
+  color: var(--accent-deep);
+  transition: transform 0.15s ease;
+}
+
+[data-theme="velvet"] .btn-soft {
+  color: var(--accent-soft);
+}
+
+.btn-soft:active {
+  transform: scale(0.96);
+}
+
+/* Hero Card */
+.hero-savings-card {
+  background: var(--hero-grad);
+  box-shadow: 0 16px 34px -12px var(--shadow-accent);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-savings-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+  transform: skewX(-25deg);
+  animation: cardShimmer 6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Couple Frames */
+.frame-circle {
+  border-radius: 9999px;
+  padding: 4px;
+  background: var(--hero-grad);
+  box-shadow: 0 12px 28px -6px var(--shadow-accent);
+}
+
+.frame-circle img,
+.frame-circle .frame-placeholder {
+  border-radius: 9999px;
+  border: 3px solid var(--bg-app);
+}
+
+.frame-polaroid {
+  border-radius: 14px;
+  padding: 6px 6px 20px 6px;
+  background: var(--polaroid-bg);
+  box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.22);
+  border: 1px solid var(--border-subtle);
+  transform: rotate(-2.5deg);
+  transition: transform 0.3s ease;
+}
+
+.frame-polaroid:hover {
+  transform: rotate(0deg) scale(1.02);
+}
+
+.frame-polaroid img,
+.frame-polaroid .frame-placeholder {
+  border-radius: 9px;
+}
+
+/* Scrapbook Polaroid Memory Card */
+.polaroid-card {
+  background: var(--polaroid-bg);
+  color: var(--polaroid-text);
+  padding: 8px 8px 14px 8px;
+  border-radius: 12px;
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  position: relative;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+
+.polaroid-card::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-3deg);
+  width: 44px;
+  height: 14px;
+  background: var(--tape-color);
+  border-radius: 3px;
+  backdrop-filter: blur(2px);
+}
+
+.polaroid-card:nth-child(odd) {
+  transform: rotate(-1.3deg);
+}
+
+.polaroid-card:nth-child(even) {
+  transform: rotate(1.3deg);
+}
+
+.polaroid-card:active {
+  transform: scale(0.97) rotate(0deg);
+}
+
+/* Floating Glass Bottom Navigation */
+.floating-nav {
+  background: var(--nav-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.18);
+}
+
+.nav-item {
+  color: var(--text-muted);
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.nav-item.active {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.nav-item.active .nav-icon {
+  transform: translateY(-2px) scale(1.08);
+}
+
+/* Splash background */
+.splash-bg {
+  background: var(--splash-grad);
+}
+
+/* Custom thin scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 999px;
+}
+
+/* Pill Tabs */
+.pill-tab {
+  color: var(--text-muted);
+  transition: all 0.2s ease;
+}
+
+.pill-tab.active {
+  background: var(--bg-card-solid);
+  color: var(--accent);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* Theme Swatch Selector */
+.theme-swatch {
+  border: 2px solid transparent;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.theme-swatch.selected {
+  border-color: var(--accent);
+  transform: scale(1.04);
+}
