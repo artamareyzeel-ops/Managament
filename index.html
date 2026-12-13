@@ -20,8 +20,8 @@
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <link rel="stylesheet" href="./css/themes.css?v=10.0">
-  <link rel="stylesheet" href="./css/animations.css?v=10.0">
+  <link rel="stylesheet" href="./css/themes.css?v=11.0">
+  <link rel="stylesheet" href="./css/animations.css?v=11.0">
 </head>
 <body class="min-h-screen flex justify-center">
 
@@ -299,6 +299,18 @@
           </button>
         </div>
 
+        <!-- 3d. Roda Penentu Serbaguna CTA -->
+        <button type="button" onclick="openSpinWheelModal()" class="w-full theme-card rounded-[1.75rem] p-3.5 flex items-center justify-between gap-3 text-left active:scale-[0.98] transition shadow-sm">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-11 h-11 rounded-2xl flex items-center justify-center text-xl text-white shrink-0 shadow-sm" style="background: var(--hero-grad);">🎡</span>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-strong truncate">Roda Penentu Serbaguna</p>
+              <p class="text-[10px] text-muted truncate">Bingung makan apa, nonton, atau siapa yang traktir?</p>
+            </div>
+          </div>
+          <span class="text-[11px] font-bold text-accent shrink-0">Putar →</span>
+        </button>
+
         <!-- 4. Dreamy Savings Summary Card -->
         <div class="hero-savings-card rounded-[2rem] p-5 text-white">
           <div class="orb-animate absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/15 blur-2xl"></div>
@@ -441,7 +453,10 @@
               <h3 class="font-serif-romantic text-base font-bold text-strong leading-tight">Peta Impian Kita ✨</h3>
               <p class="text-[10px] text-muted">Setiap setoran mengisi celengan & mendekatkan tujuan</p>
             </div>
-            <button onclick="openTargetModal()" class="text-xs btn-primary px-3.5 py-2 rounded-2xl font-bold shrink-0">+ Target</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="openSimulatorModal()" class="text-xs btn-soft px-3 py-2 rounded-2xl font-bold">🧮 Simulasi</button>
+              <button onclick="openTargetModal()" class="text-xs btn-primary px-3.5 py-2 rounded-2xl font-bold">+ Target</button>
+            </div>
           </div>
           <div id="allTargetsList" class="space-y-3.5"></div>
         </div>
@@ -724,6 +739,13 @@
           <div>
             <p class="text-xs font-bold text-strong">Abadikan Foto Kenangan</p>
             <p class="text-[11px] text-muted">Simpan momen manis ke album Polaroid privat</p>
+          </div>
+        </button>
+        <button onclick="openSpinWheelModal()" class="w-full p-3.5 rounded-2xl theme-soft flex items-center gap-3.5 text-left active:scale-[0.98] transition">
+          <span class="w-10 h-10 rounded-xl bg-violet-500/15 text-violet-500 flex items-center justify-center text-xl shrink-0">🎡</span>
+          <div>
+            <p class="text-xs font-bold text-strong">Putar Roda Penentu</p>
+            <p class="text-[11px] text-muted">Acak pilihan makan, aktivitas, atau siapa traktir</p>
           </div>
         </button>
       </div>
@@ -1425,6 +1447,146 @@
       </div>
     </div>
 
+    <!-- ================= MODAL RODA PENENTU SERBAGUNA (v11) ================= -->
+    <div id="spinWheelModal" onclick="if(event.target===this) closeSpinWheelModal()" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4">
+      <div class="modal-box theme-card-solid w-full max-w-sm max-h-[92vh] overflow-y-auto rounded-[2rem] p-4 shadow-2xl space-y-3.5">
+        <div class="flex justify-between items-center border-b border-theme pb-2.5">
+          <div>
+            <h3 class="font-serif-romantic text-base font-bold text-strong">🎡 Roda Penentu Kita</h3>
+            <p class="text-[10px] text-muted">Biar takdir yang pilih saat lagi bingung ✨</p>
+          </div>
+          <button type="button" onclick="closeSpinWheelModal()" class="text-muted text-lg font-bold px-1">✕</button>
+        </div>
+
+        <!-- 5 Preset Chips -->
+        <div id="spinPresetChips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+        <!-- 60fps Canvas Wheel -->
+        <div class="spin-stage">
+          <div class="spin-pointer"></div>
+          <div class="spin-wheel-ring">
+            <canvas id="spinWheelCanvas" class="spin-wheel-canvas"></canvas>
+            <button type="button" id="btnSpinWheelCenter" onclick="spinTheWheel()" class="spin-center-btn">PUTAR</button>
+          </div>
+        </div>
+
+        <!-- Result Banner -->
+        <div id="spinResultBox" class="hidden theme-soft p-3.5 rounded-2xl text-center space-y-2 border border-theme">
+          <p class="text-[10px] uppercase tracking-widest font-bold text-accent">✨ Hasil Pilihan Takdir ✨</p>
+          <p id="spinWinnerText" class="font-serif-romantic text-xl font-bold text-strong leading-snug">-</p>
+          <button type="button" onclick="shareSpinWinnerWA()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#25D366] text-white text-[11px] font-bold active:scale-95 transition">💬 Kirim ke WhatsApp</button>
+        </div>
+
+        <!-- Spin Action Button -->
+        <button type="button" id="btnSpinWheelMain" onclick="spinTheWheel()" class="btn-primary w-full py-3 rounded-2xl text-xs font-bold disabled:opacity-60">🎡 Putar Roda Sekarang!</button>
+
+        <!-- Edit / Custom Options -->
+        <div class="pt-2 border-t border-dashed border-theme space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-[11px] font-bold text-strong">Daftar Pilihan di Roda</p>
+            <button type="button" onclick="saveCurrentSpinAsCustom()" class="text-[10px] font-bold text-accent underline">💾 Simpan ke Kustom</button>
+          </div>
+          <div id="spinItemsList" class="flex flex-wrap gap-1.5"></div>
+          <form onsubmit="addSpinItem(event)" class="flex gap-1.5 pt-0.5">
+            <input type="text" id="spinNewItemInput" maxlength="28" placeholder="Tambah pilihan baru..." class="theme-input flex-1 px-3 py-2 rounded-xl text-xs">
+            <button type="submit" class="btn-soft text-xs font-bold px-3.5 py-2 rounded-xl shrink-0">+ Tambah</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= MODAL SIMULASI TARGET IMPIAN (WHAT-IF CALCULATOR v11) ================= -->
+    <div id="simulatorModal" onclick="if(event.target===this) closeSimulatorModal()" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4">
+      <div class="modal-box theme-card-solid w-full max-w-sm max-h-[92vh] overflow-y-auto rounded-[2rem] p-4 shadow-2xl space-y-3.5">
+        <div class="flex justify-between items-center border-b border-theme pb-2.5">
+          <div>
+            <h3 class="font-serif-romantic text-base font-bold text-strong">🧮 Simulasi Target Impian</h3>
+            <p class="text-[10px] text-muted">Atur strategi nabung berdua secara instan</p>
+          </div>
+          <button type="button" onclick="closeSimulatorModal()" class="text-muted text-lg font-bold px-1">✕</button>
+        </div>
+
+        <!-- Target Picker -->
+        <div>
+          <label class="text-[11px] font-bold text-strong block mb-1">Pilih Impian yang Disimulasikan</label>
+          <select id="simTargetSelect" onchange="onSimulatorTargetChange()" class="theme-input w-full p-2.5 rounded-xl text-xs font-semibold"></select>
+        </div>
+
+        <!-- Optional Custom Target Fields -->
+        <div id="simCustomFields" class="hidden theme-soft p-3 rounded-2xl space-y-2">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] text-muted font-semibold block mb-1">Nominal Impian (Rp)</label>
+              <input type="text" inputmode="numeric" id="simCustomNominal" oninput="formatCurrencyInput(this); onSimulatorCustomInput()" class="theme-input w-full p-2 rounded-xl text-xs font-bold">
+            </div>
+            <div>
+              <label class="text-[10px] text-muted font-semibold block mb-1">Sudah Terkumpul</label>
+              <input type="text" inputmode="numeric" id="simCustomSaved" oninput="formatCurrencyInput(this); onSimulatorCustomInput()" class="theme-input w-full p-2 rounded-xl text-xs font-bold">
+            </div>
+          </div>
+          <div>
+            <label class="text-[10px] text-muted font-semibold block mb-1">Target Deadline (Opsional)</label>
+            <input type="date" id="simCustomDeadline" onchange="onSimulatorCustomInput()" class="theme-input w-full p-2 rounded-xl text-xs">
+          </div>
+        </div>
+
+        <!-- Live Result Hero Banner -->
+        <div class="sim-result-banner rounded-3xl p-4 text-white text-center space-y-1.5">
+          <p class="text-[10px] uppercase tracking-widest text-white/80 font-bold">Estimasi Tercapai</p>
+          <h4 id="simEtaDate" class="font-serif-romantic text-2xl font-bold leading-tight">-</h4>
+          <p id="simEtaSub" class="text-[11px] text-white/85">-</p>
+          <div class="pt-1 flex flex-col items-center gap-1.5">
+            <span id="simDeadlineBadge" class="inline-block text-[10px] font-bold bg-white/15 text-white px-3 py-1 rounded-full">-</span>
+            <button type="button" id="btnSimSnapDeadline" onclick="snapSimulatorToDeadline()" class="hidden text-[10px] font-bold bg-white text-[#831843] px-3 py-1 rounded-full shadow active:scale-95 transition">🎯 Sesuaikan ke Deadline</button>
+          </div>
+        </div>
+
+        <!-- Slider 1: Total Nabung per Bulan -->
+        <div class="theme-soft p-3.5 rounded-2xl space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-[11px] font-bold text-strong">Nabung / Bulan</label>
+            <div class="flex items-center gap-1">
+              <span class="text-[11px] font-bold text-muted">Rp</span>
+              <input type="text" inputmode="numeric" id="simMonthlyInput" oninput="onSimulatorMonthlyText(this)" class="theme-input w-28 px-2 py-1 rounded-lg text-xs font-bold text-right">
+            </div>
+          </div>
+          <input type="range" id="simMonthlySlider" min="100000" max="10000000" step="50000" value="1000000" oninput="onSimulatorMonthlySlider(this.value)" class="sim-range">
+        </div>
+
+        <!-- Slider 2: Pembagian Patungan Berdua -->
+        <div class="theme-soft p-3.5 rounded-2xl space-y-2">
+          <div class="flex items-center justify-between text-[11px] font-bold text-strong">
+            <span id="simSplitP1Label">Aku (50%)</span>
+            <span id="simSplitP2Label">Kamu (50%)</span>
+          </div>
+          <input type="range" id="simSplitSlider" min="0" max="100" step="5" value="50" oninput="onSimulatorSplitChange(this.value)" class="sim-range">
+          <div class="flex items-center justify-between text-[11px] font-bold text-accent">
+            <span id="simSplitP1Val">Rp 0/bln</span>
+            <span id="simSplitP2Val">Rp 0/bln</span>
+          </div>
+        </div>
+
+        <!-- Breakdown Mingguan & Harian -->
+        <div class="grid grid-cols-2 gap-2">
+          <div class="theme-card p-2.5 rounded-2xl text-center">
+            <p class="text-[9px] uppercase tracking-wider text-muted font-bold">Per Minggu</p>
+            <p id="simWeeklyTotal" class="text-xs font-bold text-strong mt-0.5">Rp 0</p>
+          </div>
+          <div class="theme-card p-2.5 rounded-2xl text-center">
+            <p class="text-[9px] uppercase tracking-wider text-muted font-bold">Per Hari (Berdua)</p>
+            <p id="simDailyTotal" class="text-xs font-bold text-accent mt-0.5">Rp 0</p>
+          </div>
+        </div>
+        <p id="simDailySplitDesc" class="text-[10px] text-center text-muted -mt-1"></p>
+
+        <!-- Actions -->
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" onclick="shareSimulatorWA()" class="btn-soft py-2.5 rounded-2xl text-xs font-bold">💬 Bagikan WA</button>
+          <button type="button" onclick="goDepositFromSimulator()" class="btn-primary py-2.5 rounded-2xl text-xs font-bold">💖 Nabung Sekarang</button>
+        </div>
+      </div>
+    </div>
+
     <!-- ================= TOAST NOTIFICATION ================= -->
     <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 -translate-y-2 z-[95] px-4 py-2.5 rounded-full text-white text-xs font-semibold shadow-xl opacity-0 pointer-events-none transition-all duration-300" style="background: var(--accent-deep);">
       Tersimpan!
@@ -1433,11 +1595,11 @@
   </div>
 
   <!-- App Modules -->
-  <script src="./js/config.js?v=10.0"></script>
-  <script src="./js/finance.js?v=10.0"></script>
-  <script src="./js/places.js?v=10.0"></script>
-  <script src="./js/memories.js?v=10.0"></script>
-  <script src="./js/extras.js?v=10.0"></script>
-  <script src="./js/app.js?v=10.0"></script>
+  <script src="./js/config.js?v=11.0"></script>
+  <script src="./js/finance.js?v=11.0"></script>
+  <script src="./js/places.js?v=11.0"></script>
+  <script src="./js/memories.js?v=11.0"></script>
+  <script src="./js/extras.js?v=11.0"></script>
+  <script src="./js/app.js?v=11.0"></script>
 </body>
 </html>
