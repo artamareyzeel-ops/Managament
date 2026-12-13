@@ -4,8 +4,8 @@
 // (Project Settings -> Data API / API di Supabase)
 // ============================================================================
 
-const DEFAULT_SUPABASE_URL = "https://dqqgqozsccsxawatzsji.supabase.co";
-const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_DLoUfoYi4D0D-rQq_UKK5w_aVbruaj5";
+const DEFAULT_SUPABASE_URL = "https://GANTI-PROJECT-ID-KAMU.supabase.co";
+const DEFAULT_SUPABASE_ANON_KEY = "GANTI-DENGAN-ANON-PUBLIC-KEY-KAMU";
 
 const STORAGE_BUCKET = "couple-media";
 
