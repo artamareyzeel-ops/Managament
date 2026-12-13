@@ -20,8 +20,8 @@
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <link rel="stylesheet" href="./css/themes.css?v=9.0">
-  <link rel="stylesheet" href="./css/animations.css?v=9.0">
+  <link rel="stylesheet" href="./css/themes.css?v=10.0">
+  <link rel="stylesheet" href="./css/animations.css?v=10.0">
 </head>
 <body class="min-h-screen flex justify-center">
 
@@ -208,13 +208,26 @@
           </div>
         </div>
 
-        <!-- 2. Washi-Tape Love Note Sticky Card -->
+        <!-- 1b. Living Interactive Chibi Buddy (Mood-Reactive) -->
+        <div onclick="tapHomeChibiBuddy()" class="chibi-buddy-card rounded-[1.75rem] p-3.5 flex items-center gap-3 cursor-pointer active:scale-[0.98] transition">
+          <img id="homeChibiBuddyImg" src="./assets/chibi/chibi-1.png" class="chibi-buddy-avatar shrink-0" alt="Chibi Kita">
+          <div class="chibi-speech-bubble flex-1 min-w-0 space-y-1">
+            <div class="flex items-center justify-between gap-1">
+              <span id="homeChibiMoodTag" class="text-[9px] font-bold theme-badge px-2 py-0.5 rounded-full">🥰 Bahagia</span>
+              <span class="text-[9px] text-muted">ketuk aku ✨</span>
+            </div>
+            <p id="homeChibiSpeech" class="text-[11px] font-medium text-strong leading-snug">Yeay, hari ini lagi bahagia banget! Jangan lupa senyum terus ya 💕</p>
+          </div>
+        </div>
+
+        <!-- 2. Washi-Tape Love Note Sticky Card (with Custom Tape & Sticker) -->
         <div onclick="openQuickNoteModal()" class="love-note-card rounded-2xl px-4 py-4 pt-5 cursor-pointer active:scale-[0.98] transition">
+          <span id="loveNoteStickerBadge" class="love-note-sticker">💌</span>
           <div class="flex items-start gap-2.5">
-            <span class="text-lg shrink-0 mt-0.5">💌</span>
-            <div class="flex-1 min-w-0">
+            <span class="text-lg shrink-0 mt-0.5">📝</span>
+            <div class="flex-1 min-w-0 pr-5">
               <p id="displayQuote" class="font-handwriting text-xl text-strong leading-snug">"Langkah kecil hari ini, untuk masa depan kita berdua."</p>
-              <p class="text-[10px] text-muted mt-1">Love Note • Ketuk untuk tulis pesan manis hari ini ✏️</p>
+              <p class="text-[10px] text-muted mt-1">Love Note • Ketuk ubah catatan, motif washi tape & stiker 🎀</p>
             </div>
           </div>
         </div>
@@ -246,6 +259,44 @@
               <span>🤗</span><span>Kirim Peluk</span>
             </button>
           </div>
+        </div>
+
+        <!-- 3b. Mini Vinyl / Soundtrack Lagu Kita -->
+        <div class="vinyl-card rounded-[1.75rem] p-3.5 flex items-center gap-3.5">
+          <div id="vinylDiscWrap" onclick="toggleVinylSpin()" class="vinyl-disc-wrap cursor-pointer active:scale-95 transition" title="Putar/Jeda Vinyl">
+            <div id="vinylDisc" class="vinyl-disc"></div>
+            <div class="vinyl-arm"></div>
+          </div>
+          <div onclick="openSongModal()" class="flex-1 min-w-0 cursor-pointer">
+            <p class="text-[9px] uppercase tracking-widest font-bold text-accent">🎵 Lagu Kita</p>
+            <h4 id="vinylSongTitle" class="text-xs font-bold text-strong truncate mt-0.5">Pilih Lagu Favorit Kita</h4>
+            <p id="vinylSongArtist" class="text-[10px] text-muted truncate">Ketuk ✏️ untuk pasang lagu Spotify / YouTube</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <a id="vinylOpenLinkBtn" href="#" target="_blank" rel="noopener" class="hidden btn-primary text-[10px] font-bold px-2.5 py-1.5 rounded-xl">▶ Putar</a>
+            <button type="button" onclick="openSongModal()" class="btn-soft text-[11px] px-2.5 py-1.5 rounded-xl font-bold" title="Ubah Lagu">✏️</button>
+          </div>
+        </div>
+
+        <!-- 3c. Bento Row: Kapsul Waktu & Kalender Momen -->
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" onclick="openCapsuleModal()" class="theme-card rounded-3xl p-3.5 text-left space-y-1.5 active:scale-95 transition shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="w-9 h-9 rounded-2xl theme-badge flex items-center justify-center text-lg">💌</span>
+              <span class="text-accent text-xs font-bold">→</span>
+            </div>
+            <p class="text-xs font-bold text-strong pt-0.5">Kapsul Waktu</p>
+            <p id="homeCapsuleStatus" class="text-[10px] text-muted truncate">Tulis surat untuk masa depan</p>
+          </button>
+
+          <button type="button" onclick="openCalendarModal()" class="theme-card rounded-3xl p-3.5 text-left space-y-1.5 active:scale-95 transition shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="w-9 h-9 rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center text-lg">📅</span>
+              <span class="text-accent text-xs font-bold">→</span>
+            </div>
+            <p class="text-xs font-bold text-strong pt-0.5">Kalender Kita</p>
+            <p id="homeCalendarStatus" class="text-[10px] text-muted truncate">Lihat momen & mensiversary</p>
+          </button>
         </div>
 
         <!-- 4. Dreamy Savings Summary Card -->
@@ -481,9 +532,10 @@
               <span class="text-sm">🗺️</span>
               <p class="text-xs font-bold text-strong truncate">Peta Semua Destinasi Kita</p>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" id="btnToggleMapStyle" onclick="togglePlacesMapStyle()" class="text-[10px] font-bold text-strong px-2.5 py-0.5 rounded-full theme-soft active:scale-95 transition">🛰️ Satelit</button>
-              <button type="button" id="btnTogglePlacesMap" onclick="togglePlacesMap()" class="text-[10px] font-bold text-accent px-2.5 py-0.5 rounded-full theme-soft active:scale-95 transition">Tutup Peta ▲</button>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" id="btnToggleItinerary" onclick="toggleItineraryMode()" class="text-[10px] font-bold text-strong px-2 py-0.5 rounded-full theme-soft active:scale-95 transition">🧭 Rute</button>
+              <button type="button" id="btnToggleMapStyle" onclick="togglePlacesMapStyle()" class="text-[10px] font-bold text-strong px-2 py-0.5 rounded-full theme-soft active:scale-95 transition">🛰️ Satelit</button>
+              <button type="button" id="btnTogglePlacesMap" onclick="togglePlacesMap()" class="text-[10px] font-bold text-accent px-2 py-0.5 rounded-full theme-soft active:scale-95 transition">Tutup ▲</button>
             </div>
           </div>
 
@@ -512,6 +564,9 @@
 
             <!-- Horizontal Quick-Switch Destination Pins -->
             <div id="mapPlaceChips" class="hidden flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+            <!-- v10: Itinerary Route Panel -->
+            <div id="placesItineraryPanel" class="hidden"></div>
           </div>
         </div>
 
@@ -620,15 +675,23 @@
       </div>
     </div>
 
-    <!-- ================= MODAL EDIT LOVE NOTE CEPAT ================= -->
+    <!-- ================= MODAL EDIT LOVE NOTE, WASHI TAPE & STIKER ================= -->
     <div id="quickNoteModal" onclick="if(event.target===this) closeQuickNoteModal()" class="fixed inset-0 z-50 bg-black/45 backdrop-blur-sm hidden items-center justify-center p-5">
       <form onsubmit="saveQuickNote(event)" class="modal-box theme-card-solid w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3.5">
         <div class="flex justify-between items-center">
-          <h3 class="font-serif-romantic text-base font-bold text-strong">Tulis Love Note 💌</h3>
+          <h3 class="font-serif-romantic text-base font-bold text-strong">Hias Love Note 💌</h3>
           <button type="button" onclick="closeQuickNoteModal()" class="text-muted text-sm font-bold">✕</button>
         </div>
         <textarea id="quickNoteInput" rows="3" maxlength="160" placeholder="Tulis pesan manis, semangat, atau doa kecil untuk kita..." class="theme-input w-full p-3 rounded-2xl text-sm"></textarea>
-        <div class="flex gap-2">
+        <div class="space-y-1.5">
+          <p class="text-[11px] font-bold text-strong">Motif Washi Tape (Beranda & Polaroid) 🎀</p>
+          <div id="quickTapePicker" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        </div>
+        <div class="space-y-1.5">
+          <p class="text-[11px] font-bold text-strong">Stiker Pojok Catatan ✨</p>
+          <div id="quickStickerPicker" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div class="flex gap-2 pt-1">
           <button type="button" onclick="closeQuickNoteModal()" class="flex-1 py-2.5 rounded-xl btn-soft text-xs font-bold">Batal</button>
           <button type="submit" class="flex-1 py-2.5 rounded-xl btn-primary text-xs font-bold">Tempel Catatan 💌</button>
         </div>
@@ -1204,6 +1267,164 @@
       </form>
     </div>
 
+    <!-- ================= MODAL EDIT LAGU KITA (MINI VINYL) ================= -->
+    <div id="songModal" onclick="if(event.target===this) closeSongModal()" class="fixed inset-0 z-50 bg-black/45 backdrop-blur-sm hidden items-center justify-center p-5">
+      <form onsubmit="saveOurSong(event)" class="modal-box theme-card-solid w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3.5">
+        <div class="flex justify-between items-center">
+          <h3 class="font-serif-romantic text-base font-bold text-strong">Soundtrack Lagu Kita 🎵</h3>
+          <button type="button" onclick="closeSongModal()" class="text-muted text-sm font-bold">✕</button>
+        </div>
+        <div class="space-y-2.5">
+          <div>
+            <label class="text-[11px] text-muted font-semibold">Judul Lagu</label>
+            <input type="text" id="songTitleInput" required placeholder="Misal: Komang / Sampai Jadi Debu" class="theme-input w-full p-2.5 mt-1 rounded-xl text-sm font-semibold">
+          </div>
+          <div>
+            <label class="text-[11px] text-muted font-semibold">Penyanyi / Artis</label>
+            <input type="text" id="songArtistInput" placeholder="Misal: Raim Laode / Banda Neira" class="theme-input w-full p-2.5 mt-1 rounded-xl text-sm">
+          </div>
+          <div>
+            <label class="text-[11px] text-muted font-semibold">Link Spotify / YouTube (Opsional)</label>
+            <input type="url" id="songUrlInput" placeholder="https://open.spotify.com/track/..." class="theme-input w-full p-2.5 mt-1 rounded-xl text-xs">
+          </div>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeSongModal()" class="flex-1 py-2.5 rounded-xl btn-soft text-xs font-bold">Batal</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl btn-primary text-xs font-bold">Simpan Lagu 🎵</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- ================= MODAL KAPSUL WAKTU (DAFTAR AMPLOP) ================= -->
+    <div id="capsuleModal" onclick="if(event.target===this) closeCapsuleModal()" class="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm hidden items-center justify-center p-4">
+      <div class="modal-box theme-card-solid w-full max-w-sm max-h-[88vh] overflow-y-auto rounded-[2rem] p-5 shadow-2xl space-y-4">
+        <div class="flex justify-between items-center border-b border-theme pb-3">
+          <div>
+            <h3 class="font-serif-romantic text-lg font-bold text-strong">Kapsul Waktu Kita 💌</h3>
+            <p class="text-[10px] text-muted">Surat rahasia bersegel untuk masa depan</p>
+          </div>
+          <button type="button" onclick="closeCapsuleModal()" class="text-muted text-lg font-bold">✕</button>
+        </div>
+
+        <button type="button" onclick="openCapsuleCreateModal()" class="btn-primary w-full py-2.5 rounded-2xl text-xs font-bold">+ Tulis & Segel Surat Baru 💌</button>
+
+        <div id="capsulesList" class="space-y-3"></div>
+      </div>
+    </div>
+
+    <!-- ================= MODAL BUAT KAPSUL WAKTU BARU ================= -->
+    <div id="capsuleCreateModal" onclick="if(event.target===this) closeCapsuleCreateModal()" class="fixed inset-0 z-[55] bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4">
+      <form id="capsuleForm" onsubmit="saveNewCapsule(event)" class="modal-box theme-card-solid w-full max-w-sm max-h-[90vh] overflow-y-auto rounded-3xl p-5 shadow-2xl space-y-3.5">
+        <div class="flex justify-between items-center">
+          <h3 class="font-serif-romantic text-base font-bold text-strong">Tulis Kapsul Waktu 💌</h3>
+          <button type="button" onclick="closeCapsuleCreateModal()" class="text-muted text-lg font-bold">✕</button>
+        </div>
+
+        <input type="text" id="capTitle" required placeholder="Judul Surat (Misal: Untuk Kita di Hari Akad)" class="theme-input w-full p-2.5 rounded-xl text-sm font-semibold">
+
+        <div>
+          <label class="text-[10px] text-muted font-semibold block mb-1">Tanggal Boleh Dibuka 🔒</label>
+          <input type="date" id="capOpenDate" required class="theme-input w-full p-2.5 rounded-xl text-xs font-bold">
+        </div>
+
+        <textarea id="capMessage" rows="4" required placeholder="Tulis pesan rahasia, harapan, atau doa untuk kita berdua di masa depan..." class="theme-input w-full p-3 rounded-2xl text-xs leading-relaxed"></textarea>
+
+        <input type="file" id="capPhotoInput" accept="image/*" class="hidden" onchange="handleCapsulePhotoChange(event)">
+        <div id="capPhotoPreview" onclick="document.getElementById('capPhotoInput').click()" class="theme-soft h-28 rounded-2xl flex items-center justify-center cursor-pointer overflow-hidden border-dashed border-2 border-theme">
+          <span class="text-[11px] text-muted">📷 Sisipkan foto rahasia (opsional)</span>
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeCapsuleCreateModal()" class="flex-1 py-2.5 rounded-xl btn-soft text-xs font-bold">Batal</button>
+          <button type="submit" id="btnSaveCapsule" class="flex-1 py-2.5 rounded-xl btn-primary text-xs font-bold disabled:opacity-50">Segel Kapsul Waktu 💌</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- ================= MODAL BACA SURAT KAPSUL WAKTU ================= -->
+    <div id="capsuleReaderModal" onclick="if(event.target===this) closeCapsuleReaderModal()" class="fixed inset-0 z-[60] bg-black/75 backdrop-blur-md hidden items-center justify-center p-4">
+      <div class="modal-box theme-card-solid w-full max-w-sm max-h-[88vh] overflow-y-auto rounded-[2rem] p-5 shadow-2xl space-y-3.5">
+        <div class="flex justify-between items-start gap-2 border-b border-dashed border-theme pb-3">
+          <div>
+            <span class="inline-block text-[9px] uppercase tracking-widest font-bold theme-badge px-2.5 py-0.5 rounded-full mb-1">💌 Kapsul Waktu Terbuka</span>
+            <h3 id="capReadTitle" class="font-serif-romantic text-xl font-bold text-strong leading-tight">Judul Surat</h3>
+            <p id="capReadMeta" class="text-[10px] text-muted mt-0.5"></p>
+          </div>
+          <button type="button" onclick="closeCapsuleReaderModal()" class="text-muted text-lg font-bold">✕</button>
+        </div>
+
+        <div id="capReadPhotoWrap" class="hidden rounded-2xl overflow-hidden bg-pink-50 max-h-60 flex items-center justify-center">
+          <img id="capReadPhoto" src="" class="w-full h-full object-contain max-h-60" alt="Foto Kapsul">
+        </div>
+
+        <div class="love-note-card rounded-2xl p-4 pt-5">
+          <p id="capReadBody" class="font-handwriting text-xl text-strong leading-relaxed whitespace-pre-line"></p>
+        </div>
+
+        <button type="button" onclick="closeCapsuleReaderModal()" class="btn-primary w-full py-2.5 rounded-xl text-xs font-bold">Tutup Surat 💖</button>
+      </div>
+    </div>
+
+    <!-- ================= MODAL KALENDER MOMEN & MENSIVERSARY ================= -->
+    <div id="calendarModal" onclick="if(event.target===this) closeCalendarModal()" class="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm hidden items-center justify-center p-4">
+      <div class="modal-box theme-card-solid w-full max-w-sm max-h-[90vh] overflow-y-auto rounded-[2rem] p-4 shadow-2xl space-y-3.5">
+        <div class="flex justify-between items-center border-b border-theme pb-2.5">
+          <div>
+            <h3 class="font-serif-romantic text-base font-bold text-strong">📅 Kalender Momen Kita</h3>
+            <p class="text-[10px] text-muted">Mensiversary, kencan, foto & deadline impian</p>
+          </div>
+          <button type="button" onclick="closeCalendarModal()" class="text-muted text-lg font-bold">✕</button>
+        </div>
+
+        <!-- Month Navigation -->
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" onclick="shiftCalendarMonth(-1)" class="btn-soft w-8 h-8 rounded-xl text-xs font-bold">◀</button>
+          <div class="flex items-center gap-2">
+            <span id="calMonthLabel" class="text-xs font-bold text-strong">Desember 2026</span>
+            <button type="button" onclick="jumpCalendarToday()" class="text-[9px] font-bold theme-badge px-2 py-0.5 rounded-full">Hari Ini</button>
+          </div>
+          <button type="button" onclick="shiftCalendarMonth(1)" class="btn-soft w-8 h-8 rounded-xl text-xs font-bold">▶</button>
+        </div>
+
+        <!-- Weekday Headers -->
+        <div class="cal-grid text-center text-[9px] font-bold text-muted uppercase">
+          <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+        </div>
+
+        <!-- Calendar Days -->
+        <div id="calendarGrid" class="cal-grid"></div>
+
+        <!-- Legend -->
+        <div class="flex flex-wrap justify-center gap-2.5 text-[9px] text-muted pt-0.5">
+          <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-pink-500"></span>Mensiv</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Foto</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Jalan/Jadwal</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-violet-500"></span>Target/Kapsul</span>
+        </div>
+
+        <!-- Selected Date Details -->
+        <div class="pt-2 border-t border-dashed border-theme space-y-2.5">
+          <p class="text-xs font-bold text-strong">📌 Momen pada <span id="calSelectedDateLabel" class="text-accent">-</span></p>
+          <div id="calDayDetails" class="space-y-2"></div>
+
+          <!-- Add Custom Event on Selected Date -->
+          <form onsubmit="addCalendarEvent(event)" class="flex gap-1.5 pt-1">
+            <select id="calEventIconSelect" class="theme-input px-2 py-2 rounded-xl text-xs">
+              <option value="💖">💖</option>
+              <option value="☕">☕</option>
+              <option value="🍽️">🍽️</option>
+              <option value="🎬">🎬</option>
+              <option value="✈️">✈️</option>
+              <option value="💍">💍</option>
+              <option value="🎁">🎁</option>
+            </select>
+            <input type="text" id="calEventTitleInput" placeholder="Tambah jadwal kencan..." class="theme-input flex-1 px-2.5 py-2 rounded-xl text-xs">
+            <button type="submit" class="btn-primary text-[11px] font-bold px-3 py-2 rounded-xl shrink-0">+</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
     <!-- ================= TOAST NOTIFICATION ================= -->
     <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 -translate-y-2 z-[95] px-4 py-2.5 rounded-full text-white text-xs font-semibold shadow-xl opacity-0 pointer-events-none transition-all duration-300" style="background: var(--accent-deep);">
       Tersimpan!
@@ -1212,10 +1433,11 @@
   </div>
 
   <!-- App Modules -->
-  <script src="./js/config.js?v=9.0"></script>
-  <script src="./js/finance.js?v=9.0"></script>
-  <script src="./js/places.js?v=9.0"></script>
-  <script src="./js/memories.js?v=9.0"></script>
-  <script src="./js/app.js?v=9.0"></script>
+  <script src="./js/config.js?v=10.0"></script>
+  <script src="./js/finance.js?v=10.0"></script>
+  <script src="./js/places.js?v=10.0"></script>
+  <script src="./js/memories.js?v=10.0"></script>
+  <script src="./js/extras.js?v=10.0"></script>
+  <script src="./js/app.js?v=10.0"></script>
 </body>
 </html>
