@@ -812,12 +812,15 @@ function switchTab(tab) {
   document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
   document.getElementById('tab-' + tab)?.classList.add('active');
 
-  ['home', 'finance', 'places', 'memories'].forEach(id => {
+  ['home', 'finance', 'wishlist', 'places', 'memories'].forEach(id => {
     document.getElementById('nav-' + id)?.classList.toggle('active', id === tab);
   });
 
   if (tab === 'finance' && window.state.financeSubTab === 'report') {
     renderHistoryAndChart();
+  }
+  if (tab === 'wishlist' && typeof renderWishlistPage === 'function') {
+    renderWishlistPage();
   }
   if (tab === 'places' && typeof refreshPlacesMapView === 'function') {
     setTimeout(() => refreshPlacesMapView(), 120);

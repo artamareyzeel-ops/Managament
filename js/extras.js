@@ -257,19 +257,22 @@ function getCapsuleStatus(cap) {
 function renderCapsuleHomeSummary() {
   const capsules = parseTimeCapsules();
   const statusEl = document.getElementById('homeCapsuleStatus');
+  const dotEl = document.getElementById('homeCapsuleReadyDot');
   if (!statusEl) return;
 
   const readyCount = capsules.filter(c => getCapsuleStatus(c) === 'ready').length;
   const lockedCount = capsules.filter(c => getCapsuleStatus(c) === 'locked').length;
 
+  if (dotEl) dotEl.classList.toggle('hidden', readyCount === 0);
+
   if (readyCount > 0) {
-    statusEl.innerText = `✨ ${readyCount} surat siap dibuka!`;
+    statusEl.innerText = `✨ ${readyCount} siap!`;
   } else if (lockedCount > 0) {
-    statusEl.innerText = `🔒 ${lockedCount} surat tersegel`;
+    statusEl.innerText = `🔒 ${lockedCount} segel`;
   } else if (capsules.length > 0) {
-    statusEl.innerText = `💌 ${capsules.length} surat tersimpan`;
+    statusEl.innerText = `${capsules.length} surat`;
   } else {
-    statusEl.innerText = 'Tulis surat untuk masa depan';
+    statusEl.innerText = 'Tulis surat';
   }
 }
 
@@ -525,13 +528,13 @@ function renderCalendarHomeSummary() {
   const info = getNextMensiversaryInfo();
   if (info) {
     if (info.diffDays === 0) {
-      el.innerText = info.isYearly ? '🎉 Happy Anniversary hari ini!' : '💕 Happy Mensiversary hari ini!';
+      el.innerText = info.isYearly ? '🎉 Anniv!' : '💕 Mensiv!';
     } else {
-      el.innerText = `${info.isYearly ? '🎉 Anniv' : '💕 Mensiv'} ${info.diffDays} hr lagi`;
+      el.innerText = `${info.isYearly ? '🎉' : '💕'} ${info.diffDays} hr lagi`;
     }
   } else {
     const events = parseCalendarEvents();
-    el.innerText = events.length ? `📌 ${events.length} jadwal tersimpan` : 'Lihat momen & mensiversary';
+    el.innerText = events.length ? `${events.length} jadwal` : 'Momen kita';
   }
 }
 
@@ -826,7 +829,8 @@ function renderHomeExtras() {
   renderVinylWidget();
   renderCapsuleHomeSummary();
   renderCalendarHomeSummary();
-  renderWishlistHomeSummary();
+  renderWishlistPage();
+  renderHomeSpotlightUI();
 }
 
 
@@ -1168,51 +1172,137 @@ function getWishlistCatMeta(catId) {
   return WISHLIST_CATEGORIES.find(c => c.id === catId) || WISHLIST_CATEGORIES[WISHLIST_CATEGORIES.length - 1];
 }
 
-function renderWishlistHomeSummary() {
-  const el = document.getElementById('homeWishlistStatus');
-  if (!el) return;
-  const list = parseCoupleWishlist();
-  const doneCount = list.filter(x => x.done).length;
-  if (!list.length) {
-    el.innerText = 'Catat hal & barang impian';
-  } else if (doneCount === list.length) {
-    el.innerText = `🎉 Semua ${list.length} terwujud!`;
-  } else {
-    el.innerText = `✨ ${doneCount}/${list.length} terwujud`;
+// ================= BERANDA SOROTAN KITA (GAYA 1 — 4 TAB MINI) =================
+
+let homeSpotlightTab = 'wishlist'; // 'wishlist' | 'targets' | 'places' | 'memories'
+
+function switchHomeSpotlight(sub) {
+  homeSpotlightTab = sub;
+  renderHomeSpotlightUI();
+}
+
+function goHomeSpotlightTab() {
+  const map = { wishlist: 'wishlist', targets: 'finance', places: 'places', memories: 'memories' };
+  switchTab(map[homeSpotlightTab] || 'wishlist');
+}
+
+function renderHomeSpotlightUI() {
+  const subs = ['wishlist', 'targets', 'places', 'memories'];
+  subs.forEach(s => {
+    document.getElementById(`btnSpot_${s}`)?.classList.toggle('active', s === homeSpotlightTab);
+    document.getElementById(`homeSpot_${s}`)?.classList.toggle('hidden', s !== homeSpotlightTab);
+  });
+
+  const linkBtn = document.getElementById('homeSpotAllBtn');
+  if (linkBtn) {
+    const labels = {
+      wishlist: 'Semua Wishlist →',
+      targets: 'Semua Impian →',
+      places: 'Semua Destinasi →',
+      memories: 'Album Foto →'
+    };
+    linkBtn.innerText = labels[homeSpotlightTab] || 'Semua →';
   }
+
+  renderHomePriorityWishlist();
+}
+
+function renderHomePriorityWishlist() {
+  const wrap = document.getElementById('homePriorityWishlist');
+  if (!wrap) return;
+
+  const list = parseCoupleWishlist();
+  const prioRank = { high: 0, medium: 1, low: 2 };
+  const pendingTop = list
+    .filter(x => !x.done)
+    .sort((a, b) => {
+      const pa = prioRank[a.priority] ?? 1;
+      const pb = prioRank[b.priority] ?? 1;
+      if (pa !== pb) return pa - pb;
+      return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+    })
+    .slice(0, 2);
+
+  if (!pendingTop.length) {
+    const allDone = list.length > 0;
+    wrap.innerHTML = `
+      <div onclick="switchTab('wishlist')" class="theme-card p-5 rounded-3xl text-center space-y-1.5 cursor-pointer border-dashed border-2 border-theme active:scale-[0.98] transition">
+        <div class="text-2xl">${allDone ? '🎉✨' : '🛍️✨'}</div>
+        <p class="text-xs font-bold text-strong">${allDone ? `Semua ${list.length} wishlist sudah terwujud!` : 'Belum ada wishlist yang dicatat'}</p>
+        <p class="text-[11px] text-muted">${allDone ? 'Ketuk untuk tambah keinginan seru berikutnya!' : 'Ketuk untuk tulis hal seru, barang, atau film impian kita!'}</p>
+      </div>`;
+    return;
+  }
+
+  wrap.innerHTML = pendingTop.map(item => {
+    const catMeta = getWishlistCatMeta(item.cat);
+    const prioMeta = WISHLIST_PRIORITIES[item.priority] || WISHLIST_PRIORITIES.medium;
+    const safeId = escapeHtml(item.id);
+    return `
+      <div class="wishlist-card ${prioMeta.cardCls} flex items-center gap-3">
+        <button type="button" onclick="toggleWishlistDone('${safeId}')" class="wishlist-check-btn" title="Tandai Terwujud"></button>
+        <div onclick="switchTab('wishlist')" class="flex-1 min-w-0 cursor-pointer space-y-0.5">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[9px] font-bold theme-soft px-2 py-0.5 rounded-full text-strong">${catMeta.icon} ${catMeta.label}</span>
+            <span class="text-[9px] font-bold ${prioMeta.cls} px-2 py-0.5 rounded-full">${prioMeta.label}</span>
+          </div>
+          <p class="text-xs font-bold text-strong truncate">${escapeHtml(item.title)}</p>
+          ${item.price > 0 ? `<p class="text-[10px] font-bold text-accent">💰 ${formatRp(item.price)}</p>` : (item.note ? `<p class="text-[10px] text-muted truncate">"${escapeHtml(item.note)}"</p>` : '')}
+        </div>
+        <button type="button" onclick="switchTab('wishlist')" class="text-accent text-xs font-bold shrink-0 px-1">→</button>
+      </div>`;
+  }).join('');
+}
+
+function renderWishlistHomeSummary() {
+  renderHomePriorityWishlist();
 }
 
 function openWishlistModal() {
   closeQuickAddSheet();
-  wlPickedRandomId = null;
-  document.getElementById('wlRandomBanner')?.classList.add('hidden');
-  renderWishlistModal();
-  const m = document.getElementById('wishlistModal');
-  m.classList.remove('hidden');
-  m.classList.add('flex');
+  switchTab('wishlist');
 }
 
 function closeWishlistModal() {
-  const m = document.getElementById('wishlistModal');
-  m.classList.add('hidden');
-  m.classList.remove('flex');
+  // Wishlist kini adalah halaman tab penuh (v14)
 }
 
 function setWishlistStatusFilter(st) {
   wlStatusFilter = st;
-  renderWishlistModal();
+  renderWishlistPage();
 }
 
 function setWishlistCatFilter(cat) {
   wlCatFilter = cat;
-  renderWishlistModal();
+  renderWishlistPage();
 }
 
-function renderWishlistModal() {
+function renderWishlistPage() {
   const all = parseCoupleWishlist();
+  const s = window.state.settings || {};
+  const p1 = s.Partner1 || 'Aku';
+  const p2 = s.Partner2 || 'Kamu';
+
   const total = all.length;
-  const doneCnt = all.filter(x => x.done).length;
+  const doneList = all.filter(x => x.done);
+  const pendingList = all.filter(x => !x.done);
+  const doneCnt = doneList.length;
+  const pendingCnt = pendingList.length;
   const pct = total > 0 ? Math.round((doneCnt / total) * 100) : 0;
+  const estPendingPrice = pendingList.reduce((sum, x) => sum + Number(x.price || 0), 0);
+
+  const fmtCompact = (n) => {
+    if (typeof formatCompactRp === 'function') return formatCompactRp(n);
+    if (n >= 1000000) return `Rp ${(n / 1000000).toFixed(1).replace('.', ',')}jt`;
+    if (n >= 1000) return `Rp ${Math.round(n / 1000)}rb`;
+    return `Rp ${n}`;
+  };
+
+  const setText = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+  setText('wlCoupleLabel', `${p1} ✨ ${p2}`);
+  setText('wlCountPending', pendingCnt);
+  setText('wlCountDone', doneCnt);
+  setText('wlTotalEstPrice', fmtCompact(estPendingPrice));
 
   const progText = document.getElementById('wlProgressText');
   const progPct = document.getElementById('wlProgressPct');
@@ -1231,7 +1321,7 @@ function renderWishlistModal() {
   if (catWrap) {
     catWrap.innerHTML = WISHLIST_CATEGORIES.map(c => `
       <button type="button" onclick="setWishlistCatFilter('${c.id}')"
-        class="cat-chip ${wlCatFilter === c.id ? 'active' : ''} text-[10px] font-bold px-3 py-1.5 rounded-full active:scale-95">
+        class="cat-chip ${wlCatFilter === c.id ? 'active' : ''} text-[11px] font-bold px-3.5 py-1.5 rounded-full active:scale-95">
         ${c.icon} ${c.label}
       </button>
     `).join('');
@@ -1255,78 +1345,83 @@ function renderWishlistModal() {
     });
 
   const listEl = document.getElementById('wishlistItemsList');
-  if (!listEl) return;
-
-  if (!filtered.length) {
-    listEl.innerHTML = `
-      <div class="theme-soft p-5 rounded-3xl text-center space-y-3">
-        <div class="text-3xl animate-float">🌠✨</div>
-        <div class="space-y-1">
-          <p class="font-serif-romantic text-base font-bold text-strong">${total ? 'Tidak Ada Wishlist di Filter Ini' : 'Papan Wishlist Masih Kosong'}</p>
-          <p class="text-[11px] text-muted leading-relaxed">Catat hal seru yang mau dilakukan, barang impian, tontonan, atau makanan yang pengen dicoba bareng!</p>
-        </div>
-        ${!total ? `
-          <div class="flex flex-wrap justify-center gap-1.5 pt-1">
-            ${QUICK_WISHLIST_IDEAS.map(idea => `
-              <button type="button" onclick="quickAddWishlistIdea('${escapeHtml(idea.title)}', '${idea.cat}', '${idea.prio}')"
-                class="btn-soft text-[10px] font-semibold px-2.5 py-1.5 rounded-full active:scale-95 transition">
-                + ${escapeHtml(idea.title)}
-              </button>
-            `).join('')}
+  if (listEl) {
+    if (!filtered.length) {
+      listEl.innerHTML = `
+        <div class="theme-card p-6 rounded-[2rem] text-center space-y-4 shadow-sm">
+          <div class="w-16 h-16 rounded-3xl theme-soft mx-auto flex items-center justify-center text-3xl animate-float">🌠✨</div>
+          <div class="space-y-1">
+            <p class="font-serif-romantic text-base font-bold text-strong">${total ? 'Tidak Ada Wishlist di Filter Ini' : 'Papan Wishlist Masih Kosong'}</p>
+            <p class="text-[11px] text-muted leading-relaxed">Catat hal seru yang mau dilakukan, barang impian, tontonan, atau makanan yang pengen dicoba bareng!</p>
           </div>
-        ` : ''}
-      </div>`;
-    return;
+          ${!total ? `
+            <div class="flex flex-wrap justify-center gap-1.5 pt-1">
+              ${QUICK_WISHLIST_IDEAS.map(idea => `
+                <button type="button" onclick="quickAddWishlistIdea('${escapeHtml(idea.title)}', '${idea.cat}', '${idea.prio}')"
+                  class="btn-soft text-[11px] font-semibold px-3 py-1.5 rounded-full active:scale-95 transition">
+                  + ${escapeHtml(idea.title)}
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>`;
+    } else {
+      listEl.innerHTML = filtered.map(item => {
+        const catMeta = getWishlistCatMeta(item.cat);
+        const prioMeta = WISHLIST_PRIORITIES[item.priority] || WISHLIST_PRIORITIES.medium;
+        const safeId = escapeHtml(item.id);
+        const hasLink = item.link && /^https?:\/\//i.test(item.link);
+        const isHighlighted = wlPickedRandomId === item.id;
+
+        return `
+          <div class="wishlist-card ${prioMeta.cardCls} ${item.done ? 'is-done' : ''} ${isHighlighted ? 'ring-2 ring-pink-500' : ''} space-y-2">
+            <div class="flex items-start gap-3">
+              <button type="button" onclick="toggleWishlistDone('${safeId}')"
+                class="wishlist-check-btn ${item.done ? 'checked' : ''} mt-0.5" title="${item.done ? 'Tandai Belum' : 'Tandai Terwujud'}">
+                ${item.done ? '✓' : ''}
+              </button>
+
+              <div class="flex-1 min-w-0 space-y-1">
+                <div class="flex flex-wrap items-center justify-between gap-1">
+                  <div class="flex flex-wrap items-center gap-1">
+                    <span class="text-[9px] font-bold theme-soft px-2 py-0.5 rounded-full text-strong">${catMeta.icon} ${catMeta.label}</span>
+                    <span class="text-[9px] font-bold ${prioMeta.cls} px-2 py-0.5 rounded-full">${prioMeta.label}</span>
+                  </div>
+                  ${item.done ? '<span class="wishlist-done-stamp">DONE ✓</span>' : ''}
+                </div>
+
+                <h4 class="wishlist-title text-sm font-bold text-strong leading-snug break-words">${escapeHtml(item.title)}</h4>
+
+                ${item.note ? `<p class="text-[11px] text-muted leading-snug break-words">"${escapeHtml(item.note)}"</p>` : ''}
+
+                <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] text-muted pt-0.5">
+                  ${item.price > 0 ? `<span class="font-bold text-accent">💰 ${formatRp(item.price)}</span>` : ''}
+                  ${item.done && item.doneDate ? `<span class="font-semibold text-emerald-600">🎉 Terwujud ${formatPrettyDate(item.doneDate)}</span>` : ''}
+                  ${item.author ? `<span>oleh ${escapeHtml(item.author)}</span>` : ''}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-1.5 pt-2 border-t border-dashed border-theme">
+              <div class="flex items-center gap-1.5">
+                ${hasLink ? `<a href="${escapeHtml(item.link)}" target="_blank" rel="noopener" class="text-[10px] btn-primary px-2.5 py-1 rounded-lg font-bold">🔗 Buka Link</a>` : ''}
+                <button type="button" onclick="shareWishlistItemWA('${safeId}')" class="text-[10px] btn-soft px-2.5 py-1 rounded-lg font-bold">💬 WA</button>
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="openWishlistFormModal('${safeId}')" class="text-[10px] btn-soft px-2.5 py-1 rounded-lg" title="Edit">✏️</button>
+                <button type="button" onclick="deleteWishlistItem('${safeId}')" class="text-[10px] bg-rose-500/10 text-rose-500 px-2.5 py-1 rounded-lg" title="Hapus">🗑️</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
   }
 
-  listEl.innerHTML = filtered.map(item => {
-    const catMeta = getWishlistCatMeta(item.cat);
-    const prioMeta = WISHLIST_PRIORITIES[item.priority] || WISHLIST_PRIORITIES.medium;
-    const safeId = escapeHtml(item.id);
-    const hasLink = item.link && /^https?:\/\//i.test(item.link);
-    const isHighlighted = wlPickedRandomId === item.id;
+  renderHomePriorityWishlist();
+}
 
-    return `
-      <div class="wishlist-card ${prioMeta.cardCls} ${item.done ? 'is-done' : ''} ${isHighlighted ? 'ring-2 ring-pink-500' : ''} space-y-2">
-        <div class="flex items-start gap-2.5">
-          <button type="button" onclick="toggleWishlistDone('${safeId}')"
-            class="wishlist-check-btn ${item.done ? 'checked' : ''} mt-0.5" title="${item.done ? 'Tandai Belum' : 'Tandai Terwujud'}">
-            ${item.done ? '✓' : ''}
-          </button>
-
-          <div class="flex-1 min-w-0 space-y-1">
-            <div class="flex flex-wrap items-center justify-between gap-1">
-              <div class="flex flex-wrap items-center gap-1">
-                <span class="text-[9px] font-bold theme-soft px-2 py-0.5 rounded-full text-strong">${catMeta.icon} ${catMeta.label}</span>
-                <span class="text-[9px] font-bold ${prioMeta.cls} px-2 py-0.5 rounded-full">${prioMeta.label}</span>
-              </div>
-              ${item.done ? '<span class="wishlist-done-stamp">DONE ✓</span>' : ''}
-            </div>
-
-            <h4 class="wishlist-title text-xs font-bold text-strong leading-snug break-words">${escapeHtml(item.title)}</h4>
-
-            ${item.note ? `<p class="text-[11px] text-muted leading-snug break-words">"${escapeHtml(item.note)}"</p>` : ''}
-
-            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] text-muted pt-0.5">
-              ${item.price > 0 ? `<span class="font-bold text-accent">💰 ${formatRp(item.price)}</span>` : ''}
-              ${item.done && item.doneDate ? `<span class="font-semibold text-emerald-600">🎉 Terwujud ${formatPrettyDate(item.doneDate)}</span>` : ''}
-              ${item.author ? `<span>oleh ${escapeHtml(item.author)}</span>` : ''}
-            </div>
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between gap-1.5 pt-1.5 border-t border-dashed border-theme">
-          <div class="flex items-center gap-1.5">
-            ${hasLink ? `<a href="${escapeHtml(item.link)}" target="_blank" rel="noopener" class="text-[10px] btn-primary px-2.5 py-1 rounded-lg font-bold">🔗 Buka Link</a>` : ''}
-            <button type="button" onclick="shareWishlistItemWA('${safeId}')" class="text-[10px] btn-soft px-2.5 py-1 rounded-lg font-bold">💬 WA</button>
-          </div>
-          <div class="flex items-center gap-1">
-            <button type="button" onclick="openWishlistFormModal('${safeId}')" class="text-[10px] btn-soft px-2 py-1 rounded-lg" title="Edit">✏️</button>
-            <button type="button" onclick="deleteWishlistItem('${safeId}')" class="text-[10px] bg-rose-500/10 text-rose-500 px-2 py-1 rounded-lg" title="Hapus">🗑️</button>
-          </div>
-        </div>
-      </div>`;
-  }).join('');
+function renderWishlistModal() {
+  renderWishlistPage();
 }
 
 function quickAddWishlistIdea(title, cat, prio) {
@@ -1337,6 +1432,7 @@ function quickAddWishlistIdea(title, cat, prio) {
 }
 
 function openWishlistFormModal(editId = '') {
+  closeQuickAddSheet();
   document.getElementById('wishlistForm').reset();
   document.getElementById('wlEditId').value = editId;
 
