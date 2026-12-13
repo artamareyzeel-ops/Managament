@@ -20,8 +20,8 @@
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <link rel="stylesheet" href="./css/themes.css?v=8.0">
-  <link rel="stylesheet" href="./css/animations.css?v=8.0">
+  <link rel="stylesheet" href="./css/themes.css?v=8.1">
+  <link rel="stylesheet" href="./css/animations.css?v=8.1">
 </head>
 <body class="min-h-screen flex justify-center">
 
@@ -127,20 +127,20 @@
         </div>
       </div>
 
-      <!-- Bottom: Chibi / Frosted-Glass Keypad -->
-      <div id="pinKeypadGrid" class="relative z-10 grid grid-cols-3 gap-x-4 gap-y-3 pb-1">
-        <button type="button" id="pinKey_1" onclick="pressPin('1')" class="pin-key-btn"><span class="pin-key-num">1</span><span class="pin-key-sub">&nbsp;</span></button>
-        <button type="button" id="pinKey_2" onclick="pressPin('2')" class="pin-key-btn"><span class="pin-key-num">2</span><span class="pin-key-sub">ABC</span></button>
-        <button type="button" id="pinKey_3" onclick="pressPin('3')" class="pin-key-btn"><span class="pin-key-num">3</span><span class="pin-key-sub">DEF</span></button>
-        <button type="button" id="pinKey_4" onclick="pressPin('4')" class="pin-key-btn"><span class="pin-key-num">4</span><span class="pin-key-sub">GHI</span></button>
-        <button type="button" id="pinKey_5" onclick="pressPin('5')" class="pin-key-btn"><span class="pin-key-num">5</span><span class="pin-key-sub">JKL</span></button>
-        <button type="button" id="pinKey_6" onclick="pressPin('6')" class="pin-key-btn"><span class="pin-key-num">6</span><span class="pin-key-sub">MNO</span></button>
-        <button type="button" id="pinKey_7" onclick="pressPin('7')" class="pin-key-btn"><span class="pin-key-num">7</span><span class="pin-key-sub">PQRS</span></button>
-        <button type="button" id="pinKey_8" onclick="pressPin('8')" class="pin-key-btn"><span class="pin-key-num">8</span><span class="pin-key-sub">TUV</span></button>
-        <button type="button" id="pinKey_9" onclick="pressPin('9')" class="pin-key-btn"><span class="pin-key-num">9</span><span class="pin-key-sub">WXYZ</span></button>
-        <button type="button" id="pinResetBtn" onclick="resetPinInput()" class="pin-key-util text-xs font-bold" style="opacity:0; pointer-events:none;" title="Ulangi">✕</button>
-        <button type="button" id="pinKey_0" onclick="pressPin('0')" class="pin-key-btn"><span class="pin-key-num">0</span><span class="pin-key-sub">♥</span></button>
-        <button type="button" id="pinClearBtn" onclick="clearPin()" class="pin-key-util text-base font-bold" title="Hapus">⌫</button>
+      <!-- Bottom: 3D Glossy Glass Bubble Keypad + Chibi on Rim -->
+      <div id="pinKeypadGrid" class="relative z-10 grid grid-cols-3 gap-x-7 gap-y-3.5 pb-1">
+        <button type="button" id="pinKey_1" onclick="pressPin('1')" class="pin-key-btn"><span class="pin-bubble-glass"></span><span class="pin-key-num">1</span></button>
+        <button type="button" id="pinKey_2" onclick="pressPin('2')" class="pin-key-btn"><span class="pin-bubble-glass"></span><span class="pin-key-num">2</span></button>
+        <button type="button" id="pinKey_3" onclick="pressPin('3')" class="pin-key-btn"><span class="pin-bubble-glass"></span><span class="pin-key-num">3</span></button>
+        <button type="button" id="pinKey_4" onclick="pressPin('4')" class="pin-key-btn"><span class="pin-bubble-glass"></span><span class="pin-key-num">4</span></button>
+        <button type="button" id="pinKey_5" onclick="pressPin('5')" class="pin-key-btn"><span class="pin-bubble-glass"></span><span class="pin-key-num">5</span></button>
+        <button type="button" id="pinKey_6" onclick="pressPin('6')" class="pin-key-btn"><span class="pin-bubble-glass"></span><span class="pin-key-num">6</span></button>
+        <button type="button" id="pinKey_7" onclick="pressPin('7')" class="pin-key-btn"><span class="pin-bubble-glass"></span><span class="pin-key-num">7</span></button>
+        <button type="button" id="pinKey_8" onclick="pressPin('8')" class="pin-key-btn"><span class="pin-bubble-glass"></span><span class="pin-key-num">8</span></button>
+        <button type="button" id="pinKey_9" onclick="pressPin('9')" class="pin-key-btn"><span class="pin-bubble-glass"></span><span class="pin-key-num">9</span></button>
+        <button type="button" id="pinResetBtn" onclick="resetPinInput()" class="pin-key-util text-sm font-bold" style="opacity:0; pointer-events:none;" title="Ulangi"><span class="pin-bubble-glass"></span><span class="pin-util-icon">✕</span></button>
+        <button type="button" id="pinKey_0" onclick="pressPin('0')" class="pin-key-btn"><span class="pin-bubble-glass"></span><span class="pin-key-num">0</span></button>
+        <button type="button" id="pinClearBtn" onclick="clearPin()" class="pin-key-util text-lg font-bold" title="Hapus"><span class="pin-bubble-glass"></span><span class="pin-util-icon">⌫</span></button>
       </div>
     </div>
 
@@ -1164,10 +1164,10 @@
   </div>
 
   <!-- App Modules -->
-  <script src="./js/config.js?v=8.0"></script>
-  <script src="./js/finance.js?v=8.0"></script>
-  <script src="./js/places.js?v=8.0"></script>
-  <script src="./js/memories.js?v=8.0"></script>
-  <script src="./js/app.js?v=8.0"></script>
+  <script src="./js/config.js?v=8.1"></script>
+  <script src="./js/finance.js?v=8.1"></script>
+  <script src="./js/places.js?v=8.1"></script>
+  <script src="./js/memories.js?v=8.1"></script>
+  <script src="./js/app.js?v=8.1"></script>
 </body>
 </html>
