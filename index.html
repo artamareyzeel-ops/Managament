@@ -401,7 +401,10 @@
               <span class="text-sm">🗺️</span>
               <p class="text-xs font-bold text-strong truncate">Peta Semua Destinasi Kita</p>
             </div>
-            <button type="button" id="btnTogglePlacesMap" onclick="togglePlacesMap()" class="text-[10px] font-bold text-accent px-2.5 py-0.5 rounded-full theme-soft active:scale-95 transition shrink-0">Tutup Peta ▲</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" id="btnToggleMapStyle" onclick="togglePlacesMapStyle()" class="text-[10px] font-bold text-strong px-2.5 py-0.5 rounded-full theme-soft active:scale-95 transition">🛰️ Satelit</button>
+              <button type="button" id="btnTogglePlacesMap" onclick="togglePlacesMap()" class="text-[10px] font-bold text-accent px-2.5 py-0.5 rounded-full theme-soft active:scale-95 transition">Tutup Peta ▲</button>
+            </div>
           </div>
 
           <div id="placesMapBody" class="space-y-2.5">
