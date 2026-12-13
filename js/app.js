@@ -522,6 +522,9 @@ function switchTab(tab) {
   if (tab === 'finance' && window.state.financeSubTab === 'report') {
     renderHistoryAndChart();
   }
+  if (tab === 'places' && typeof refreshPlacesMapView === 'function') {
+    setTimeout(() => refreshPlacesMapView(), 120);
+  }
   document.getElementById('mainScroll')?.scrollTo({ top: 0, behavior: 'smooth' });
 }
 

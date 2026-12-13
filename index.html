@@ -18,6 +18,8 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <link rel="stylesheet" href="./css/themes.css">
   <link rel="stylesheet" href="./css/animations.css">
 </head>
@@ -392,26 +394,36 @@
           </button>
         </div>
 
-        <!-- 2. Aesthetic Embedded Google Maps Explorer -->
+        <!-- 2. Interactive Multi-Pin Adventure Map (Leaflet + Google Maps Route) -->
         <div id="placesMapSection" class="map-frame-shell rounded-[1.85rem] p-3.5 space-y-2.5">
-          <div class="flex justify-between items-center px-1">
-            <div class="flex items-center gap-1.5">
-              <span class="text-sm">📍</span>
-              <p class="text-xs font-bold text-strong">Peta Destinasi Google Maps</p>
+          <div class="flex justify-between items-center px-1 gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-sm">🗺️</span>
+              <p class="text-xs font-bold text-strong truncate">Peta Semua Destinasi Kita</p>
             </div>
-            <button type="button" id="btnTogglePlacesMap" onclick="togglePlacesMap()" class="text-[10px] font-bold text-accent px-2 py-0.5 rounded-full theme-soft active:scale-95 transition">Tutup Peta ▲</button>
+            <button type="button" id="btnTogglePlacesMap" onclick="togglePlacesMap()" class="text-[10px] font-bold text-accent px-2.5 py-0.5 rounded-full theme-soft active:scale-95 transition shrink-0">Tutup Peta ▲</button>
           </div>
 
           <div id="placesMapBody" class="space-y-2.5">
-            <div class="map-iframe-wrap h-52">
-              <iframe id="placesGoogleMapFrame" title="Google Maps Destinasi Kita" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            <div class="leaflet-map-box h-64">
+              <div id="placesLeafletMap" class="w-full h-full"></div>
+
+              <!-- Legend Mini (Top Right) -->
+              <div class="map-overlay-glass absolute top-2.5 right-2.5 z-[400] rounded-full px-2.5 py-1 flex items-center gap-2 text-[9px] font-bold text-strong shadow-sm pointer-events-none">
+                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-accent inline-block"></span>Wishlist</span>
+                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>Pergi</span>
+              </div>
+
               <!-- Floating Glass Info Bar -->
-              <div class="map-overlay-glass absolute bottom-2.5 left-2.5 right-2.5 rounded-2xl px-3 py-2 flex items-center justify-between gap-2 shadow-lg">
+              <div class="map-overlay-glass absolute bottom-2.5 left-2.5 right-2.5 z-[400] rounded-2xl px-3 py-2 flex items-center justify-between gap-2 shadow-lg">
                 <div class="min-w-0">
                   <p id="mapActiveTitle" class="text-xs font-bold text-strong truncate">🗺️ Peta Petualangan Kita</p>
                   <p id="mapActiveLoc" class="text-[10px] text-muted truncate">Tambahkan tempat pertama agar pin muncul di peta!</p>
                 </div>
-                <a id="mapDirectionsBtn" href="#" target="_blank" rel="noopener" class="hidden btn-primary text-[10px] font-bold px-2.5 py-1.5 rounded-xl shrink-0">🧭 Rute</a>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" id="mapFitAllBtn" onclick="fitAllPlacesOnMap()" class="hidden btn-soft text-[10px] font-bold px-2.5 py-1.5 rounded-xl">🌐 Semua</button>
+                  <a id="mapDirectionsBtn" href="#" target="_blank" rel="noopener" class="hidden btn-primary text-[10px] font-bold px-2.5 py-1.5 rounded-xl">🧭 Rute</a>
+                </div>
               </div>
             </div>
 
@@ -678,10 +690,14 @@
         <div class="space-y-2">
           <div class="flex gap-1.5">
             <input type="url" id="placeMapsUrl" placeholder="Tempel link Google Maps (opsional)" class="theme-input flex-1 p-2.5 rounded-xl text-xs">
-            <button type="button" onclick="previewPlaceOnModalMap()" class="btn-soft px-3 rounded-xl text-[11px] font-bold shrink-0">📍 Cek Peta</button>
+            <button type="button" onclick="openPlacePickerMap(true)" class="btn-soft px-3 rounded-xl text-[11px] font-bold shrink-0">📍 Tandai Peta</button>
           </div>
-          <div id="placeModalMapWrap" class="hidden map-iframe-wrap h-36">
-            <iframe id="placeModalMapFrame" title="Preview Peta" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <p id="placeCoordBadge" class="hidden text-[10px] font-semibold text-emerald-600 px-1"></p>
+          <div id="placePickerMapWrap" class="hidden space-y-1.5">
+            <div class="leaflet-map-box h-44">
+              <div id="placePickerMap" class="w-full h-full"></div>
+            </div>
+            <p class="text-[10px] text-muted px-1">💡 Ketuk di mana saja pada peta atau geser pin untuk menentukan titik akurat.</p>
           </div>
         </div>
 

@@ -601,3 +601,157 @@ body {
 [data-theme="velvet"] .place-cover-fun { background: linear-gradient(135deg, #4C2B3B 0%, #3E223A 100%); }
 [data-theme="velvet"] .place-cover-city { background: linear-gradient(135deg, #242E4C 0%, #39234A 100%); }
 [data-theme="velvet"] .place-cover-other { background: linear-gradient(135deg, #442542 0%, #33213D 100%); }
+
+
+/* ================= V5: LEAFLET MULTI-PIN AESTHETIC MAP ================= */
+
+.leaflet-map-box {
+  position: relative;
+  border-radius: 1.35rem;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-soft);
+  z-index: 1;
+}
+
+.leaflet-map-box .leaflet-container {
+  width: 100%;
+  height: 100%;
+  background: var(--bg-soft);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  z-index: 1;
+}
+
+/* Custom Cute Category Pins */
+.couple-pin-wrapper {
+  background: transparent !important;
+  border: none !important;
+}
+
+.couple-pin {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  background: #FFFFFF;
+  border: 3px solid var(--accent);
+  box-shadow: 0 8px 18px -4px rgba(0, 0, 0, 0.28);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+}
+
+.couple-pin::after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 8px solid var(--accent);
+}
+
+.couple-pin.visited {
+  border-color: #10B981;
+  background: #ECFDF5;
+}
+
+.couple-pin.visited::after {
+  border-top-color: #10B981;
+}
+
+.couple-pin.visited::before {
+  content: '✓';
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 15px;
+  height: 15px;
+  border-radius: 9999px;
+  background: #10B981;
+  color: #FFFFFF;
+  font-size: 9px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #FFFFFF;
+}
+
+.couple-pin.active {
+  transform: scale(1.22) translateY(-3px);
+  box-shadow: 0 0 0 6px var(--border-subtle), 0 10px 22px -4px rgba(0, 0, 0, 0.35);
+  z-index: 999;
+}
+
+.couple-pin.picker {
+  background: var(--hero-grad);
+  border-color: #FFFFFF;
+  color: #FFFFFF;
+}
+.couple-pin.picker::after {
+  border-top-color: var(--accent);
+}
+
+/* Sleek Glass Popup */
+.leaflet-popup-content-wrapper {
+  background: var(--bg-card-solid) !important;
+  color: var(--text-main) !important;
+  border-radius: 1rem !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.25) !important;
+  padding: 2px !important;
+}
+
+.leaflet-popup-tip {
+  background: var(--bg-card-solid) !important;
+  border: 1px solid var(--border-color);
+}
+
+.leaflet-popup-content {
+  margin: 10px 12px !important;
+  min-width: 155px;
+}
+
+.leaflet-popup-close-button {
+  color: var(--text-muted) !important;
+  top: 6px !important;
+  right: 8px !important;
+}
+
+/* Soft Zoom Controls */
+.leaflet-control-zoom {
+  border: 1px solid var(--border-color) !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.16) !important;
+}
+
+.leaflet-control-zoom a {
+  background: var(--nav-bg) !important;
+  color: var(--text-strong) !important;
+  border-color: var(--border-subtle) !important;
+  width: 28px !important;
+  height: 28px !important;
+  line-height: 28px !important;
+  font-size: 14px !important;
+}
+
+.leaflet-control-attribution {
+  font-size: 8px !important;
+  background: rgba(255, 255, 255, 0.65) !important;
+  padding: 0 4px !important;
+}
+
+[data-theme="velvet"] .leaflet-control-attribution {
+  background: rgba(22, 15, 29, 0.72) !important;
+  color: #BEA5C9 !important;
+}
+[data-theme="velvet"] .leaflet-control-attribution a {
+  color: #EC6D9A !important;
+}
