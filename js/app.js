@@ -20,6 +20,10 @@ let tempSettingsSticker = '💌';
 let currentSettingsPage = 'home';
 let editingMoodSlot = 'Mood1';
 let realtimeChannel = null;
+let tempPartnerAvatars = { '1': null, '2': null };
+let tempPartnerAvatarRemoved = { '1': false, '2': false };
+let tempPartnerGenders = { '1': 'male', '2': 'female' };
+let identityPickerAutoMode = false;
 
 // ================= AMBIENT FLOATING PARTICLES =================
 
@@ -107,10 +111,15 @@ async function handleLogin(e) {
 
     window.state.session = data.session;
     window.state.pinUnlocked = true;
+    window._identityPickerDismissedForEmail = '';
+    localStorage.removeItem('ourFutureActiveSlot');
+    localStorage.removeItem('ourFutureActiveSlotEmail');
     hideAuthScreen();
     await loadAllData(false);
     setupRealtime();
-    showToast('Selamat datang kembali 💖');
+    if (getDetectedActorSlot()) {
+      showToast(`Selamat datang kembali, ${getCurrentActorName()} 💖`);
+    }
   } catch (err) {
     errBox.innerText = err.message === 'Invalid login credentials'
       ? 'Email atau password salah. Coba periksa lagi ya!'
@@ -132,6 +141,10 @@ async function handleLogout() {
     if (window.sb) await window.sb.auth.signOut();
     window.state.session = null;
     window.state.pinUnlocked = false;
+    window._identityPickerDismissedForEmail = '';
+    localStorage.removeItem('ourFutureActiveSlot');
+    localStorage.removeItem('ourFutureActiveSlotEmail');
+    closeIdentityPickerModal(false);
     toggleSettingsModal(false);
     hidePinScreen();
     showAuthScreen();
@@ -255,6 +268,9 @@ function hidePinScreen() {
   screen.classList.remove('flex');
   screen.style.opacity = '1';
   screen.style.transform = 'scale(1)';
+  if (window.state.session && window.state.pinUnlocked) {
+    setTimeout(() => checkIdentityAfterLoad(), 180);
+  }
 }
 
 function lockAppManually() {
@@ -617,6 +633,8 @@ async function loadAllData(silent = false) {
     const allMediaPaths = [
       settingsObj.CouplePhoto,
       settingsObj.LockBgPhoto,
+      settingsObj.Partner1Avatar,
+      settingsObj.Partner2Avatar,
       ...chibiPaths,
       ...capsulePaths,
       ...window.state.places.map(p => p.foto_url),
@@ -628,6 +646,8 @@ async function loadAllData(silent = false) {
 
     if (settingsObj.RequirePIN === 'true' && !window.state.pinUnlocked) {
       showPinScreen();
+    } else {
+      checkIdentityAfterLoad();
     }
 
     if (!silent) showToast('Tersinkronisasi dengan ruang kita 💖');
@@ -753,15 +773,19 @@ function applyBrandingAndHero() {
     }
   }
 
-  // Mood Berdua & Kirim Peluk Widget
+  // Mood Berdua & Kirim Peluk Widget + Avatar Chibi Masing-Masing
   const m1Name = document.getElementById('moodName1');
   const m2Name = document.getElementById('moodName2');
   const m1Val = document.getElementById('moodVal1');
   const m2Val = document.getElementById('moodVal2');
+  const m1Av = document.getElementById('moodAvatar1');
+  const m2Av = document.getElementById('moodAvatar2');
   if (m1Name) m1Name.innerText = p1;
   if (m2Name) m2Name.innerText = p2;
   if (m1Val) m1Val.innerText = s.Mood1 || '🥰 Bahagia';
   if (m2Val) m2Val.innerText = s.Mood2 || '💖 Semangat';
+  if (m1Av) m1Av.src = getPartnerAvatarUrl('1');
+  if (m2Av) m2Av.src = getPartnerAvatarUrl('2');
 
   const pokeEl = document.getElementById('lastPokeText');
   if (pokeEl) {
@@ -954,10 +978,22 @@ function renderSettingsHomeSummary() {
   if (subEl) subEl.innerText = `${s.AppTitle || 'Our Future'} • Ruang Kita`;
 
   const emailTxt = window.state.session?.user?.email || '-';
+  const mySlot = getCurrentActorSlot();
+  const detectedSlot = getDetectedActorSlot();
+  const myName = getCurrentActorName();
+  const myAvatarUrl = getPartnerAvatarUrl(mySlot);
+
   const emailHome = document.getElementById('loggedInEmailDisplay');
   if (emailHome) emailHome.innerText = emailTxt;
   const emailSys = document.getElementById('settingsSystemEmail');
-  if (emailSys) emailSys.innerText = emailTxt;
+  if (emailSys) emailSys.innerText = `${myName} (${emailTxt})`;
+
+  const activeAv = document.getElementById('settingsActiveAvatar');
+  if (activeAv) activeAv.src = myAvatarUrl;
+  const activeName = document.getElementById('settingsActiveActorLabel');
+  if (activeName) activeName.innerText = detectedSlot ? `Login sebagai ${myName}` : `Belum tertaut (sementara: ${myName})`;
+  const activeMail = document.getElementById('settingsActiveEmailLabel');
+  if (activeMail) activeMail.innerText = emailTxt;
 
   const songPrev = document.getElementById('settingsSongPreview');
   if (songPrev) {
@@ -1041,7 +1077,10 @@ function openSettingsPage(pageId = 'home') {
   if (footerBar) footerBar.classList.toggle('hidden', !showSaveBar);
 
   if (pageId === 'home') renderSettingsHomeSummary();
-  if (pageId === 'profile') renderSettingsPhotoPreview();
+  if (pageId === 'profile') {
+    renderSettingsPhotoPreview();
+    renderSettingsPartnerAvatars();
+  }
   if (pageId === 'personalize') renderSettingsPersonalizePickers();
   if (pageId === 'security') {
     renderSettingsLockBgPreview();
@@ -1091,14 +1130,20 @@ function toggleSettingsModal(show, initialPage = 'home') {
     tempChibiBlobs = {};
     tempChibiPreviewUrls = {};
     tempChibiResetAll = false;
+    tempPartnerAvatars = { '1': null, '2': null };
+    tempPartnerAvatarRemoved = { '1': false, '2': false };
+    tempPartnerGenders = {
+      '1': getPartnerGender('1'),
+      '2': getPartnerGender('2')
+    };
     tempSettingsTape = s.TapeStyle || 'polka';
     tempSettingsSticker = s.NoteSticker || '💌';
 
     document.getElementById('setAppTitle').value = s.AppTitle || 'Our Future';
     document.getElementById('setPartner1').value = s.Partner1 || 'Aku';
     document.getElementById('setPartner2').value = s.Partner2 || 'Kamu';
-    document.getElementById('setPartner1Email').value = s.Partner1Email || '';
-    document.getElementById('setPartner2Email').value = s.Partner2Email || '';
+    document.getElementById('setPartner1Email').value = getPartnerEmail('1');
+    document.getElementById('setPartner2Email').value = getPartnerEmail('2');
     document.getElementById('setAnniversary').value = cleanDate(s.Anniversary);
     document.getElementById('setCountdownTitle').value = s.CountdownTitle || '';
     document.getElementById('setCountdownDate').value = cleanDate(s.CountdownDate);
@@ -1146,10 +1191,6 @@ function toggleSettingsModal(show, initialPage = 'home') {
     if (emailUrlEl) emailUrlEl.value = s.EmailWebhookUrl || '';
     const emailSecEl = document.getElementById('setEmailSecretToken');
     if (emailSecEl) emailSecEl.value = s.EmailSecretToken || '';
-    const emailN1 = document.getElementById('setEmailNotif1');
-    if (emailN1) emailN1.value = s.EmailNotif1 || '';
-    const emailN2 = document.getElementById('setEmailNotif2');
-    if (emailN2) emailN2.value = s.EmailNotif2 || '';
     if (typeof parseEmailTriggers === 'function') {
       const tr = parseEmailTriggers();
       ['hug', 'finance', 'memory', 'wishlist', 'capsule', 'place', 'note', 'mood'].forEach(k => {
@@ -1160,6 +1201,7 @@ function toggleSettingsModal(show, initialPage = 'home') {
 
     renderSettingsHomeSummary();
     renderSettingsPhotoPreview();
+    renderSettingsPartnerAvatars();
     renderSettingsLockBgPreview();
     renderSettingsChibiGrid();
     renderSettingsPersonalizePickers();
@@ -1474,6 +1516,237 @@ function renderSettingsChibiGrid() {
   }).join('');
 }
 
+// ================= IDENTITY PICKER (PILIH SIAPA YANG LOGIN) & AVATAR CHIBI PRIA/WANITA (v19) =================
+
+function maskEmailShort(email) {
+  const clean = normalizeEmail(email);
+  if (!clean || !clean.includes('@')) return clean || '-';
+  const [name, domain] = clean.split('@');
+  if (name.length <= 3) return `${name[0] || ''}**@${domain}`;
+  return `${name.slice(0, 3)}***@${domain}`;
+}
+
+function checkIdentityAfterLoad() {
+  if (!window.state.session) return;
+  const pinEl = document.getElementById('pinScreen');
+  if (pinEl && !pinEl.classList.contains('hidden')) return;
+
+  const myEmail = normalizeEmail(window.state.session?.user?.email);
+  if (!myEmail) return;
+
+  const detected = getDetectedActorSlot();
+  if (detected === '1' || detected === '2') {
+    localStorage.setItem('ourFutureActiveSlot', detected);
+    localStorage.setItem('ourFutureActiveSlotEmail', myEmail);
+    if (typeof syncCurrentDevicePushSlotIfNeeded === 'function') {
+      syncCurrentDevicePushSlotIfNeeded(detected);
+    }
+    if (identityPickerAutoMode) closeIdentityPickerModal(false);
+    return;
+  }
+
+  if (window._identityPickerDismissedForEmail !== myEmail) {
+    openIdentityPickerModal(true);
+  }
+}
+
+function openIdentityPickerModal(isAuto = false) {
+  const m = document.getElementById('identityPickerModal');
+  if (!m) return;
+  identityPickerAutoMode = Boolean(isAuto);
+
+  const myEmail = normalizeEmail(window.state.session?.user?.email);
+  const emailDisplay = document.getElementById('identityPickerEmail');
+  if (emailDisplay) emailDisplay.innerText = myEmail || '-';
+
+  const subTitle = document.getElementById('identityPickerSubtitle');
+  if (subTitle) {
+    subTitle.innerText = isAuto
+      ? 'Gmail kamu belum tertaut ke salah satu profil. Pilih siapa kamu agar mood, tabungan & notifikasi tepat sasaran!'
+      : 'Pilih profil yang sedang login di perangkat ini. Gmail & notifikasi HP ini akan otomatis tersinkron.';
+  }
+
+  const cardsWrap = document.getElementById('identityPickerCards');
+  if (cardsWrap) {
+    const slots = ['1', '2'];
+    cardsWrap.innerHTML = slots.map(slot => {
+      const name = getPartnerNameBySlot(slot);
+      const gender = getPartnerGender(slot);
+      const genderLabel = gender === 'female' ? '👩 Wanita' : '👨 Pria';
+      const avatarUrl = getPartnerAvatarUrl(slot);
+      const linkedEmail = getPartnerEmail(slot);
+      const isMe = Boolean(myEmail && linkedEmail && linkedEmail === myEmail);
+      const isOther = Boolean(linkedEmail && !isMe);
+
+      let statusHtml = '<span class="text-[9.5px] font-bold text-accent">✨ Belum tertaut</span>';
+      if (isMe) {
+        statusHtml = '<span class="text-[9.5px] font-bold text-emerald-500">✓ Akun Saat Ini</span>';
+      } else if (isOther) {
+        statusHtml = `<span class="text-[9px] text-muted truncate max-w-full">Tertaut: ${escapeHtml(maskEmailShort(linkedEmail))}</span>`;
+      }
+
+      return `
+        <button type="button" onclick="selectLoginIdentity('${slot}')"
+          class="identity-card ${isMe ? 'active' : ''}">
+          <span class="text-[9px] font-bold theme-badge px-2 py-0.5 rounded-full">${genderLabel}</span>
+          <div class="identity-chibi-stage">
+            <img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(name)}" onerror="this.src='./assets/chibi/chibi-0.png'">
+          </div>
+          <p class="font-serif-romantic text-base font-bold text-strong truncate w-full leading-tight">${escapeHtml(name)}</p>
+          ${statusHtml}
+        </button>`;
+    }).join('');
+  }
+
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+}
+
+function closeIdentityPickerModal(markDismissed = false) {
+  if (markDismissed) {
+    window._identityPickerDismissedForEmail = normalizeEmail(window.state.session?.user?.email);
+  }
+  identityPickerAutoMode = false;
+  const m = document.getElementById('identityPickerModal');
+  if (!m) return;
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+}
+
+async function selectLoginIdentity(slot) {
+  if (slot !== '1' && slot !== '2') return;
+  const myEmail = normalizeEmail(window.state.session?.user?.email);
+  if (!myEmail) return showToast('Silakan login terlebih dahulu ya!');
+
+  const targetName = getPartnerNameBySlot(slot);
+  const currentLinked = getPartnerEmail(slot);
+  if (currentLinked && currentLinked !== myEmail) {
+    if (!confirm(`Profil "${targetName}" sebelumnya tertaut ke ${currentLinked}. Pindahkan ke Gmail kamu (${myEmail})?`)) {
+      return;
+    }
+  }
+
+  const otherSlot = slot === '1' ? '2' : '1';
+  const otherEmail = getPartnerEmail(otherSlot);
+
+  const updates = {};
+  if (slot === '1') {
+    updates.Partner1Email = myEmail;
+    updates.EmailNotif1 = myEmail;
+    if (otherEmail === myEmail) {
+      updates.Partner2Email = '';
+      updates.EmailNotif2 = '';
+    }
+  } else {
+    updates.Partner2Email = myEmail;
+    updates.EmailNotif2 = myEmail;
+    if (otherEmail === myEmail) {
+      updates.Partner1Email = '';
+      updates.EmailNotif1 = '';
+    }
+  }
+
+  try {
+    await upsertSettingsKeys(updates);
+    localStorage.setItem('ourFutureActiveSlot', slot);
+    localStorage.setItem('ourFutureActiveSlotEmail', myEmail);
+    window._identityPickerDismissedForEmail = '';
+
+    let movedPush = false;
+    if (typeof rebindPushSubscriptionToSlot === 'function') {
+      movedPush = await rebindPushSubscriptionToSlot(slot, true);
+    }
+
+    closeIdentityPickerModal(false);
+    renderAll();
+    renderSettingsHomeSummary();
+    if (typeof refreshPushSettingsUI === 'function') refreshPushSettingsUI();
+
+    const p1In = document.getElementById('setPartner1Email');
+    const p2In = document.getElementById('setPartner2Email');
+    if (p1In) p1In.value = getPartnerEmail('1');
+    if (p2In) p2In.value = getPartnerEmail('2');
+
+    triggerHeartBurst(['💖', '✨', '🎉']);
+    showToast(movedPush
+      ? `Halo ${targetName}! Akun & notifikasi Push HP ini sudah disinkronkan 💖`
+      : `Halo ${targetName}! Akun ini sekarang tertaut ke profilmu 💖`, 3400);
+  } catch (err) {
+    console.error(err);
+    showToast('Gagal menyimpan identitas login: ' + (err.message || 'Cek koneksi'));
+  }
+}
+
+function setTempPartnerGender(slot, gender) {
+  tempPartnerGenders[slot] = gender === 'female' ? 'female' : 'male';
+  renderSettingsPartnerAvatars();
+}
+
+function handlePartnerAvatarUpload(slot, event) {
+  const file = event.target.files?.[0];
+  event.target.value = '';
+  if (!file) return;
+  tempPartnerAvatars[slot] = file;
+  tempPartnerAvatarRemoved[slot] = false;
+  renderSettingsPartnerAvatars();
+  const nm = document.getElementById(slot === '2' ? 'setPartner2' : 'setPartner1')?.value.trim() || getPartnerNameBySlot(slot);
+  showToast(`Avatar ${nm} siap! Klik Simpan Perubahan ✨`);
+}
+
+function resetPartnerAvatar(slot) {
+  tempPartnerAvatars[slot] = null;
+  tempPartnerAvatarRemoved[slot] = true;
+  renderSettingsPartnerAvatars();
+  showToast('Dikembalikan ke Chibi bawaan. Klik Simpan Perubahan ✨');
+}
+
+function renderSettingsPartnerAvatars() {
+  ['1', '2'].forEach(slot => {
+    const imgEl = document.getElementById(`settingsPartnerAvatarPreview_${slot}`);
+    const nameEl = document.getElementById(`settingsPartnerAvatarName_${slot}`);
+    const btnM = document.getElementById(`btnGender_${slot}_male`);
+    const btnF = document.getElementById(`btnGender_${slot}_female`);
+    const gender = tempPartnerGenders[slot] || getPartnerGender(slot);
+
+    if (nameEl) {
+      const inp = document.getElementById(slot === '2' ? 'setPartner2' : 'setPartner1');
+      nameEl.innerText = inp?.value.trim() || getPartnerNameBySlot(slot);
+    }
+
+    if (btnM) btnM.classList.toggle('active', gender === 'male');
+    if (btnF) btnF.classList.toggle('active', gender === 'female');
+
+    if (imgEl) {
+      let src = gender === 'female' ? './assets/chibi/chibi-female.png' : './assets/chibi/chibi-male.png';
+      if (tempPartnerAvatars[slot]) {
+        src = URL.createObjectURL(tempPartnerAvatars[slot]);
+      } else if (!tempPartnerAvatarRemoved[slot]) {
+        const customPath = slot === '2' ? window.state.settings.Partner2Avatar : window.state.settings.Partner1Avatar;
+        const cached = getCachedMediaUrl(customPath);
+        if (cached) src = cached;
+      }
+      imgEl.src = src;
+    }
+  });
+}
+
+async function uploadPartnerAvatarMedia(file) {
+  const isPngLike = /png|webp/i.test(file.type || '') || /\.(png|webp)$/i.test(file.name || '');
+  if (isPngLike) {
+    const img = await loadFileToImage(file);
+    const maxSrc = 360;
+    const scale = Math.min(1, maxSrc / Math.max(img.width, img.height));
+    const srcCanvas = document.createElement('canvas');
+    srcCanvas.width = Math.max(1, Math.round(img.width * scale));
+    srcCanvas.height = Math.max(1, Math.round(img.height * scale));
+    srcCanvas.getContext('2d').drawImage(img, 0, 0, srcCanvas.width, srcCanvas.height);
+    const cleanCanvas = removeOuterWhiteAndFitCanvas(srcCanvas, 240);
+    const blob = await canvasToPngBlob(cleanCanvas);
+    return uploadBlobMedia(blob, 'avatars', 'png', 'image/png');
+  }
+  return uploadMedia(file, 'avatars', { maxDim: 360, square: true, quality: 0.86 });
+}
+
 async function saveSettings(e) {
   if (e) e.preventDefault();
   const requirePin = document.getElementById('setRequirePin').checked;
@@ -1527,12 +1800,39 @@ async function saveSettings(e) {
       }
     }
 
+    let p1AvatarPath = window.state.settings.Partner1Avatar || '';
+    if (tempPartnerAvatarRemoved['1']) {
+      if (p1AvatarPath) await deleteMedia(p1AvatarPath);
+      p1AvatarPath = '';
+    } else if (tempPartnerAvatars['1']) {
+      const oldP1Av = p1AvatarPath;
+      p1AvatarPath = await uploadPartnerAvatarMedia(tempPartnerAvatars['1']);
+      if (oldP1Av) await deleteMedia(oldP1Av);
+    }
+
+    let p2AvatarPath = window.state.settings.Partner2Avatar || '';
+    if (tempPartnerAvatarRemoved['2']) {
+      if (p2AvatarPath) await deleteMedia(p2AvatarPath);
+      p2AvatarPath = '';
+    } else if (tempPartnerAvatars['2']) {
+      const oldP2Av = p2AvatarPath;
+      p2AvatarPath = await uploadPartnerAvatarMedia(tempPartnerAvatars['2']);
+      if (oldP2Av) await deleteMedia(oldP2Av);
+    }
+
+    const p1EmailClean = normalizeEmail(document.getElementById('setPartner1Email').value);
+    const p2EmailClean = normalizeEmail(document.getElementById('setPartner2Email').value);
+
     const updates = {
       AppTitle: document.getElementById('setAppTitle').value.trim() || 'Our Future',
       Partner1: document.getElementById('setPartner1').value.trim() || 'Aku',
       Partner2: document.getElementById('setPartner2').value.trim() || 'Kamu',
-      Partner1Email: document.getElementById('setPartner1Email').value.trim(),
-      Partner2Email: document.getElementById('setPartner2Email').value.trim(),
+      Partner1Email: p1EmailClean,
+      Partner2Email: p2EmailClean,
+      Partner1Gender: tempPartnerGenders['1'] || 'male',
+      Partner2Gender: tempPartnerGenders['2'] || 'female',
+      Partner1Avatar: p1AvatarPath,
+      Partner2Avatar: p2AvatarPath,
       Anniversary: document.getElementById('setAnniversary').value,
       CountdownTitle: document.getElementById('setCountdownTitle').value.trim(),
       CountdownDate: document.getElementById('setCountdownDate').value,
@@ -1569,8 +1869,8 @@ async function saveSettings(e) {
       EmailNotifEnabled: String(Boolean(document.getElementById('setEmailNotifEnabled')?.checked)),
       EmailWebhookUrl: (document.getElementById('setEmailWebhookUrl')?.value || '').trim(),
       EmailSecretToken: (document.getElementById('setEmailSecretToken')?.value || '').trim(),
-      EmailNotif1: (document.getElementById('setEmailNotif1')?.value || '').trim(),
-      EmailNotif2: (document.getElementById('setEmailNotif2')?.value || '').trim(),
+      EmailNotif1: p1EmailClean,
+      EmailNotif2: p2EmailClean,
       EmailTriggers: JSON.stringify({
         hug: Boolean(document.getElementById('setEmailTrig_hug')?.checked),
         finance: Boolean(document.getElementById('setEmailTrig_finance')?.checked),
@@ -1584,8 +1884,10 @@ async function saveSettings(e) {
     };
 
     await upsertSettingsKeys(updates);
+    checkIdentityAfterLoad();
     renderAll();
     renderSettingsHomeSummary();
+    if (typeof refreshPushSettingsUI === 'function') refreshPushSettingsUI();
     openSettingsPage('home');
     showToast('Pengaturan tersimpan 💖');
   } catch (err) {

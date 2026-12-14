@@ -71,6 +71,10 @@ window.state = {
     Partner2: cachedSettings.Partner2 || 'Kamu',
     Partner1Email: cachedSettings.Partner1Email || '',
     Partner2Email: cachedSettings.Partner2Email || '',
+    Partner1Gender: cachedSettings.Partner1Gender || 'male',
+    Partner2Gender: cachedSettings.Partner2Gender || 'female',
+    Partner1Avatar: cachedSettings.Partner1Avatar || '',
+    Partner2Avatar: cachedSettings.Partner2Avatar || '',
     Anniversary: cachedSettings.Anniversary || '',
     Quote: cachedSettings.Quote || 'Langkah kecil hari ini, untuk masa depan kita berdua.',
     CouplePhoto: cachedSettings.CouplePhoto || '',
@@ -106,7 +110,12 @@ window.state = {
     EmailSecretToken: cachedSettings.EmailSecretToken || '',
     EmailNotif1: cachedSettings.EmailNotif1 || '',
     EmailNotif2: cachedSettings.EmailNotif2 || '',
-    EmailTriggers: cachedSettings.EmailTriggers || '{"hug":true,"finance":true,"memory":true,"wishlist":true,"capsule":true,"place":true,"note":true,"mood":false}'
+    EmailTriggers: cachedSettings.EmailTriggers || '{"hug":true,"finance":true,"memory":true,"wishlist":true,"capsule":true,"place":true,"note":true,"mood":false}',
+    PushEnabled: cachedSettings.PushEnabled || 'false',
+    PushVapidPublicKey: cachedSettings.PushVapidPublicKey || '',
+    PushSubscriptions: cachedSettings.PushSubscriptions || '{"1":[],"2":[]}',
+    PushUnread: cachedSettings.PushUnread || '{"1":0,"2":0}',
+    PushTriggers: cachedSettings.PushTriggers || '{"hug":true,"finance":true,"memory":true,"wishlist":true,"capsule":true,"place":true,"note":true,"mood":false}'
   },
   mediaCache: (() => { try { const m = JSON.parse(localStorage.getItem('ourFutureMediaCache') || '{}'); const now = Date.now(); const valid = {}; Object.keys(m).forEach(k => { if (m[k]?.url && m[k]?.expiresAt > now + 30000) valid[k] = m[k]; }); return valid; } catch (_) { return {}; } })(),
   currentTab: 'home',
@@ -272,13 +281,88 @@ function getCountdownDuration(targetDateStr) {
   };
 }
 
+function normalizeEmail(email) {
+  return String(email || '').trim().toLowerCase();
+}
+
+function getPartnerEmail(slot) {
+  const s = window.state.settings || {};
+  const isP2 = String(slot) === '2';
+  const primary = normalizeEmail(isP2 ? s.Partner2Email : s.Partner1Email);
+  if (primary) return primary;
+  return normalizeEmail(isP2 ? s.EmailNotif2 : s.EmailNotif1);
+}
+
+// Deteksi akurat slot login berdasarkan Gmail aktif: '1', '2', atau '' jika belum tertaut
+function getDetectedActorSlot() {
+  const s = window.state.settings || {};
+  const myEmail = normalizeEmail(window.state.session?.user?.email);
+  if (!myEmail) return '';
+  const p1Email = normalizeEmail(s.Partner1Email);
+  const p2Email = normalizeEmail(s.Partner2Email);
+  if (p1Email && myEmail === p1Email && p1Email !== p2Email) return '1';
+  if (p2Email && myEmail === p2Email && p1Email !== p2Email) return '2';
+  // Kompatibilitas transisi jika email baru tersimpan di EmailNotif1/2
+  const n1 = normalizeEmail(s.EmailNotif1);
+  const n2 = normalizeEmail(s.EmailNotif2);
+  if (!p1Email && n1 && myEmail === n1 && n1 !== n2) return '1';
+  if (!p2Email && n2 && myEmail === n2 && n1 !== n2) return '2';
+  return '';
+}
+
+function getCurrentActorSlot() {
+  const detected = getDetectedActorSlot();
+  if (detected === '1' || detected === '2') return detected;
+
+  const myEmail = normalizeEmail(window.state.session?.user?.email);
+  const savedSlot = localStorage.getItem('ourFutureActiveSlot');
+  const savedEmail = normalizeEmail(localStorage.getItem('ourFutureActiveSlotEmail'));
+  if (myEmail && savedEmail === myEmail && (savedSlot === '1' || savedSlot === '2')) {
+    return savedSlot;
+  }
+  return '1';
+}
+
 function getCurrentActorName() {
-  const email = (window.state.session?.user?.email || '').toLowerCase();
-  const p1Email = (window.state.settings.Partner1Email || '').toLowerCase().trim();
-  const p2Email = (window.state.settings.Partner2Email || '').toLowerCase().trim();
-  if (email && p1Email && email === p1Email) return window.state.settings.Partner1 || 'Aku';
-  if (email && p2Email && email === p2Email) return window.state.settings.Partner2 || 'Kamu';
-  return window.state.settings.Partner1 || 'Aku';
+  const s = window.state.settings || {};
+  const slot = getCurrentActorSlot();
+  return slot === '2' ? (s.Partner2 || 'Kamu') : (s.Partner1 || 'Aku');
+}
+
+function getPartnerNameBySlot(slot) {
+  const s = window.state.settings || {};
+  return String(slot) === '2' ? (s.Partner2 || 'Kamu') : (s.Partner1 || 'Aku');
+}
+
+function getPartnerGender(slot) {
+  const s = window.state.settings || {};
+  const raw = String(slot) === '2' ? (s.Partner2Gender || 'female') : (s.Partner1Gender || 'male');
+  return raw === 'female' ? 'female' : 'male';
+}
+
+function getPartnerDefaultChibiUrl(slot) {
+  return getPartnerGender(slot) === 'female'
+    ? './assets/chibi/chibi-female.png'
+    : './assets/chibi/chibi-male.png';
+}
+
+function getPartnerAvatarUrl(slot) {
+  const s = window.state.settings || {};
+  const customPath = String(slot) === '2' ? s.Partner2Avatar : s.Partner1Avatar;
+  if (customPath) {
+    const signed = getCachedMediaUrl(customPath);
+    if (signed) return signed;
+  }
+  return getPartnerDefaultChibiUrl(slot);
+}
+
+function getSlotByActorName(actorName, explicitSlot = '') {
+  if (explicitSlot === '1' || explicitSlot === '2') return explicitSlot;
+  const s = window.state.settings || {};
+  const clean = String(actorName || '').trim().toLowerCase();
+  const p2 = String(s.Partner2 || 'Kamu').trim().toLowerCase();
+  if (clean && p2 && clean === p2) return '2';
+  return '1';
 }
 
 function showToast(msg, duration = 2600) {

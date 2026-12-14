@@ -1699,28 +1699,13 @@ function parseEmailTriggers() {
   }
 }
 
-function getCurrentActorSlot() {
-  const s = window.state.settings || {};
-  const myEmail = (window.state.session?.user?.email || '').toLowerCase().trim();
-  const login1 = (s.Partner1Email || '').toLowerCase().trim();
-  const login2 = (s.Partner2Email || '').toLowerCase().trim();
-
-  if (myEmail && login2 && myEmail === login2) return '2';
-  if (myEmail && login1 && myEmail === login1) return '1';
-  const actor = getCurrentActorName();
-  if (actor && s.Partner2 && actor === s.Partner2) return '2';
-  return '1';
-}
-
 function getPartnerTargetEmail() {
-  const s = window.state.settings || {};
   const slot = getCurrentActorSlot();
-  const notif1 = (s.EmailNotif1 || '').trim();
-  const notif2 = (s.EmailNotif2 || '').trim();
-
-  // Utamakan Email Penerima Notifikasi (Gmail Asli) agar aman walau email login pakai email fake!
-  if (slot === '1') return notif2 || notif1 || '';
-  return notif1 || notif2 || '';
+  const mail1 = getPartnerEmail('1');
+  const mail2 = getPartnerEmail('2');
+  // Kirim notifikasi ke Gmail asli pasangan (disatukan dari Pengaturan Profil)
+  if (slot === '1') return mail2 || mail1 || '';
+  return mail1 || mail2 || '';
 }
 
 function getBaseSiteUrl() {
@@ -1803,8 +1788,8 @@ function sendPartnerEmailNotif(type, text, detailText = '', overrideToEmail = ''
 async function testPartnerEmailNotif() {
   const url = document.getElementById('setEmailWebhookUrl')?.value.trim() || window.state.settings.EmailWebhookUrl || '';
   const secret = document.getElementById('setEmailSecretToken')?.value.trim() || window.state.settings.EmailSecretToken || '';
-  const notif1 = document.getElementById('setEmailNotif1')?.value.trim() || window.state.settings.EmailNotif1 || '';
-  const notif2 = document.getElementById('setEmailNotif2')?.value.trim() || window.state.settings.EmailNotif2 || '';
+  const mail1 = normalizeEmail(document.getElementById('setPartner1Email')?.value) || getPartnerEmail('1');
+  const mail2 = normalizeEmail(document.getElementById('setPartner2Email')?.value) || getPartnerEmail('2');
 
   if (!url.startsWith('https://')) {
     return showToast('Tempel Web App URL Google Apps Script dulu ya 📧');
@@ -1814,10 +1799,10 @@ async function testPartnerEmailNotif() {
   }
 
   const slot = getCurrentActorSlot();
-  const targetEmail = (slot === '2' ? (notif2 || notif1) : (notif1 || notif2)).trim();
+  const targetEmail = (slot === '2' ? (mail2 || mail1) : (mail1 || mail2)).trim();
 
   if (!targetEmail) {
-    return showToast('Isi dulu Gmail Asli Penerima 1 & 2 di kotak Notifikasi Email 📧');
+    return showToast('Isi dulu Gmail Partner 1 & 2 di Profil & Hari Spesial 📧');
   }
 
   const prevUrl = window.state.settings.EmailWebhookUrl;
@@ -1853,6 +1838,7 @@ async function recordCoupleActivity(type, text, emailDetail = '') {
     const entry = {
       id: 'act-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
       actor,
+      actorSlot: mySlot,
       type: type || 'info',
       text: String(text || '').slice(0, 120),
       at: nowIso
@@ -1967,9 +1953,16 @@ function openActivityModal() {
     } else {
       listEl.innerHTML = log.map(item => {
         const ic = typeIconMap[item.type] || '💖';
+        const actSlot = getSlotByActorName(item.actor, item.actorSlot || '');
+        const chibiUrl = getPartnerAvatarUrl(actSlot);
         return `
           <div class="theme-soft p-3 rounded-2xl flex items-start gap-2.5">
-            <span class="w-8 h-8 rounded-xl theme-badge flex items-center justify-center text-sm shrink-0">${ic}</span>
+            <div class="relative w-10 h-10 shrink-0">
+              <div class="partner-chibi-avatar w-10 h-10">
+                <img src="${escapeHtml(chibiUrl)}" alt="${escapeHtml(item.actor || 'Pasangan')}" onerror="this.src='./assets/chibi/chibi-0.png'">
+              </div>
+              <span class="activity-type-pill">${ic}</span>
+            </div>
             <div class="flex-1 min-w-0">
               <p class="text-xs text-strong leading-snug"><b class="text-accent">${escapeHtml(item.actor || 'Pasangan')}</b> ${escapeHtml(item.text || '')}</p>
               <p class="text-[10px] text-muted mt-0.5">${formatRelativeTimeId(item.at)}</p>
@@ -2187,19 +2180,114 @@ function copyTextById(elId, label) {
   );
 }
 
+// Pindahkan langganan Push HP ini ke slot identitas yang benar (bereskan bug numpuk di Slot 1!)
+async function rebindPushSubscriptionToSlot(targetSlot, silent = false) {
+  if (targetSlot !== '1' && targetSlot !== '2') return false;
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return false;
+  try {
+    const reg = await getSwRegistration();
+    const sub = reg ? await reg.pushManager.getSubscription() : null;
+    if (!sub) return false;
+
+    const subJson = sub.toJSON();
+    if (!subJson?.endpoint || !subJson?.keys?.p256dh || !subJson?.keys?.auth) return false;
+
+    const allSubs = parsePushSubscriptions();
+    const otherSlot = targetSlot === '1' ? '2' : '1';
+    const alreadyOnlyInTarget =
+      allSubs[targetSlot].some(x => x.endpoint === subJson.endpoint) &&
+      !allSubs[otherSlot].some(x => x.endpoint === subJson.endpoint);
+    if (alreadyOnlyInTarget) return true;
+
+    const cleanEntry = {
+      endpoint: subJson.endpoint,
+      keys: { p256dh: subJson.keys.p256dh, auth: subJson.keys.auth },
+      device: getDeviceShortLabel(),
+      updatedAt: new Date().toISOString()
+    };
+
+    allSubs['1'] = allSubs['1'].filter(x => x.endpoint !== cleanEntry.endpoint);
+    allSubs['2'] = allSubs['2'].filter(x => x.endpoint !== cleanEntry.endpoint);
+    allSubs[targetSlot].unshift(cleanEntry);
+    allSubs[targetSlot] = allSubs[targetSlot].slice(0, 3);
+
+    await upsertSettingsKeys({ PushSubscriptions: JSON.stringify(allSubs) });
+    if (!silent) {
+      refreshPushSettingsUI();
+    }
+    return true;
+  } catch (err) {
+    console.warn('Rebind push subscription gagal:', err);
+    return false;
+  }
+}
+
+async function syncCurrentDevicePushSlotIfNeeded(detectedSlot) {
+  if (detectedSlot !== '1' && detectedSlot !== '2') return;
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+  try {
+    const reg = await getSwRegistration();
+    const sub = reg ? await reg.pushManager.getSubscription() : null;
+    if (!sub) return;
+    const allSubs = parsePushSubscriptions();
+    const otherSlot = detectedSlot === '1' ? '2' : '1';
+    const inOther = allSubs[otherSlot].some(x => x.endpoint === sub.endpoint);
+    if (inOther) {
+      await rebindPushSubscriptionToSlot(detectedSlot, true);
+    }
+  } catch (_) {}
+}
+
 async function refreshPushSettingsUI() {
   const statusEl = document.getElementById('pushDeviceStatusText');
   const btnSub = document.getElementById('btnTogglePushDevice');
-  const countEl = document.getElementById('pushRegisteredCountText');
+  const countBox = document.getElementById('pushRegisteredCountBox');
+  const emailSummaryEl = document.getElementById('emailSyncedSummary');
   if (!statusEl || !btnSub) return;
 
   const s = window.state.settings || {};
   const p1 = s.Partner1 || 'Aku';
   const p2 = s.Partner2 || 'Kamu';
+  const mySlot = getCurrentActorSlot();
+  const myName = getCurrentActorName();
   const allSubs = parsePushSubscriptions();
 
-  if (countEl) {
-    countEl.innerText = `Terdaftar: ${p1} (${allSubs['1'].length} HP) • ${p2} (${allSubs['2'].length} HP)`;
+  if (countBox) {
+    const av1 = getPartnerAvatarUrl('1');
+    const av2 = getPartnerAvatarUrl('2');
+    const c1 = allSubs['1'].length;
+    const c2 = allSubs['2'].length;
+    countBox.innerHTML = `
+      <div class="grid grid-cols-2 gap-1.5 pt-1">
+        <div class="theme-soft px-2 py-1.5 rounded-xl flex items-center gap-2 ${mySlot === '1' ? 'ring-1 ring-pink-400/70' : ''}">
+          <div class="partner-chibi-avatar w-7 h-7 shrink-0"><img src="${escapeHtml(av1)}" alt="${escapeHtml(p1)}"></div>
+          <div class="min-w-0">
+            <p class="text-[10px] font-bold text-strong truncate">${escapeHtml(p1)}</p>
+            <p class="text-[9px] ${c1 > 0 ? 'text-emerald-500 font-bold' : 'text-muted'}">${c1 > 0 ? `${c1} HP aktif` : 'Belum aktif'}</p>
+          </div>
+        </div>
+        <div class="theme-soft px-2 py-1.5 rounded-xl flex items-center gap-2 ${mySlot === '2' ? 'ring-1 ring-pink-400/70' : ''}">
+          <div class="partner-chibi-avatar w-7 h-7 shrink-0"><img src="${escapeHtml(av2)}" alt="${escapeHtml(p2)}"></div>
+          <div class="min-w-0">
+            <p class="text-[10px] font-bold text-strong truncate">${escapeHtml(p2)}</p>
+            <p class="text-[9px] ${c2 > 0 ? 'text-emerald-500 font-bold' : 'text-muted'}">${c2 > 0 ? `${c2} HP aktif` : 'Belum aktif'}</p>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  if (emailSummaryEl) {
+    const m1 = getPartnerEmail('1');
+    const m2 = getPartnerEmail('2');
+    emailSummaryEl.innerHTML = `
+      <div class="flex items-center justify-between gap-2 text-[10px]">
+        <span class="text-muted shrink-0">${escapeHtml(p1)}:</span>
+        <span class="font-semibold text-strong truncate">${escapeHtml(m1 || 'Belum diisi di Profil')}</span>
+      </div>
+      <div class="flex items-center justify-between gap-2 text-[10px] mt-0.5">
+        <span class="text-muted shrink-0">${escapeHtml(p2)}:</span>
+        <span class="font-semibold text-strong truncate">${escapeHtml(m2 || 'Belum diisi di Profil')}</span>
+      </div>`;
   }
 
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
@@ -2214,19 +2302,18 @@ async function refreshPushSettingsUI() {
 
   const reg = await getSwRegistration();
   const sub = reg ? await reg.pushManager.getSubscription() : null;
-  const mySlot = getCurrentActorSlot();
   const isSavedInDb = Boolean(sub && allSubs[mySlot].some(x => x.endpoint === sub.endpoint));
 
   if (sub && Notification.permission === 'granted') {
     statusEl.innerText = isSavedInDb
-      ? `✅ HP ini aktif menerima Notifikasi & Lencana Ikon (${getDeviceShortLabel()})`
-      : '⚠️ HP ini sudah diizinkan — tekan tombol di bawah untuk menyinkronkan ke server.';
-    btnSub.innerText = isSavedInDb ? '🔕 Nonaktifkan di HP Ini' : '🔄 Sinkronkan HP Ini';
+      ? `✅ HP ini aktif untuk ${myName} (${getDeviceShortLabel()})`
+      : `⚠️ HP ini diizinkan — ketuk tombol di bawah agar terdaftar sebagai ${myName}.`;
+    btnSub.innerText = isSavedInDb ? '🔕 Nonaktifkan di HP Ini' : `🔄 Sinkronkan HP Ini (${myName})`;
   } else if (Notification.permission === 'denied') {
     statusEl.innerText = '🚫 Izin notifikasi diblokir. Aktifkan lagi lewat Pengaturan HP -> Notifikasi -> Our Future.';
     btnSub.innerText = '🔔 Aktifkan di HP Ini';
   } else {
-    statusEl.innerText = '⏳ HP ini belum mengaktifkan notifikasi & lencana angka ikon.';
+    statusEl.innerText = `⏳ HP ini (${myName}) belum mengaktifkan notifikasi & lencana ikon.`;
     btnSub.innerText = '🔔 Aktifkan di HP Ini';
   }
 }
