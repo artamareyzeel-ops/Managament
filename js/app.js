@@ -876,7 +876,7 @@ const SETTINGS_PAGE_TITLES = {
   personalize: 'Tampilan & Personalisasi 🎀',
   song: 'Soundtrack Lagu Kita 🎵',
   security: 'Keamanan & Layar Kunci 🔐',
-  email: 'Notifikasi Email Otomatis 📧',
+  email: 'Notifikasi & Lencana Ikon 🔔',
   system: 'Sistem & Akun 🛠️'
 };
 
@@ -973,9 +973,12 @@ function renderSettingsHomeSummary() {
   }
   const mailPrev = document.getElementById('settingsEmailPreview');
   if (mailPrev) {
-    mailPrev.innerText = s.EmailNotifEnabled === 'true'
-      ? 'Aktif • Email otomatis ke pasangan menyala'
-      : 'Nonaktif • Ketuk untuk atur kurir Gmail';
+    const pushOn = s.PushEnabled === 'true';
+    const mailOn = s.EmailNotifEnabled === 'true';
+    if (pushOn && mailOn) mailPrev.innerText = 'Push & Lencana Ikon aktif • Email aktif';
+    else if (pushOn) mailPrev.innerText = 'Aktif • Notifikasi Push & lencana angka ikon menyala';
+    else if (mailOn) mailPrev.innerText = 'Email aktif • Push layar utama belum diaktifkan';
+    else mailPrev.innerText = 'Atur lencana angka ikon, Push & kurir email';
   }
 }
 
@@ -1043,6 +1046,9 @@ function openSettingsPage(pageId = 'home') {
   if (pageId === 'security') {
     renderSettingsLockBgPreview();
     renderSettingsChibiGrid();
+  }
+  if (pageId === 'email' && typeof refreshPushSettingsUI === 'function') {
+    refreshPushSettingsUI();
   }
   if (pageId === 'system') {
     const cfg = getSupabaseConfig();
@@ -1120,6 +1126,19 @@ function toggleSettingsModal(show, initialPage = 'home') {
     if (animSel) animSel.value = s.UnlockAnim || 'curtain';
     const chibiToggle = document.getElementById('setUsePinChibi');
     if (chibiToggle) chibiToggle.checked = s.UsePinChibi !== 'false';
+
+    const pushOn = document.getElementById('setPushEnabled');
+    if (pushOn) pushOn.checked = s.PushEnabled === 'true';
+    const pushPub = document.getElementById('setPushVapidPublicKey');
+    if (pushPub) pushPub.value = s.PushVapidPublicKey || '';
+    document.getElementById('vapidGeneratedBox')?.classList.add('hidden');
+    if (typeof parsePushTriggers === 'function') {
+      const ptr = parsePushTriggers();
+      ['hug', 'finance', 'memory', 'wishlist', 'capsule', 'place', 'note', 'mood'].forEach(k => {
+        const cb = document.getElementById('setPushTrig_' + k);
+        if (cb) cb.checked = Boolean(ptr[k]);
+      });
+    }
 
     const emailOn = document.getElementById('setEmailNotifEnabled');
     if (emailOn) emailOn.checked = s.EmailNotifEnabled === 'true';
@@ -1535,6 +1554,18 @@ async function saveSettings(e) {
       RequirePIN: String(requirePin),
       PIN: /^\d{6}$/.test(pin) ? pin : (window.state.settings.PIN || '123456'),
       ShowAmbient: String(document.getElementById('setShowAmbient').checked),
+      PushEnabled: String(Boolean(document.getElementById('setPushEnabled')?.checked)),
+      PushVapidPublicKey: (document.getElementById('setPushVapidPublicKey')?.value || '').trim(),
+      PushTriggers: JSON.stringify({
+        hug: Boolean(document.getElementById('setPushTrig_hug')?.checked),
+        finance: Boolean(document.getElementById('setPushTrig_finance')?.checked),
+        memory: Boolean(document.getElementById('setPushTrig_memory')?.checked),
+        wishlist: Boolean(document.getElementById('setPushTrig_wishlist')?.checked),
+        capsule: Boolean(document.getElementById('setPushTrig_capsule')?.checked),
+        place: Boolean(document.getElementById('setPushTrig_place')?.checked),
+        note: Boolean(document.getElementById('setPushTrig_note')?.checked),
+        mood: Boolean(document.getElementById('setPushTrig_mood')?.checked)
+      }),
       EmailNotifEnabled: String(Boolean(document.getElementById('setEmailNotifEnabled')?.checked)),
       EmailWebhookUrl: (document.getElementById('setEmailWebhookUrl')?.value || '').trim(),
       EmailSecretToken: (document.getElementById('setEmailSecretToken')?.value || '').trim(),
@@ -1570,6 +1601,13 @@ async function saveSettings(e) {
 
 async function initApp() {
   renderAll();
+  if (typeof registerOurFutureSW === 'function') registerOurFutureSW();
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && window.state.session) {
+      loadAllData(true);
+    }
+  });
 
   const now = new Date();
   const filterMonth = document.getElementById('filterMonth');

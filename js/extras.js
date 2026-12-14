@@ -1846,6 +1846,8 @@ async function testPartnerEmailNotif() {
 async function recordCoupleActivity(type, text, emailDetail = '') {
   try {
     const actor = getCurrentActorName();
+    const mySlot = getCurrentActorSlot();
+    const targetSlot = mySlot === '1' ? '2' : '1';
     const nowIso = new Date().toISOString();
     const current = parseActivityLog();
     const entry = {
@@ -1861,8 +1863,16 @@ async function recordCoupleActivity(type, text, emailDetail = '') {
     seenMap[actor] = nowIso;
     localStorage.setItem(ACTIVITY_LAST_SEEN_KEY, JSON.stringify(seenMap));
 
-    await upsertSettingsKeys({ CoupleActivityLog: JSON.stringify(next) });
+    const unreadMap = parsePushUnread();
+    const nextTargetBadge = Math.min(99, (Number(unreadMap[targetSlot]) || 0) + 1);
+    unreadMap[targetSlot] = nextTargetBadge;
+
+    await upsertSettingsKeys({
+      CoupleActivityLog: JSON.stringify(next),
+      PushUnread: JSON.stringify(unreadMap)
+    });
     renderActivityBell();
+    sendPartnerPushNotif(type, text, emailDetail, targetSlot, nextTargetBadge);
     sendPartnerEmailNotif(type, text, emailDetail);
   } catch (_) {}
 }
@@ -1893,11 +1903,15 @@ function renderActivityBell() {
   const me = getCurrentActorName();
   const lastOpened = Number(localStorage.getItem(ACTIVITY_SEEN_AT_KEY) || '0');
 
-  const unreadCount = log.filter(item => {
+  const logUnread = log.filter(item => {
     if (!item || item.actor === me) return false;
     const ts = new Date(item.at || 0).getTime();
     return ts > lastOpened;
   }).length;
+
+  const mySlot = getCurrentActorSlot();
+  const pushUnread = Number(parsePushUnread()[mySlot] || 0);
+  const unreadCount = Math.max(logUnread, pushUnread);
 
   if (badgeEl) {
     if (unreadCount > 0) {
@@ -1907,6 +1921,7 @@ function renderActivityBell() {
       badgeEl.classList.add('hidden');
     }
   }
+  syncAppIconBadge(unreadCount);
 
   const partnerStatusEl = document.getElementById('homePartnerStatusPill');
   if (partnerStatusEl) {
@@ -1922,6 +1937,7 @@ function renderActivityBell() {
 
 function openActivityModal() {
   localStorage.setItem(ACTIVITY_SEEN_AT_KEY, String(Date.now()));
+  clearMyPushUnreadBadge();
   renderActivityBell();
 
   const seenInfo = getPartnerLastSeenText();
@@ -1972,4 +1988,436 @@ function closeActivityModal() {
   const m = document.getElementById('activityModal');
   m.classList.add('hidden');
   m.classList.remove('flex');
+}
+
+
+
+// ============================================================================
+// 9. WEB PUSH NOTIFICATION & APP ICON BADGE (OPSI P2 — iOS PWA & ANDROID v18)
+// ============================================================================
+
+let swRegistrationRef = null;
+
+function parsePushSubscriptions() {
+  try {
+    const obj = JSON.parse(window.state.settings.PushSubscriptions || '{"1":[],"2":[]}');
+    return {
+      '1': Array.isArray(obj?.['1']) ? obj['1'] : [],
+      '2': Array.isArray(obj?.['2']) ? obj['2'] : []
+    };
+  } catch (_) {
+    return { '1': [], '2': [] };
+  }
+}
+
+function parsePushUnread() {
+  try {
+    const obj = JSON.parse(window.state.settings.PushUnread || '{"1":0,"2":0}');
+    return {
+      '1': Math.max(0, Number(obj?.['1']) || 0),
+      '2': Math.max(0, Number(obj?.['2']) || 0)
+    };
+  } catch (_) {
+    return { '1': 0, '2': 0 };
+  }
+}
+
+function parsePushTriggers() {
+  try {
+    const obj = JSON.parse(window.state.settings.PushTriggers || '{}');
+    return { ...DEFAULT_EMAIL_TRIGGERS, ...(obj && typeof obj === 'object' ? obj : {}) };
+  } catch (_) {
+    return { ...DEFAULT_EMAIL_TRIGGERS };
+  }
+}
+
+function isStandalonePWA() {
+  return window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator.standalone === true;
+}
+
+function isIosDevice() {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+function getDeviceShortLabel() {
+  const ua = navigator.userAgent || '';
+  if (/iPhone/.test(ua)) return 'iPhone';
+  if (/iPad/.test(ua)) return 'iPad';
+  if (/Android/.test(ua)) return 'Android';
+  if (/Macintosh/.test(ua)) return 'Mac';
+  if (/Windows/.test(ua)) return 'Windows';
+  return 'Perangkat';
+}
+
+function urlBase64ToUint8Array(base64String) {
+  const clean = String(base64String || '').trim();
+  const padding = '='.repeat((4 - (clean.length % 4)) % 4);
+  const base64 = (clean + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const rawData = window.atob(base64);
+  const out = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; i++) {
+    out[i] = rawData.charCodeAt(i);
+  }
+  return out;
+}
+
+function bytesToBase64Url(bytes) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) {
+    bin += String.fromCharCode(bytes[i]);
+  }
+  return window.btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+async function registerOurFutureSW() {
+  if (!('serviceWorker' in navigator)) return null;
+  try {
+    const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+    swRegistrationRef = reg;
+    navigator.serviceWorker.addEventListener('message', (event) => {
+      if (event.data?.type === 'PUSH_OPENED') {
+        loadAllData(true);
+      }
+    });
+    return reg;
+  } catch (err) {
+    console.warn('Service Worker register gagal:', err);
+    return null;
+  }
+}
+
+async function getSwRegistration() {
+  if (swRegistrationRef) return swRegistrationRef;
+  if (!('serviceWorker' in navigator)) return null;
+  try {
+    const existing = await navigator.serviceWorker.getRegistration('./');
+    if (existing) {
+      swRegistrationRef = existing;
+      return existing;
+    }
+    return await registerOurFutureSW();
+  } catch (_) {
+    return null;
+  }
+}
+
+function syncAppIconBadge(count) {
+  const n = Math.max(0, Number(count) || 0);
+  try {
+    if ('setAppBadge' in navigator) {
+      if (n > 0) navigator.setAppBadge(n).catch(() => {});
+      else if ('clearAppBadge' in navigator) navigator.clearAppBadge().catch(() => {});
+    }
+    if (navigator.serviceWorker?.controller) {
+      navigator.serviceWorker.controller.postMessage(
+        n > 0 ? { type: 'SET_BADGE', count: n } : { type: 'CLEAR_BADGE' }
+      );
+    }
+  } catch (_) {}
+}
+
+async function clearMyPushUnreadBadge() {
+  syncAppIconBadge(0);
+  try {
+    const reg = await getSwRegistration();
+    if (reg?.getNotifications) {
+      const activeNotifs = await reg.getNotifications();
+      activeNotifs.forEach(n => n.close());
+    }
+  } catch (_) {}
+
+  try {
+    const mySlot = getCurrentActorSlot();
+    const unreadMap = parsePushUnread();
+    if (Number(unreadMap[mySlot]) > 0) {
+      unreadMap[mySlot] = 0;
+      await upsertSettingsKeys({ PushUnread: JSON.stringify(unreadMap) });
+    }
+  } catch (_) {}
+}
+
+// 1-Click Generator Kunci VAPID P-256 langsung di browser (tanpa CLI / website luar!)
+async function generateVapidKeypairInBrowser() {
+  if (!window.crypto?.subtle) {
+    return showToast('Browser ini tidak mendukung Web Crypto untuk membuat kunci VAPID.');
+  }
+  try {
+    const kp = await window.crypto.subtle.generateKey(
+      { name: 'ECDSA', namedCurve: 'P-256' },
+      true,
+      ['sign', 'verify']
+    );
+    const pubRaw = new Uint8Array(await window.crypto.subtle.exportKey('raw', kp.publicKey));
+    const privJwk = await window.crypto.subtle.exportKey('jwk', kp.privateKey);
+
+    const publicKey = bytesToBase64Url(pubRaw);
+    const privateKey = privJwk.d;
+
+    const pubInput = document.getElementById('setPushVapidPublicKey');
+    if (pubInput) pubInput.value = publicKey;
+
+    const enableCb = document.getElementById('setPushEnabled');
+    if (enableCb) enableCb.checked = true;
+
+    const box = document.getElementById('vapidGeneratedBox');
+    const pubOut = document.getElementById('genVapidPubOut');
+    const privOut = document.getElementById('genVapidPrivOut');
+    if (pubOut) pubOut.value = publicKey;
+    if (privOut) privOut.value = privateKey;
+    if (box) box.classList.remove('hidden');
+
+    showToast('✨ Kunci VAPID baru siap! Salin ke Supabase Secrets lalu klik Simpan Perubahan', 4200);
+  } catch (err) {
+    console.error(err);
+    showToast('Gagal membuat kunci VAPID: ' + err.message);
+  }
+}
+
+function copyTextById(elId, label) {
+  const el = document.getElementById(elId);
+  if (!el || !el.value) return;
+  navigator.clipboard?.writeText(el.value).then(
+    () => showToast(`${label} disalin ke clipboard 📋`),
+    () => {
+      el.select();
+      document.execCommand('copy');
+      showToast(`${label} disalin 📋`);
+    }
+  );
+}
+
+async function refreshPushSettingsUI() {
+  const statusEl = document.getElementById('pushDeviceStatusText');
+  const btnSub = document.getElementById('btnTogglePushDevice');
+  const countEl = document.getElementById('pushRegisteredCountText');
+  if (!statusEl || !btnSub) return;
+
+  const s = window.state.settings || {};
+  const p1 = s.Partner1 || 'Aku';
+  const p2 = s.Partner2 || 'Kamu';
+  const allSubs = parsePushSubscriptions();
+
+  if (countEl) {
+    countEl.innerText = `Terdaftar: ${p1} (${allSubs['1'].length} HP) • ${p2} (${allSubs['2'].length} HP)`;
+  }
+
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+    if (isIosDevice() && !isStandalonePWA()) {
+      statusEl.innerText = '📲 Buka Our Future dari ikon Layar Utama (mode app web) agar notifikasi & lencana iPhone aktif.';
+    } else {
+      statusEl.innerText = '⚠️ Browser ini belum mendukung Web Push.';
+    }
+    btnSub.innerText = '🔔 Aktifkan di HP Ini';
+    return;
+  }
+
+  const reg = await getSwRegistration();
+  const sub = reg ? await reg.pushManager.getSubscription() : null;
+  const mySlot = getCurrentActorSlot();
+  const isSavedInDb = Boolean(sub && allSubs[mySlot].some(x => x.endpoint === sub.endpoint));
+
+  if (sub && Notification.permission === 'granted') {
+    statusEl.innerText = isSavedInDb
+      ? `✅ HP ini aktif menerima Notifikasi & Lencana Ikon (${getDeviceShortLabel()})`
+      : '⚠️ HP ini sudah diizinkan — tekan tombol di bawah untuk menyinkronkan ke server.';
+    btnSub.innerText = isSavedInDb ? '🔕 Nonaktifkan di HP Ini' : '🔄 Sinkronkan HP Ini';
+  } else if (Notification.permission === 'denied') {
+    statusEl.innerText = '🚫 Izin notifikasi diblokir. Aktifkan lagi lewat Pengaturan HP -> Notifikasi -> Our Future.';
+    btnSub.innerText = '🔔 Aktifkan di HP Ini';
+  } else {
+    statusEl.innerText = '⏳ HP ini belum mengaktifkan notifikasi & lencana angka ikon.';
+    btnSub.innerText = '🔔 Aktifkan di HP Ini';
+  }
+}
+
+async function togglePushOnThisDevice() {
+  if (isIosDevice() && !isStandalonePWA()) {
+    return showToast('Buka dulu Our Future dari ikon Layar Utama iPhone ya! 📲', 3800);
+  }
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+    return showToast('Browser / perangkat ini belum mendukung Web Push.');
+  }
+
+  const vapidPublicKey = (document.getElementById('setPushVapidPublicKey')?.value || window.state.settings.PushVapidPublicKey || '').trim();
+  if (vapidPublicKey.length < 40) {
+    return showToast('Klik "✨ Buat Kunci VAPID" atau isi VAPID Public Key dulu ya!');
+  }
+
+  const reg = await getSwRegistration();
+  if (!reg) return showToast('Service Worker gagal dimuat. Muat ulang halaman lalu coba lagi.');
+
+  const mySlot = getCurrentActorSlot();
+  const allSubs = parsePushSubscriptions();
+  const existingSub = await reg.pushManager.getSubscription();
+  const isAlreadySynced = Boolean(existingSub && allSubs[mySlot].some(x => x.endpoint === existingSub.endpoint));
+
+  // Jika sudah aktif & tersinkron -> nonaktifkan
+  if (existingSub && isAlreadySynced) {
+    try {
+      await existingSub.unsubscribe();
+      allSubs[mySlot] = allSubs[mySlot].filter(x => x.endpoint !== existingSub.endpoint);
+      await upsertSettingsKeys({ PushSubscriptions: JSON.stringify(allSubs) });
+      await clearMyPushUnreadBadge();
+      refreshPushSettingsUI();
+      showToast('Notifikasi Push di HP ini dinonaktifkan 🔕');
+    } catch (err) {
+      showToast('Gagal menonaktifkan: ' + err.message);
+    }
+    return;
+  }
+
+  // Aktifkan / Sinkronkan Push
+  const btn = document.getElementById('btnTogglePushDevice');
+  if (btn) { btn.disabled = true; btn.innerText = 'Mengaktifkan...'; }
+
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') {
+      return showToast('Izin notifikasi ditolak. Pilih "Izinkan / Allow" ya! 🔔', 3400);
+    }
+
+    let sub = existingSub;
+    if (!sub) {
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(vapidPublicKey)
+      });
+    }
+
+    const subJson = sub.toJSON();
+    if (!subJson?.endpoint || !subJson?.keys?.p256dh || !subJson?.keys?.auth) {
+      throw new Error('Data langganan push tidak lengkap');
+    }
+
+    const cleanEntry = {
+      endpoint: subJson.endpoint,
+      keys: { p256dh: subJson.keys.p256dh, auth: subJson.keys.auth },
+      device: getDeviceShortLabel(),
+      updatedAt: new Date().toISOString()
+    };
+
+    // Hapus endpoint yang sama dari slot manapun (jika ganti akun di HP yang sama)
+    allSubs['1'] = allSubs['1'].filter(x => x.endpoint !== cleanEntry.endpoint);
+    allSubs['2'] = allSubs['2'].filter(x => x.endpoint !== cleanEntry.endpoint);
+    allSubs[mySlot].unshift(cleanEntry);
+    allSubs[mySlot] = allSubs[mySlot].slice(0, 3);
+
+    const enableCb = document.getElementById('setPushEnabled');
+    if (enableCb) enableCb.checked = true;
+
+    await upsertSettingsKeys({
+      PushEnabled: 'true',
+      PushVapidPublicKey: vapidPublicKey,
+      PushSubscriptions: JSON.stringify(allSubs)
+    });
+
+    triggerHeartBurst(['🔔', '💖', '✨']);
+    showToast('Notifikasi & Lencana Ikon aktif di HP ini! 🎉', 3400);
+    refreshPushSettingsUI();
+  } catch (err) {
+    console.error(err);
+    showToast('Gagal mengaktifkan Push: ' + (err.message || 'Cek VAPID Public Key'));
+  } finally {
+    if (btn) btn.disabled = false;
+    refreshPushSettingsUI();
+  }
+}
+
+async function sendPartnerPushNotif(type, text, detailText = '', targetSlot = '2', badgeCount = 1) {
+  try {
+    const s = window.state.settings || {};
+    if (s.PushEnabled !== 'true' || !window.sb || !window.state.session) return false;
+
+    const triggers = parsePushTriggers();
+    const mapKey = (type === 'song' || type === 'calendar') ? 'note' : type;
+    if (triggers[mapKey] === false) return false;
+
+    const allSubs = parsePushSubscriptions();
+    const targets = allSubs[targetSlot] || [];
+    if (!targets.length) return false;
+
+    const actor = getCurrentActorName();
+    const appTitle = s.AppTitle || 'Our Future';
+    const iconByType = {
+      hug: '🤗', finance: '💖', memory: '📸', wishlist: '✨',
+      capsule: '💌', place: '🗺️', note: '📝', mood: '🥰'
+    };
+    const ic = iconByType[type] || '💖';
+    const chibiByType = {
+      hug: '0', finance: '5', memory: '8', wishlist: '4',
+      capsule: '6', place: '9', note: '1', mood: '2'
+    };
+    const baseUrl = getBaseSiteUrl();
+    const chibiUrl = baseUrl ? `${baseUrl}assets/chibi/chibi-${chibiByType[type] || '0'}.png` : './assets/chibi/chibi-0.png';
+
+    const bodyLine = `${actor} ${text}` + (detailText ? ` — ${detailText}` : '');
+
+    window.sb.functions.invoke('send-push', {
+      body: {
+        targetSlot,
+        subscriptions: targets,
+        title: `${ic} ${appTitle}`,
+        body: bodyLine.slice(0, 180),
+        badge: Math.max(1, Number(badgeCount) || 1),
+        url: baseUrl || './',
+        icon: chibiUrl,
+        tag: `our-future-${type || 'activity'}`
+      }
+    }).catch(() => {});
+
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function testPushOnThisDevice() {
+  if (!window.sb || !window.state.session) {
+    return showToast('Login Supabase dulu ya!');
+  }
+  const reg = await getSwRegistration();
+  const sub = reg ? await reg.pushManager?.getSubscription() : null;
+  if (!sub) {
+    return showToast('Tekan "🔔 Aktifkan di HP Ini" terlebih dahulu ya!', 3200);
+  }
+
+  const btn = document.getElementById('btnTestPushDevice');
+  if (btn) { btn.disabled = true; btn.innerText = 'Mengirim...'; }
+
+  try {
+    const appTitle = window.state.settings.AppTitle || 'Our Future';
+    const baseUrl = getBaseSiteUrl();
+    const { data, error } = await window.sb.functions.invoke('send-push', {
+      body: {
+        isTest: true,
+        subscription: sub.toJSON(),
+        title: `💖 ${appTitle}`,
+        body: 'Yeay! Notifikasi layar kunci & lencana angka ikon (1) sudah aktif di HP ini!',
+        badge: 1,
+        url: baseUrl || './',
+        icon: baseUrl ? `${baseUrl}assets/chibi/chibi-0.png` : './assets/chibi/chibi-0.png',
+        tag: 'our-future-test'
+      }
+    });
+
+    if (error) throw error;
+    if (data && data.ok === false) {
+      throw new Error(data.error || 'Edge Function mengembalikan error');
+    }
+
+    syncAppIconBadge(1);
+    triggerHeartBurst(['🔔', '✨', '💖']);
+    showToast('🔔 Push & lencana (1) terkirim! Cek layar utama HP-mu', 4000);
+  } catch (err) {
+    console.error(err);
+    const msg = String(err?.message || err || '');
+    if (/404|not found|Failed to send a request/i.test(msg)) {
+      showToast('Edge Function "send-push" belum di-deploy di Supabase Dashboard!', 4200);
+    } else {
+      showToast('Gagal tes push: ' + msg, 4200);
+    }
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerText = '🔔 Tes Push'; }
+  }
 }
