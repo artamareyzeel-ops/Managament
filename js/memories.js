@@ -110,12 +110,41 @@ const QUICK_MEMORY_IDEAS = [
 let tempMemoryFile = null;
 let currentLightboxId = null;
 
-// Cache analisis visual lokal (100% di browser): id -> { ratio, orientation, palette: ['#...'], avgColor, isDark, blobUrl }
-const memoryMetaCache = {};
+// Cache analisis visual lokal permanen (100% di browser): id -> { ratio, orientation, palette: ['#...'], avgRgb, accentHex, isDark, blobUrl }
+const MEM_META_STORAGE_KEY = 'ourFutureMemMetaCache';
+const memoryMetaCache = (() => {
+  try {
+    const raw = JSON.parse(localStorage.getItem(MEM_META_STORAGE_KEY) || '{}');
+    return raw && typeof raw === 'object' ? raw : {};
+  } catch (_) {
+    return {};
+  }
+})();
 const studioChibiImgCache = {};
 let cachedGrainTileCanvas = null;
 let isAnalyzingMeta = false;
 let aiCaptionCycleIdx = 0;
+let lastMemoriesGallerySig = '';
+
+function persistMemoryMetaCache() {
+  try {
+    const entries = Object.entries(memoryMetaCache).slice(-120);
+    const compact = {};
+    entries.forEach(([id, v]) => {
+      if (v && v.palette) {
+        compact[id] = {
+          ratio: v.ratio,
+          orientation: v.orientation,
+          avgRgb: v.avgRgb,
+          accentHex: v.accentHex,
+          palette: v.palette,
+          isDark: v.isDark
+        };
+      }
+    });
+    localStorage.setItem(MEM_META_STORAGE_KEY, JSON.stringify(compact));
+  } catch (_) {}
+}
 
 // State Social Media Studio (v12 Pro)
 const studioState = {
@@ -286,8 +315,11 @@ async function analyzeMemoriesInBackground() {
         analyzedCount++;
       } catch (_) {}
     }
-    if (analyzedCount > 0 && window.state.currentTab === 'memories') {
-      renderMemoriesGalleryOnly();
+    if (analyzedCount > 0) {
+      persistMemoryMetaCache();
+      if (window.state.currentTab === 'memories') {
+        renderMemoriesGalleryOnly(true);
+      }
     }
   } finally {
     isAnalyzingMeta = false;
@@ -296,24 +328,40 @@ async function analyzeMemoriesInBackground() {
 
 // ================= FILTER & LAYOUT SWITCHER =================
 
+const LOCAL_ALBUM_LAYOUT_KEY = 'ourFutureLocalAlbumLayout';
+
 function getCurrentAlbumLayout() {
+  const local = localStorage.getItem(LOCAL_ALBUM_LAYOUT_KEY);
+  if (local && ALBUM_LAYOUT_MODES.some(m => m.id === local)) return local;
   const saved = window.state.settings.AlbumLayout || 'magazine';
   return ALBUM_LAYOUT_MODES.some(m => m.id === saved) ? saved : 'magazine';
 }
 
-async function setAlbumLayout(modeId) {
+function setAlbumLayout(modeId) {
+  if (!ALBUM_LAYOUT_MODES.some(m => m.id === modeId)) return;
+  if (getCurrentAlbumLayout() === modeId) return;
+  localStorage.setItem(LOCAL_ALBUM_LAYOUT_KEY, modeId);
   window.state.settings.AlbumLayout = modeId;
-  renderMemories();
-  try {
-    if (typeof upsertSettingsKeys === 'function') {
-      await upsertSettingsKeys({ AlbumLayout: modeId });
-    }
-  } catch (_) {}
+
+  const layoutWrap = document.getElementById('albumLayoutSwitcher');
+  if (layoutWrap) {
+    layoutWrap.querySelectorAll('button[data-layout-id]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.layoutId === modeId);
+    });
+  }
+  renderMemoriesGalleryOnly(true);
 }
 
 function setMemoryMoodFilter(mood) {
+  if (window.state.memoryMoodFilter === mood) return;
   window.state.memoryMoodFilter = mood;
-  renderMemories();
+  const moodWrap = document.getElementById('memoryMoodChips');
+  if (moodWrap) {
+    moodWrap.querySelectorAll('button[data-mood-id]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.moodId === mood);
+    });
+  }
+  renderMemoriesGalleryOnly(true);
 }
 
 function quickAddMemoryIdea(judul, mood) {
@@ -425,7 +473,7 @@ function renderMemories() {
   const layoutWrap = document.getElementById('albumLayoutSwitcher');
   if (layoutWrap) {
     layoutWrap.innerHTML = ALBUM_LAYOUT_MODES.map(mode => `
-      <button type="button" onclick="setAlbumLayout('${mode.id}')"
+      <button type="button" data-layout-id="${mode.id}" onclick="setAlbumLayout('${mode.id}')"
         class="pill-tab ${currentLayout === mode.id ? 'active' : ''} py-2 px-0.5 rounded-xl text-[9px] font-bold flex flex-col items-center gap-0.5">
         <span class="text-sm">${mode.icon}</span>
         <span>${mode.label}</span>
@@ -437,7 +485,7 @@ function renderMemories() {
   if (moodWrap) {
     const curMood = window.state.memoryMoodFilter || 'all';
     moodWrap.innerHTML = MEMORY_MOODS.map(md => `
-      <button type="button" onclick="setMemoryMoodFilter('${escapeHtml(md.id)}')"
+      <button type="button" data-mood-id="${escapeHtml(md.id)}" onclick="setMemoryMoodFilter('${escapeHtml(md.id)}')"
         class="cat-chip ${curMood === md.id ? 'active' : ''} text-[11px] font-bold px-3.5 py-1.5 rounded-full active:scale-95">
         ${md.icon} ${md.label}
       </button>
@@ -449,7 +497,7 @@ function renderMemories() {
   analyzeMemoriesInBackground();
 }
 
-function renderMemoriesGalleryOnly() {
+function renderMemoriesGalleryOnly(force = false) {
   const memories = window.state.memories || [];
   const filtered = window.state.memoryMoodFilter === 'all'
     ? memories
@@ -457,6 +505,18 @@ function renderMemoriesGalleryOnly() {
 
   const container = document.getElementById('memoriesGalleryContainer');
   if (!container) return;
+
+  const layout = getCurrentAlbumLayout();
+  const sig = `${layout}|${window.state.memoryMoodFilter || 'all'}|` + filtered.map(m => {
+    const meta = memoryMetaCache[m.id];
+    const url = getCachedMediaUrl(m.foto_url);
+    return `${m.id}:${m.judul}:${m.tanggal}:${m.mood}:${url ? url.slice(-14) : ''}:${meta?.orientation || ''}`;
+  }).join(',');
+
+  if (!force && sig === lastMemoriesGallerySig && container.innerHTML.trim() !== '') {
+    return;
+  }
+  lastMemoriesGallerySig = sig;
 
   if (!filtered.length) {
     container.innerHTML = `
@@ -478,7 +538,6 @@ function renderMemoriesGalleryOnly() {
     return;
   }
 
-  const layout = getCurrentAlbumLayout();
   if (layout === 'magazine') container.innerHTML = buildMagazineLayoutHTML(filtered);
   else if (layout === 'masonry') container.innerHTML = buildMasonryLayoutHTML(filtered);
   else if (layout === 'polaroid') container.innerHTML = buildPolaroidLayoutHTML(filtered);
@@ -1109,6 +1168,7 @@ async function drawStudioToCanvas(canvas) {
     if (!sig?.palette) {
       sig = { ...(sig || {}), ...extractVisualSignature(img) };
       memoryMetaCache[m.id] = sig;
+      persistMemoryMetaCache();
     }
     loaded.push({ m, img, sig });
   }
@@ -1994,6 +2054,7 @@ async function saveStudioToAlbum() {
       oleh: getCurrentActorName()
     };
 
+    if (typeof markLocalTableWrite === 'function') markLocalTableWrite('memories');
     const { error: insErr } = await window.sb.from('memories').insert(payload);
     if (insErr) {
       await deleteMedia(path);
@@ -2070,6 +2131,7 @@ async function saveMemory(e) {
       oleh: getCurrentActorName()
     };
 
+    if (typeof markLocalTableWrite === 'function') markLocalTableWrite('memories');
     const { error } = await window.sb.from('memories').insert(payload);
     if (error) {
       await deleteMedia(fotoPath);
@@ -2131,10 +2193,12 @@ async function deleteCurrentMemory() {
   if (!confirm(`Hapus kenangan "${mem?.judul || 'foto ini'}" secara permanen?`)) return;
 
   try {
+    if (typeof markLocalTableWrite === 'function') markLocalTableWrite('memories');
     const { error } = await window.sb.from('memories').delete().eq('id', currentLightboxId);
     if (error) throw error;
     if (mem?.foto_url) await deleteMedia(mem.foto_url);
     delete memoryMetaCache[currentLightboxId];
+    persistMemoryMetaCache();
     closeLightbox();
     showToast('Kenangan dihapus');
     await loadAllData(true);

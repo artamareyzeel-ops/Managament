@@ -1270,6 +1270,7 @@ async function savePlace(e) {
 
     // Simpan (fallback tanpa lat/lng jika user belum menjalankan ALTER TABLE)
     const runSave = async (dataObj) => {
+      if (typeof markLocalTableWrite === 'function') markLocalTableWrite('places');
       if (editId) return window.sb.from('places').update(dataObj).eq('id', editId).select('id').single();
       return window.sb.from('places').insert(dataObj).select('id').single();
     };
@@ -1303,6 +1304,7 @@ async function deletePlace(id) {
   const place = window.state.places.find(p => p.id === id);
   if (!confirm(`Hapus "${place?.nama || 'tempat ini'}" dari daftar jalan-jalan?`)) return;
   try {
+    if (typeof markLocalTableWrite === 'function') markLocalTableWrite('places');
     const { error } = await window.sb.from('places').delete().eq('id', id);
     if (error) throw error;
     if (place?.foto_url) await deleteMedia(place.foto_url);

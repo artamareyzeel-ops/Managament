@@ -391,8 +391,7 @@ async function saveNewCapsule(e) {
       photoPath = await uploadMedia(tempCapsuleFile, 'capsules', { maxDim: 1080, quality: 0.82 });
     }
 
-    const capsules = parseTimeCapsules();
-    capsules.push({
+    const newCap = {
       id: 'cap-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
       title,
       openDate,
@@ -401,9 +400,8 @@ async function saveNewCapsule(e) {
       author: getCurrentActorName(),
       createdAt: new Date().toISOString().slice(0, 10),
       opened: false
-    });
-
-    await upsertSettingsKeys({ TimeCapsules: JSON.stringify(capsules) });
+    };
+    await safeMutateJsonSetting('TimeCapsules', (latest) => [...(Array.isArray(latest) ? latest : []), newCap], []);
     if (typeof recordCoupleActivity === 'function') await recordCoupleActivity('capsule', `menyegel kapsul waktu "${title}"`);
     closeCapsuleCreateModal();
     renderCapsulesList();
@@ -791,15 +789,14 @@ async function addCalendarEvent(e) {
   if (!title) return showToast('Tulis nama jadwal dulu ya 📅');
 
   try {
-    const events = parseCalendarEvents();
-    events.push({
+    const newEv = {
       id: 'ev-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
       date: calSelectedDate,
       title,
       icon: iconEl?.value || '💖',
       author: getCurrentActorName()
-    });
-    await upsertSettingsKeys({ CalendarEvents: JSON.stringify(events) });
+    };
+    await safeMutateJsonSetting('CalendarEvents', (latest) => [...(Array.isArray(latest) ? latest : []), newEv], []);
     if (typeof recordCoupleActivity === 'function') await recordCoupleActivity('calendar', `menambah jadwal "${title}"`);
     if (titleEl) titleEl.value = '';
     renderCalendarModal();
@@ -1226,12 +1223,20 @@ const DIARY_CAT_PILL_STYLE = {
   other: 'background:#F3E8FF; color:#7E22CE;'
 };
 
-async function setWishlistPaper(paperId) {
+const LOCAL_WISHLIST_PAPER_KEY = 'ourFutureLocalWishlistPaper';
+
+function getCurrentWishlistPaper() {
+  const local = localStorage.getItem(LOCAL_WISHLIST_PAPER_KEY);
+  if (local && WISHLIST_PAPER_STYLES.some(p => p.id === local)) return local;
+  const saved = window.state.settings.WishlistPaper || 'cream';
+  return WISHLIST_PAPER_STYLES.some(p => p.id === saved) ? saved : 'cream';
+}
+
+function setWishlistPaper(paperId) {
+  if (!WISHLIST_PAPER_STYLES.some(p => p.id === paperId)) return;
+  localStorage.setItem(LOCAL_WISHLIST_PAPER_KEY, paperId);
   window.state.settings.WishlistPaper = paperId;
   renderWishlistPage();
-  try {
-    await upsertSettingsKeys({ WishlistPaper: paperId });
-  } catch (_) {}
 }
 
 function renderHomePriorityWishlist() {
@@ -1370,7 +1375,7 @@ function renderWishlistPage() {
 
   const stageEl = document.getElementById('wishlistItemsList');
   if (stageEl) {
-    const paperStyle = WISHLIST_PAPER_STYLES.some(p => p.id === s.WishlistPaper) ? s.WishlistPaper : 'cream';
+    const paperStyle = getCurrentWishlistPaper();
     const chibiUrl = typeof getChibiUrlForDigit === 'function' ? getChibiUrlForDigit('4') : './assets/chibi/chibi-4.png';
 
     const paperDotsHtml = WISHLIST_PAPER_STYLES.map(ps => `
@@ -1532,7 +1537,6 @@ async function saveWishlistItem(e) {
   btn.innerText = 'Menyimpan...';
 
   try {
-    const list = parseCoupleWishlist();
     const payload = {
       title,
       cat: document.getElementById('wlCatInput').value || 'do',
@@ -1542,21 +1546,23 @@ async function saveWishlistItem(e) {
       note: document.getElementById('wlNoteInput').value.trim()
     };
 
-    if (editId) {
-      const idx = list.findIndex(x => x.id === editId);
-      if (idx >= 0) list[idx] = { ...list[idx], ...payload };
-    } else {
-      list.unshift({
-        id: 'wl-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-        ...payload,
-        done: false,
-        doneDate: '',
-        author: getCurrentActorName(),
-        createdAt: new Date().toISOString()
-      });
-    }
-
-    await upsertSettingsKeys({ CoupleWishlist: JSON.stringify(list) });
+    await safeMutateJsonSetting('CoupleWishlist', (latest) => {
+      const list = Array.isArray(latest) ? [...latest] : [];
+      if (editId) {
+        const idx = list.findIndex(x => x.id === editId);
+        if (idx >= 0) list[idx] = { ...list[idx], ...payload };
+      } else {
+        list.unshift({
+          id: 'wl-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          ...payload,
+          done: false,
+          doneDate: '',
+          author: getCurrentActorName(),
+          createdAt: new Date().toISOString()
+        });
+      }
+      return list;
+    }, []);
     if (typeof recordCoupleActivity === 'function') await recordCoupleActivity('wishlist', `${editId ? 'mengubah' : 'menambah'} wishlist "${title}"`);
     closeWishlistFormModal();
     renderWishlistModal();
@@ -1572,15 +1578,22 @@ async function saveWishlistItem(e) {
 }
 
 async function toggleWishlistDone(id) {
-  const list = parseCoupleWishlist();
-  const item = list.find(x => x.id === id);
-  if (!item) return;
-
-  item.done = !item.done;
-  item.doneDate = item.done ? new Date().toISOString().slice(0, 10) : '';
+  const curList = parseCoupleWishlist();
+  const curItem = curList.find(x => x.id === id);
+  if (!curItem) return;
+  const nextDone = !curItem.done;
+  const item = { ...curItem, done: nextDone, doneDate: nextDone ? new Date().toISOString().slice(0, 10) : '' };
 
   try {
-    await upsertSettingsKeys({ CoupleWishlist: JSON.stringify(list) });
+    await safeMutateJsonSetting('CoupleWishlist', (latest) => {
+      const list = Array.isArray(latest) ? [...latest] : [];
+      const found = list.find(x => x.id === id);
+      if (found) {
+        found.done = nextDone;
+        found.doneDate = item.doneDate;
+      }
+      return list;
+    }, []);
     if (typeof recordCoupleActivity === 'function') await recordCoupleActivity('wishlist', `${item.done ? 'mencentang terwujud' : 'membuka centang'} wishlist "${item.title}"`);
     renderWishlistModal();
     renderWishlistHomeSummary();
@@ -1600,8 +1613,7 @@ async function deleteWishlistItem(id) {
   const item = list.find(x => x.id === id);
   if (!confirm(`Hapus wishlist "${item?.title || 'ini'}"?`)) return;
   try {
-    const next = list.filter(x => x.id !== id);
-    await upsertSettingsKeys({ CoupleWishlist: JSON.stringify(next) });
+    await safeMutateJsonSetting('CoupleWishlist', (latest) => (Array.isArray(latest) ? latest : []).filter(x => x.id !== id), []);
     if (wlPickedRandomId === id) {
       wlPickedRandomId = null;
       document.getElementById('wlRandomBanner')?.classList.add('hidden');
@@ -1834,7 +1846,6 @@ async function recordCoupleActivity(type, text, emailDetail = '') {
     const mySlot = getCurrentActorSlot();
     const targetSlot = mySlot === '1' ? '2' : '1';
     const nowIso = new Date().toISOString();
-    const current = parseActivityLog();
     const entry = {
       id: 'act-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
       actor,
@@ -1843,19 +1854,22 @@ async function recordCoupleActivity(type, text, emailDetail = '') {
       text: String(text || '').slice(0, 120),
       at: nowIso
     };
-    const next = [entry, ...current].slice(0, 25);
 
     const seenMap = JSON.parse(localStorage.getItem(ACTIVITY_LAST_SEEN_KEY) || '{}');
     seenMap[actor] = nowIso;
     localStorage.setItem(ACTIVITY_LAST_SEEN_KEY, JSON.stringify(seenMap));
 
-    const unreadMap = parsePushUnread();
-    const nextTargetBadge = Math.min(99, (Number(unreadMap[targetSlot]) || 0) + 1);
-    unreadMap[targetSlot] = nextTargetBadge;
-
-    await upsertSettingsKeys({
-      CoupleActivityLog: JSON.stringify(next),
-      PushUnread: JSON.stringify(unreadMap)
+    let nextTargetBadge = 1;
+    await safeMutateMultipleJsonSettings(['CoupleActivityLog', 'PushUnread'], (freshMap) => {
+      const curLog = Array.isArray(freshMap.CoupleActivityLog) ? freshMap.CoupleActivityLog : parseActivityLog();
+      const nextLog = [entry, ...curLog.filter(x => x && x.id !== entry.id)].slice(0, 25);
+      const curUnread = (freshMap.PushUnread && typeof freshMap.PushUnread === 'object') ? freshMap.PushUnread : parsePushUnread();
+      const u1 = Math.max(0, Number(curUnread['1']) || 0);
+      const u2 = Math.max(0, Number(curUnread['2']) || 0);
+      const nextUnread = { '1': u1, '2': u2 };
+      nextTargetBadge = Math.min(99, nextUnread[targetSlot] + 1);
+      nextUnread[targetSlot] = nextTargetBadge;
+      return { CoupleActivityLog: nextLog, PushUnread: nextUnread };
     });
     renderActivityBell();
     sendPartnerPushNotif(type, text, emailDetail, targetSlot, nextTargetBadge);

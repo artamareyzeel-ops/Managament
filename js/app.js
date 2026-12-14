@@ -24,12 +24,48 @@ let tempPartnerAvatars = { '1': null, '2': null };
 let tempPartnerAvatarRemoved = { '1': false, '2': false };
 let tempPartnerGenders = { '1': 'male', '2': 'female' };
 let identityPickerAutoMode = false;
+let lastRenderedAmbientTheme = '';
+let lastFullSyncAt = 0;
+let lastMediaRefreshAt = 0;
+let startupDismissed = false;
+const localWriteTimestamps = {};
+const dirtyTabs = new Set(['home', 'finance', 'wishlist', 'places', 'memories']);
+
+// ================= SELF-ECHO GUARD & OFFLINE GUARD (v20) =================
+
+function markLocalTableWrite(tableName) {
+  localWriteTimestamps[tableName] = Date.now();
+}
+
+function isRecentLocalWrite(tableName, windowMs = 2600) {
+  const ts = localWriteTimestamps[tableName] || 0;
+  return (Date.now() - ts) < windowMs;
+}
+
+function updateOfflineBanner() {
+  const banner = document.getElementById('offlineStatusBanner');
+  if (!banner) return;
+  const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+  banner.classList.toggle('hidden', !isOffline);
+}
+
+function dismissStartupScreen() {
+  if (startupDismissed) return;
+  startupDismissed = true;
+  const startup = document.getElementById('startupScreen');
+  if (!startup) return;
+  startup.style.opacity = '0';
+  startup.style.transform = 'scale(1.03)';
+  setTimeout(() => { startup.style.display = 'none'; }, 380);
+}
 
 // ================= AMBIENT FLOATING PARTICLES =================
 
 function initAmbientParticles(themeId) {
   const container = document.getElementById('ambientBg');
   if (!container) return;
+  if (lastRenderedAmbientTheme === themeId && container.childElementCount > 0) return;
+  lastRenderedAmbientTheme = themeId;
   container.innerHTML = '';
 
   const themeObj = window.THEMES.find(t => t.id === themeId) || window.THEMES[0];
@@ -460,9 +496,63 @@ async function upsertSettingsKeys(updatesObj) {
   window.state.settings = { ...window.state.settings, ...updatesObj };
   localStorage.setItem('ourFutureSettings', JSON.stringify(window.state.settings));
   if (!window.sb || !window.state.session) return;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    updateOfflineBanner();
+    throw new Error('Tidak ada koneksi internet. Coba lagi saat sinyal kembali.');
+  }
+  markLocalTableWrite('settings');
   const rows = Object.entries(updatesObj).map(([key, value]) => ({ key, value: String(value) }));
   const { error } = await window.sb.from('settings').upsert(rows, { onConflict: 'key' });
   if (error) throw error;
+}
+
+// Safe Merge (fetch-then-merge) agar perubahan bersamaan dari 2 HP tidak saling timpa
+async function safeMutateJsonSetting(key, mutatorFn, fallbackValue = []) {
+  let baseVal = fallbackValue;
+  try {
+    baseVal = JSON.parse(window.state.settings[key] || JSON.stringify(fallbackValue));
+  } catch (_) {
+    baseVal = fallbackValue;
+  }
+
+  if (window.sb && window.state.session && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
+    try {
+      const { data, error } = await window.sb.from('settings').select('value').eq('key', key).maybeSingle();
+      if (!error && data?.value !== undefined && data?.value !== null && data.value !== '') {
+        baseVal = JSON.parse(data.value);
+      }
+    } catch (_) {}
+  }
+
+  const nextVal = mutatorFn(baseVal);
+  await upsertSettingsKeys({ [key]: JSON.stringify(nextVal) });
+  return nextVal;
+}
+
+async function safeMutateMultipleJsonSettings(keys, mutatorFn) {
+  const freshMap = {};
+  keys.forEach(k => {
+    try { freshMap[k] = JSON.parse(window.state.settings[k] || 'null'); } catch (_) { freshMap[k] = null; }
+  });
+
+  if (window.sb && window.state.session && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
+    try {
+      const { data, error } = await window.sb.from('settings').select('key,value').in('key', keys);
+      if (!error && Array.isArray(data)) {
+        data.forEach(row => {
+          try { freshMap[row.key] = JSON.parse(row.value); } catch (_) {}
+        });
+      }
+    } catch (_) {}
+  }
+
+  const nextObj = mutatorFn(freshMap) || {};
+  const payload = {};
+  Object.entries(nextObj).forEach(([k, v]) => {
+    payload[k] = typeof v === 'string' ? v : JSON.stringify(v);
+  });
+  await upsertSettingsKeys(payload);
+  return nextObj;
 }
 
 // ================= INTERAKTIF BERANDA: MOOD, KIRIM PELUK, QUICK NOTE, QUICK THEME =================
@@ -588,10 +678,65 @@ async function cycleThemeQuick() {
 
 // ================= LOAD DATA & REALTIME SYNC =================
 
+function collectAllMediaPaths(settingsObj = window.state.settings || {}) {
+  let chibiPaths = [];
+  try {
+    const parsedPack = JSON.parse(settingsObj.PinChibiPack || '{}');
+    chibiPaths = Object.values(parsedPack || {}).filter(Boolean);
+  } catch (_) {}
+
+  let capsulePaths = [];
+  try {
+    const parsedCaps = JSON.parse(settingsObj.TimeCapsules || '[]');
+    capsulePaths = (Array.isArray(parsedCaps) ? parsedCaps : []).map(c => c.photoPath).filter(Boolean);
+  } catch (_) {}
+
+  return [
+    settingsObj.CouplePhoto,
+    settingsObj.LockBgPhoto,
+    settingsObj.Partner1Avatar,
+    settingsObj.Partner2Avatar,
+    ...chibiPaths,
+    ...capsulePaths,
+    ...(window.state.places || []).map(p => p.foto_url),
+    ...(window.state.memories || []).map(m => m.foto_url)
+  ].filter(Boolean);
+}
+
+// Auto-segarkan Signed URL privat sebelum kedaluwarsa (0 byte kuota penyimpanan)
+async function refreshExpiringMediaUrls(forceAll = false) {
+  if (!window.sb || !window.state.session) return false;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
+  const now = Date.now();
+  const paths = collectAllMediaPaths();
+  const expiring = paths.filter(p => {
+    if (!p || p.startsWith('http') || p.startsWith('data:')) return false;
+    const c = window.state.mediaCache[p];
+    if (forceAll) return true;
+    return !c || !c.url || c.expiresAt <= now + 10 * 60 * 1000;
+  });
+  if (!expiring.length) return false;
+  // Kosongkan cache untuk path yang hampir habis agar prefetchMediaUrls membuat Signed URL segar
+  expiring.forEach(p => { delete window.state.mediaCache[p]; });
+  await prefetchMediaUrls(expiring);
+  lastMediaRefreshAt = Date.now();
+  renderSmart('all');
+  return true;
+}
+
+function setSyncButtonsLoading(isLoading) {
+  const qSyncIcon = document.getElementById('settingsQuickSyncIcon');
+  if (qSyncIcon) qSyncIcon.innerText = isLoading ? '⏳' : '↻';
+}
+
 async function loadAllData(silent = false) {
   if (!window.sb || !window.state.session) return;
-  const syncBtn = document.getElementById('syncBtn');
-  if (syncBtn) syncBtn.innerText = '⏳';
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    updateOfflineBanner();
+    if (!silent) showToast('Sedang offline — menampilkan data tersimpan 📡');
+    return;
+  }
+  setSyncButtonsLoading(true);
 
   try {
     const [setRes, tarRes, txRes, plcRes, memRes] = await Promise.all([
@@ -618,31 +763,11 @@ async function loadAllData(silent = false) {
     window.state.places = plcRes.data || [];
     window.state.memories = memRes.data || [];
 
-    let chibiPaths = [];
-    try {
-      const parsedPack = JSON.parse(settingsObj.PinChibiPack || '{}');
-      chibiPaths = Object.values(parsedPack || {}).filter(Boolean);
-    } catch (_) {}
+    await prefetchMediaUrls(collectAllMediaPaths(settingsObj));
+    lastFullSyncAt = Date.now();
+    lastMediaRefreshAt = Date.now();
 
-    let capsulePaths = [];
-    try {
-      const parsedCaps = JSON.parse(settingsObj.TimeCapsules || '[]');
-      capsulePaths = (Array.isArray(parsedCaps) ? parsedCaps : []).map(c => c.photoPath).filter(Boolean);
-    } catch (_) {}
-
-    const allMediaPaths = [
-      settingsObj.CouplePhoto,
-      settingsObj.LockBgPhoto,
-      settingsObj.Partner1Avatar,
-      settingsObj.Partner2Avatar,
-      ...chibiPaths,
-      ...capsulePaths,
-      ...window.state.places.map(p => p.foto_url),
-      ...window.state.memories.map(m => m.foto_url)
-    ];
-    await prefetchMediaUrls(allMediaPaths);
-
-    renderAll();
+    renderSmart('all');
 
     if (settingsObj.RequirePIN === 'true' && !window.state.pinUnlocked) {
       showPinScreen();
@@ -655,37 +780,100 @@ async function loadAllData(silent = false) {
     console.error(err);
     showToast('Gagal memuat data: ' + (err.message || 'Cek koneksi'));
   } finally {
-    if (syncBtn) syncBtn.innerText = '↻';
+    setSyncButtonsLoading(false);
+  }
+}
+
+// Smart Partial Sync: hanya ambil tabel yang berubah dari HP pasangan (super hemat & bebas kedip!)
+async function loadTableData(tableName) {
+  if (!window.sb || !window.state.session) return;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+
+  try {
+    if (tableName === 'settings') {
+      const { data, error } = await window.sb.from('settings').select('*');
+      if (error) throw error;
+      const settingsObj = { ...window.state.settings };
+      (data || []).forEach(row => { settingsObj[row.key] = String(row.value ?? ''); });
+      window.state.settings = settingsObj;
+      localStorage.setItem('ourFutureSettings', JSON.stringify(settingsObj));
+      await prefetchMediaUrls(collectAllMediaPaths(settingsObj));
+      renderSmart('settings');
+    } else if (tableName === 'targets' || tableName === 'transaksi') {
+      const [tarRes, txRes] = await Promise.all([
+        window.sb.from('targets').select('*').order('created_at', { ascending: true }),
+        window.sb.from('transaksi').select('*').order('tanggal', { ascending: false }).order('created_at', { ascending: false })
+      ]);
+      if (tarRes.error) throw tarRes.error;
+      if (txRes.error) throw txRes.error;
+      window.state.targets = tarRes.data || [];
+      window.state.transaksi = txRes.data || [];
+      renderSmart('finance');
+    } else if (tableName === 'places') {
+      const { data, error } = await window.sb.from('places').select('*').order('created_at', { ascending: false });
+      if (error) throw error;
+      window.state.places = data || [];
+      await prefetchMediaUrls(window.state.places.map(p => p.foto_url));
+      renderSmart('places');
+    } else if (tableName === 'memories') {
+      const { data, error } = await window.sb.from('memories').select('*').order('tanggal', { ascending: false }).order('created_at', { ascending: false });
+      if (error) throw error;
+      window.state.memories = data || [];
+      await prefetchMediaUrls(window.state.memories.map(m => m.foto_url));
+      renderSmart('memories');
+    } else {
+      await loadAllData(true);
+    }
+  } catch (err) {
+    console.warn('Partial sync gagal:', tableName, err);
   }
 }
 
 function setupRealtime() {
   if (!window.sb || realtimeChannel) return;
+  const pendingTables = new Set();
+  const pendingPayloads = {};
   let debounceTimer = null;
-  const triggerRefresh = () => {
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => loadAllData(true), 450);
-  };
 
   const onRemoteChange = (tableName, payload) => {
+    // Tahan pantulan Realtime dari perubahan yang baru dibuat HP ini sendiri (anti-kedip!)
+    if (isRecentLocalWrite(tableName)) return;
+
     const prevLog = typeof parseActivityLog === 'function' ? parseActivityLog() : [];
     const prevTopId = prevLog[0]?.id || '';
+    pendingTables.add(tableName);
+    pendingPayloads[tableName] = payload;
+
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(async () => {
-      await loadAllData(true);
+      const tables = [...pendingTables];
+      const payloadsCopy = { ...pendingPayloads };
+      pendingTables.clear();
+
+      if (tables.length >= 3) {
+        await loadAllData(true);
+      } else {
+        for (const tbl of tables) {
+          await loadTableData(tbl);
+        }
+      }
+
       const nextLog = typeof parseActivityLog === 'function' ? parseActivityLog() : [];
       const me = getCurrentActorName();
       if (nextLog[0] && nextLog[0].id !== prevTopId && nextLog[0].actor !== me) {
         const act = nextLog[0];
         showToast(`🔔 ${act.actor} ${act.text}`, 3400);
-      } else if (tableName === 'transaksi' && payload?.new?.oleh && payload.new.oleh !== me) {
-        showToast(`💖 ${payload.new.oleh} baru saja mencatat ${payload.new.kategori} (${formatRp(payload.new.nominal)})`, 3400);
-      } else if (tableName === 'memories' && payload?.new?.oleh && payload.new.oleh !== me) {
-        showToast(`📸 ${payload.new.oleh} mengunggah kenangan "${payload.new.judul || 'baru'}"`, 3400);
-      } else if (tableName === 'places' && payload?.new?.oleh && payload.new.oleh !== me) {
-        showToast(`🗺️ ${payload.new.oleh} menambah tempat "${payload.new.nama || 'baru'}"`, 3400);
+      } else if (payloadsCopy.transaksi?.new?.oleh && payloadsCopy.transaksi.new.oleh !== me) {
+        const tx = payloadsCopy.transaksi.new;
+        showToast(`💖 ${tx.oleh} baru saja mencatat ${tx.kategori} (${formatRp(tx.nominal)})`, 3400);
+      } else if (payloadsCopy.memories?.new?.oleh && payloadsCopy.memories.new.oleh !== me) {
+        const mm = payloadsCopy.memories.new;
+        showToast(`📸 ${mm.oleh} mengunggah kenangan "${mm.judul || 'baru'}"`, 3400);
+      } else if (payloadsCopy.places?.new?.oleh && payloadsCopy.places.new.oleh !== me) {
+        const pl = payloadsCopy.places.new;
+        showToast(`🗺️ ${pl.oleh} menambah tempat "${pl.nama || 'baru'}"`, 3400);
       }
-    }, 350);
+    }, 320);
   };
 
   realtimeChannel = window.sb
@@ -820,8 +1008,8 @@ function applyBrandingAndHero() {
   const quoteEl = document.getElementById('displayQuote');
   if (quoteEl) quoteEl.innerText = `"${s.Quote || 'Langkah kecil hari ini, untuk masa depan kita berdua.'}"`;
 
-  const lockBtn = document.getElementById('manualLockBtn');
-  if (lockBtn) lockBtn.classList.toggle('hidden', s.RequirePIN !== 'true');
+  const qLockLabel = document.getElementById('settingsQuickLockLabel');
+  if (qLockLabel) qLockLabel.innerText = s.RequirePIN === 'true' ? 'Kunci PIN' : 'Atur PIN';
 
   const ambientEl = document.getElementById('ambientBg');
   if (ambientEl) ambientEl.style.display = s.ShowAmbient === 'false' ? 'none' : 'block';
@@ -849,12 +1037,56 @@ function onHeroCountdownClick() {
   }
 }
 
-function renderAll() {
+function renderTabByName(tab) {
+  try {
+    if (tab === 'finance' && typeof renderFinance === 'function') renderFinance();
+    else if (tab === 'places' && typeof renderPlaces === 'function') renderPlaces();
+    else if (tab === 'memories' && typeof renderMemories === 'function') renderMemories();
+    else if (tab === 'wishlist' && typeof renderWishlistPage === 'function') renderWishlistPage();
+    dirtyTabs.delete(tab);
+  } catch (e) {
+    console.error(`Render ${tab} error:`, e);
+  }
+}
+
+// Render Cerdas (Lazy Render per Tab): hanya render Beranda + tab yang sedang aktif!
+function renderSmart(scope = 'all') {
+  const activeTab = window.state.currentTab || 'home';
   try { applyBrandingAndHero(); } catch (e) { console.error('Hero render error:', e); }
-  try { if (typeof renderFinance === 'function') renderFinance(); } catch (e) { console.error('Finance render error:', e); }
-  try { if (typeof renderPlaces === 'function') renderPlaces(); } catch (e) { console.error('Places render error:', e); }
-  try { if (typeof renderMemories === 'function') renderMemories(); } catch (e) { console.error('Memories render error:', e); }
-  try { if (typeof renderHomeExtras === 'function') renderHomeExtras(); } catch (e) { console.error('Extras render error:', e); }
+
+  if (scope === 'all' || scope === 'settings') {
+    ['finance', 'wishlist', 'places', 'memories'].forEach(t => dirtyTabs.add(t));
+    try { if (typeof renderHomeExtras === 'function') renderHomeExtras(); } catch (e) { console.error('Extras render error:', e); }
+    // Update ringkasan Beranda yang ringan
+    if (activeTab === 'home') {
+      try { if (typeof renderHomeMemoriesStrip === 'function') renderHomeMemoriesStrip(); } catch (_) {}
+      try { if (typeof renderFinance === 'function') { renderFinance(); dirtyTabs.delete('finance'); } } catch (_) {}
+    } else {
+      renderTabByName(activeTab);
+    }
+    if (!document.getElementById('settingsModal')?.classList.contains('hidden')) {
+      renderSettingsHomeSummary();
+      if (typeof refreshPushSettingsUI === 'function') refreshPushSettingsUI();
+    }
+    return;
+  }
+
+  dirtyTabs.add(scope);
+  if (scope === 'finance') {
+    // Selalu segarkan angka tabungan Beranda + tab finance jika aktif
+    renderTabByName('finance');
+  } else if (scope === 'memories') {
+    try { if (typeof renderHomeMemoriesStrip === 'function') renderHomeMemoriesStrip(); } catch (_) {}
+    if (activeTab === 'memories') renderTabByName('memories');
+  } else if (scope === 'places') {
+    if (activeTab === 'places' || activeTab === 'home') renderTabByName('places');
+  } else if (activeTab === scope) {
+    renderTabByName(scope);
+  }
+}
+
+function renderAll() {
+  renderSmart('all');
 }
 
 // ================= NAVIGASI & QUICK ACTION SHEET =================
@@ -868,11 +1100,15 @@ function switchTab(tab) {
     document.getElementById('nav-' + id)?.classList.toggle('active', id === tab);
   });
 
-  if (tab === 'finance' && window.state.financeSubTab === 'report') {
-    renderHistoryAndChart();
-  }
-  if (tab === 'wishlist' && typeof renderWishlistPage === 'function') {
-    renderWishlistPage();
+  if (dirtyTabs.has(tab)) {
+    renderTabByName(tab);
+  } else {
+    if (tab === 'finance' && window.state.financeSubTab === 'report') {
+      renderHistoryAndChart();
+    }
+    if (tab === 'wishlist' && typeof renderWishlistPage === 'function') {
+      renderWishlistPage();
+    }
   }
   if (tab === 'places' && typeof refreshPlacesMapView === 'function') {
     setTimeout(() => refreshPlacesMapView(), 120);
@@ -895,13 +1131,11 @@ function closeQuickAddSheet() {
 // ================= PUSAT PENGATURAN LENGKAP =================
 
 const SETTINGS_PAGE_TITLES = {
-  home: 'Pengaturan ⚙️',
+  home: 'Pengaturan',
   profile: 'Profil & Hari Spesial 💕',
-  personalize: 'Tampilan & Personalisasi 🎀',
-  song: 'Soundtrack Lagu Kita 🎵',
+  personalize: 'Tampilan, Love Note & Lagu ✨',
   security: 'Keamanan & Layar Kunci 🔐',
-  email: 'Notifikasi & Lencana Ikon 🔔',
-  system: 'Sistem & Akun 🛠️'
+  email: 'Notifikasi Push & Email 🔔'
 };
 
 function openThemeModal() {
@@ -983,11 +1217,6 @@ function renderSettingsHomeSummary() {
   const myName = getCurrentActorName();
   const myAvatarUrl = getPartnerAvatarUrl(mySlot);
 
-  const emailHome = document.getElementById('loggedInEmailDisplay');
-  if (emailHome) emailHome.innerText = emailTxt;
-  const emailSys = document.getElementById('settingsSystemEmail');
-  if (emailSys) emailSys.innerText = `${myName} (${emailTxt})`;
-
   const activeAv = document.getElementById('settingsActiveAvatar');
   if (activeAv) activeAv.src = myAvatarUrl;
   const activeName = document.getElementById('settingsActiveActorLabel');
@@ -995,27 +1224,33 @@ function renderSettingsHomeSummary() {
   const activeMail = document.getElementById('settingsActiveEmailLabel');
   if (activeMail) activeMail.innerText = emailTxt;
 
-  const songPrev = document.getElementById('settingsSongPreview');
-  if (songPrev) {
-    songPrev.innerText = (s.SongTitle || '').trim()
-      ? `♪ ${s.SongTitle}${s.SongArtist ? ' — ' + s.SongArtist : ''}`
-      : 'Belum ada lagu dipasang';
+  const persPrev = document.getElementById('settingsPersonalizePreview');
+  if (persPrev) {
+    persPrev.innerText = (s.SongTitle || '').trim()
+      ? `Washi tape, galeri • ♪ ${s.SongTitle}`
+      : 'Love Note, washi tape, galeri & soundtrack lagu';
   }
   const secPrev = document.getElementById('settingsSecurityPreview');
   if (secPrev) {
     secPrev.innerText = s.RequirePIN === 'true'
       ? 'PIN 6 digit aktif • Wallpaper, chibi & animasi'
-      : 'PIN belum aktif • Wallpaper, chibi & animasi';
+      : 'PIN belum aktif • Ketuk untuk aktifkan keamanan';
   }
   const mailPrev = document.getElementById('settingsEmailPreview');
   if (mailPrev) {
-    const pushOn = s.PushEnabled === 'true';
-    const mailOn = s.EmailNotifEnabled === 'true';
-    if (pushOn && mailOn) mailPrev.innerText = 'Push & Lencana Ikon aktif • Email aktif';
-    else if (pushOn) mailPrev.innerText = 'Aktif • Notifikasi Push & lencana angka ikon menyala';
-    else if (mailOn) mailPrev.innerText = 'Email aktif • Push layar utama belum diaktifkan';
-    else mailPrev.innerText = 'Atur lencana angka ikon, Push & kurir email';
+    const allSubs = typeof parsePushSubscriptions === 'function' ? parsePushSubscriptions() : { '1': [], '2': [] };
+    const c1 = allSubs['1'].length;
+    const c2 = allSubs['2'].length;
+    if (s.PushEnabled === 'true' && (c1 > 0 || c2 > 0)) {
+      mailPrev.innerText = `${p1} (${c1} HP) • ${p2} (${c2} HP)${s.EmailNotifEnabled === 'true' ? ' • Email aktif' : ''}`;
+    } else if (s.EmailNotifEnabled === 'true') {
+      mailPrev.innerText = 'Email aktif • Push layar utama belum diaktifkan';
+    } else {
+      mailPrev.innerText = 'Atur notifikasi Push, lencana angka & email';
+    }
   }
+  const qLockLabel = document.getElementById('settingsQuickLockLabel');
+  if (qLockLabel) qLockLabel.innerText = s.RequirePIN === 'true' ? 'Kunci PIN' : 'Atur PIN';
 }
 
 function renderSettingsPersonalizePickers() {
@@ -1059,24 +1294,84 @@ function selectSettingsSticker(emoji) {
   renderSettingsPersonalizePickers();
 }
 
+function handleSettingsTopBack() {
+  if (currentSettingsPage === 'home') {
+    toggleSettingsModal(false);
+  } else {
+    openSettingsPage('home');
+  }
+}
+
+function handleSettingsQuickLock() {
+  if (window.state.settings.RequirePIN === 'true') {
+    toggleSettingsModal(false);
+    lockAppManually();
+  } else {
+    openSettingsPage('security');
+    showToast('Aktifkan PIN 6 digit dulu di sini 🔐');
+  }
+}
+
+function exportFullBackupJSON() {
+  try {
+    const s = { ...(window.state.settings || {}) };
+    // Jangan ikutkan token rahasia & langganan perangkat sementara agar file cadangan aman disimpan
+    delete s.PushSubscriptions;
+    delete s.EmailSecretToken;
+    const backup = {
+      app: 'Our Future',
+      version: 'v20',
+      exportedAt: new Date().toISOString(),
+      couple: `${s.Partner1 || 'Aku'} & ${s.Partner2 || 'Kamu'}`,
+      data: {
+        settings: s,
+        targets: window.state.targets || [],
+        transaksi: window.state.transaksi || [],
+        places: window.state.places || [],
+        memories: window.state.memories || []
+      }
+    };
+    const json = JSON.stringify(backup, null, 2);
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `OurFuture_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast('Cadangan data (.json) berhasil diunduh ke perangkatmu! 💾', 3200);
+  } catch (err) {
+    showToast('Gagal membuat cadangan: ' + (err.message || 'Error'));
+  }
+}
+
 function openSettingsPage(pageId = 'home') {
+  if (pageId === 'song') pageId = 'personalize';
+  if (pageId === 'system') pageId = 'home';
   currentSettingsPage = pageId;
-  const pages = ['home', 'profile', 'personalize', 'song', 'security', 'email', 'system'];
+  const pages = ['home', 'profile', 'personalize', 'security', 'email'];
   pages.forEach(p => {
     document.getElementById('settingsView_' + p)?.classList.toggle('hidden', p !== pageId);
   });
 
   const titleEl = document.getElementById('settingsHeaderTitle');
-  if (titleEl) titleEl.innerText = SETTINGS_PAGE_TITLES[pageId] || 'Pengaturan ⚙️';
+  if (titleEl) titleEl.innerText = SETTINGS_PAGE_TITLES[pageId] || 'Pengaturan';
 
-  const backBtn = document.getElementById('settingsBackBtn');
-  if (backBtn) backBtn.classList.toggle('hidden', pageId === 'home');
+  const verPill = document.getElementById('settingsHeaderVerPill');
+  if (verPill) verPill.classList.toggle('hidden', pageId !== 'home');
 
   const footerBar = document.getElementById('settingsFooterBar');
-  const showSaveBar = ['profile', 'personalize', 'song', 'security', 'email'].includes(pageId);
+  const showSaveBar = ['profile', 'personalize', 'security', 'email'].includes(pageId);
   if (footerBar) footerBar.classList.toggle('hidden', !showSaveBar);
 
-  if (pageId === 'home') renderSettingsHomeSummary();
+  if (pageId === 'home') {
+    renderSettingsHomeSummary();
+    const cfg = getSupabaseConfig();
+    const uEl = document.getElementById('setSysSupabaseUrl');
+    const kEl = document.getElementById('setSysSupabaseKey');
+    if (uEl) uEl.value = cfg.url.includes('GANTI-') ? '' : cfg.url;
+    if (kEl) kEl.value = cfg.key.includes('GANTI-') ? '' : cfg.key;
+  }
   if (pageId === 'profile') {
     renderSettingsPhotoPreview();
     renderSettingsPartnerAvatars();
@@ -1089,13 +1384,6 @@ function openSettingsPage(pageId = 'home') {
   if (pageId === 'email' && typeof refreshPushSettingsUI === 'function') {
     refreshPushSettingsUI();
   }
-  if (pageId === 'system') {
-    const cfg = getSupabaseConfig();
-    const uEl = document.getElementById('setSysSupabaseUrl');
-    const kEl = document.getElementById('setSysSupabaseKey');
-    if (uEl) uEl.value = cfg.url.includes('GANTI-') ? '' : cfg.url;
-    if (kEl) kEl.value = cfg.key.includes('GANTI-') ? '' : cfg.key;
-  }
 
   document.getElementById('settingsScrollBody')?.scrollTo({ top: 0, behavior: 'auto' });
 }
@@ -1103,6 +1391,7 @@ function openSettingsPage(pageId = 'home') {
 function clearLocalAppCache() {
   localStorage.removeItem('ourFutureMediaCache');
   localStorage.removeItem('ourFutureGeoCache');
+  localStorage.removeItem('ourFutureMemMetaCache');
   window.state.mediaCache = {};
   showToast('Cache lokal dibersihkan! Memuat ulang data... 🧹');
   loadAllData(true);
@@ -1154,9 +1443,9 @@ function toggleSettingsModal(show, initialPage = 'home') {
     document.getElementById('setShowAmbient').checked = s.ShowAmbient !== 'false';
 
     const wlPaperSel = document.getElementById('setWishlistPaper');
-    if (wlPaperSel) wlPaperSel.value = s.WishlistPaper || 'cream';
+    if (wlPaperSel) wlPaperSel.value = typeof getCurrentWishlistPaper === 'function' ? getCurrentWishlistPaper() : (s.WishlistPaper || 'cream');
     const albumSel = document.getElementById('setAlbumLayout');
-    if (albumSel) albumSel.value = s.AlbumLayout || 'magazine';
+    if (albumSel) albumSel.value = typeof getCurrentAlbumLayout === 'function' ? getCurrentAlbumLayout() : (s.AlbumLayout || 'magazine');
 
     const songTitleEl = document.getElementById('setSongTitle');
     if (songTitleEl) songTitleEl.value = s.SongTitle || '';
@@ -1846,8 +2135,16 @@ async function saveSettings(e) {
       FrameStyle: document.getElementById('setFrameStyle').value,
       TapeStyle: tempSettingsTape || (window.state.settings.TapeStyle || 'polka'),
       NoteSticker: tempSettingsSticker || (window.state.settings.NoteSticker || '💌'),
-      WishlistPaper: document.getElementById('setWishlistPaper')?.value || (window.state.settings.WishlistPaper || 'cream'),
-      AlbumLayout: document.getElementById('setAlbumLayout')?.value || (window.state.settings.AlbumLayout || 'magazine'),
+      WishlistPaper: (() => {
+        const v = document.getElementById('setWishlistPaper')?.value || (window.state.settings.WishlistPaper || 'cream');
+        localStorage.setItem('ourFutureLocalWishlistPaper', v);
+        return v;
+      })(),
+      AlbumLayout: (() => {
+        const v = document.getElementById('setAlbumLayout')?.value || (window.state.settings.AlbumLayout || 'magazine');
+        localStorage.setItem('ourFutureLocalAlbumLayout', v);
+        return v;
+      })(),
       SongTitle: (document.getElementById('setSongTitle')?.value || '').trim(),
       SongArtist: (document.getElementById('setSongArtist')?.value || '').trim(),
       SongUrl: (document.getElementById('setSongUrl')?.value || '').trim(),
@@ -1902,14 +2199,40 @@ async function saveSettings(e) {
 // ================= INISIALISASI APLIKASI =================
 
 async function initApp() {
-  renderAll();
+  const bootStart = Date.now();
+  renderSmart('all');
+  updateOfflineBanner();
   if (typeof registerOurFutureSW === 'function') registerOurFutureSW();
 
+  window.addEventListener('online', () => {
+    updateOfflineBanner();
+    showToast('Koneksi kembali! Menyinkronkan data... ✨');
+    if (window.state.session) loadAllData(true);
+  });
+  window.addEventListener('offline', () => {
+    updateOfflineBanner();
+    showToast('Sedang offline — mode baca aktif 📡');
+  });
+
+  // Visibility cooldown 15 detik + auto-segarkan Signed URL foto sebelum 1 jam habis
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && window.state.session) {
+    if (document.visibilityState !== 'visible' || !window.state.session) return;
+    const sinceSync = Date.now() - lastFullSyncAt;
+    const sinceMedia = Date.now() - lastMediaRefreshAt;
+    if (sinceMedia > 40 * 60 * 1000) {
+      refreshExpiringMediaUrls(false);
+    }
+    if (sinceSync > 15000) {
       loadAllData(true);
     }
   });
+
+  // Auto-segarkan Signed URL setiap 35 menit jika web dibiarkan terbuka lama
+  setInterval(() => {
+    if (document.visibilityState === 'visible' && window.state.session) {
+      refreshExpiringMediaUrls(false);
+    }
+  }, 35 * 60 * 1000);
 
   const now = new Date();
   const filterMonth = document.getElementById('filterMonth');
@@ -1917,17 +2240,17 @@ async function initApp() {
     filterMonth.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   }
 
-  setTimeout(() => {
-    const startup = document.getElementById('startupScreen');
-    if (startup) {
-      startup.style.opacity = '0';
-      startup.style.transform = 'scale(1.04)';
-      setTimeout(() => startup.style.display = 'none', 520);
-    }
-  }, 1500);
+  // Batas maksimum splash hanya 600ms (jauh lebih cepat dari 1500ms sebelumnya!)
+  const fallbackSplashTimer = setTimeout(() => dismissStartupScreen(), 600);
+  const finishSplashQuickly = () => {
+    clearTimeout(fallbackSplashTimer);
+    const waitMore = Math.max(0, 280 - (Date.now() - bootStart));
+    setTimeout(() => dismissStartupScreen(), waitMore);
+  };
 
   if (!initSupabaseClient()) {
     showAuthScreen();
+    finishSplashQuickly();
     return;
   }
 
@@ -1939,6 +2262,7 @@ async function initApp() {
       if (window.state.settings.RequirePIN === 'true' && !window.state.pinUnlocked) {
         showPinScreen();
       }
+      finishSplashQuickly();
       await loadAllData(true);
       if (window.state.settings.RequirePIN === 'true' && !window.state.pinUnlocked) {
         applyPinWallpaper();
@@ -1946,10 +2270,12 @@ async function initApp() {
       setupRealtime();
     } else {
       showAuthScreen();
+      finishSplashQuickly();
     }
   } catch (err) {
     console.error(err);
     showAuthScreen();
+    finishSplashQuickly();
   }
 
   window.sb.auth.onAuthStateChange((event, session) => {

@@ -15,13 +15,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <link rel="stylesheet" href="./css/themes.css?v=19.0">
-  <link rel="stylesheet" href="./css/animations.css?v=19.0">
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <link rel="stylesheet" href="./css/themes.css?v=20.0">
+  <link rel="stylesheet" href="./css/animations.css?v=20.0">
 </head>
 <body class="min-h-screen flex justify-center">
 
@@ -158,7 +158,7 @@
       </div>
     </div>
 
-    <!-- ================= HEADER ================= -->
+    <!-- ================= HEADER MINIMALIS (v20 — OPSI B: 3 TOMBOL BERSIH) ================= -->
     <header class="px-5 pt-5 pb-2.5 flex justify-between items-center relative z-10">
       <div class="flex items-center gap-2.5 min-w-0">
         <div id="headerAvatar" onclick="toggleSettingsModal(true)" class="w-10 h-10 rounded-full p-0.5 cursor-pointer active:scale-95 transition overflow-hidden shrink-0" style="background: var(--hero-grad);"></div>
@@ -167,14 +167,18 @@
           <h1 id="headerTitle" class="font-serif-romantic text-xl text-strong leading-tight truncate">Our Future <span class="text-accent animate-heartbeat">♥</span></h1>
         </div>
       </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" onclick="openThemeModal()" class="w-8 h-8 rounded-full theme-card text-xs flex items-center justify-center active:scale-90 transition" title="Pilih Tema Warna">🎨</button>
-        <button id="manualLockBtn" onclick="lockAppManually()" class="hidden w-8 h-8 rounded-full theme-card text-xs flex items-center justify-center active:scale-90 transition" title="Kunci PIN">🔒</button>
-        <button id="syncBtn" onclick="loadAllData(false)" class="w-8 h-8 rounded-full theme-card text-xs font-bold text-accent flex items-center justify-center active:scale-90 transition" title="Sinkronkan">↻</button>
-        <button type="button" onclick="openActivityModal()" class="relative w-8 h-8 rounded-full theme-card text-xs flex items-center justify-center active:scale-90 transition" title="Aktivitas Pasangan">🔔<span id="activityBellBadge" class="activity-bell-badge hidden">0</span></button>
-        <button onclick="toggleSettingsModal(true)" class="w-8 h-8 rounded-full theme-card text-xs flex items-center justify-center active:scale-90 transition" title="Pengaturan">⚙️</button>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="openThemeModal()" class="w-9 h-9 rounded-full theme-card text-sm flex items-center justify-center active:scale-90 transition" title="Pilih Tema Warna">🎨</button>
+        <button type="button" onclick="openActivityModal()" class="relative w-9 h-9 rounded-full theme-card text-sm flex items-center justify-center active:scale-90 transition" title="Aktivitas Pasangan">🔔<span id="activityBellBadge" class="activity-bell-badge hidden">0</span></button>
+        <button type="button" onclick="toggleSettingsModal(true)" class="w-9 h-9 rounded-full theme-card text-sm flex items-center justify-center active:scale-90 transition" title="Pengaturan">⚙️</button>
       </div>
     </header>
+
+    <!-- Offline Guard Banner (v20) -->
+    <div id="offlineStatusBanner" class="hidden mx-5 mb-2 px-3.5 py-2 rounded-2xl offline-pill-banner flex items-center justify-between gap-2 relative z-10">
+      <span class="text-[11px] font-bold">📡 Sedang offline — data tersimpan tetap bisa dibaca</span>
+      <span class="text-[9.5px] opacity-80 shrink-0">Menunggu sinyal</span>
+    </div>
 
     <!-- ================= MAIN SCROLLABLE CONTENT ================= -->
     <main id="mainScroll" class="flex-1 px-5 pb-32 overflow-y-auto relative z-10">
@@ -1218,84 +1222,86 @@
       </div>
     </div>
 
-    <!-- ================= PUSAT PENGATURAN GAYA APLIKASI (v17 — 6 KATEGORI RAPI) ================= -->
-    <div id="settingsModal" onclick="if(event.target===this) toggleSettingsModal(false)" class="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm hidden items-center justify-center p-4">
-      <form onsubmit="saveSettings(event)" class="modal-box theme-card-solid w-full max-w-sm max-h-[90vh] flex flex-col rounded-[2rem] shadow-2xl overflow-hidden">
+    <!-- ================= HALAMAN PENGATURAN PENUH / FULL-SCREEN (v20) ================= -->
+    <div id="settingsModal" class="settings-fullscreen-page fixed inset-0 z-50 max-w-md mx-auto hidden flex-col">
+      <form onsubmit="saveSettings(event)" class="w-full h-full flex flex-col overflow-hidden">
 
-        <!-- Sticky Modal Header with Dynamic Back Button -->
-        <div class="px-5 pt-4 pb-3 flex items-center justify-between gap-2 border-b border-theme shrink-0">
-          <div class="flex items-center gap-2 min-w-0">
-            <button type="button" id="settingsBackBtn" onclick="openSettingsPage('home')" class="hidden w-8 h-8 rounded-full theme-soft text-sm font-bold text-strong flex items-center justify-center active:scale-90 transition shrink-0" title="Kembali">←</button>
-            <h3 id="settingsHeaderTitle" class="font-bold text-base text-strong truncate">Pengaturan ⚙️</h3>
+        <!-- Sticky Top Header Bar -->
+        <div class="settings-topbar px-5 pt-4 pb-3 flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button type="button" id="settingsBackBtn" onclick="handleSettingsTopBack()" class="w-9 h-9 rounded-full theme-soft text-base font-bold text-strong flex items-center justify-center active:scale-90 transition shrink-0" title="Kembali">←</button>
+            <h3 id="settingsHeaderTitle" class="font-bold text-base text-strong truncate">Pengaturan</h3>
           </div>
-          <button type="button" onclick="toggleSettingsModal(false)" class="w-8 h-8 rounded-full theme-soft text-muted text-sm font-bold flex items-center justify-center active:scale-90 transition shrink-0">✕</button>
+          <span id="settingsHeaderVerPill" class="text-[10px] font-bold theme-badge px-2.5 py-1 rounded-full shrink-0">Our Future v20</span>
         </div>
 
-        <!-- Scrollable Settings Body -->
-        <div id="settingsScrollBody" class="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+        <!-- Scrollable Full-Screen Body -->
+        <div id="settingsScrollBody" class="flex-1 overflow-y-auto px-5 py-4 pb-10 space-y-4">
 
-          <!-- ========== HOME MENU (DAFTAR KATEGORI) ========== -->
+          <!-- ========== HOME PENGATURAN (RINGKAS & LEGA) ========== -->
           <div id="settingsView_home" class="settings-subpage space-y-3.5">
-            <!-- Profile Summary Banner -->
-            <button type="button" onclick="openSettingsPage('profile')" class="settings-profile-card w-full text-left">
-              <div id="settingsHomeAvatar" class="w-12 h-12 rounded-2xl p-0.5 overflow-hidden shrink-0" style="background: var(--hero-grad);"></div>
-              <div class="flex-1 min-w-0">
-                <p id="settingsHomeNames" class="font-serif-romantic text-base font-bold text-strong truncate leading-tight">Aku &amp; Kamu</p>
-                <p id="settingsHomeSubtitle" class="text-[10px] text-accent font-semibold truncate mt-0.5">Our Future • Ruang Kita</p>
-                <p id="loggedInEmailDisplay" class="text-[10px] text-muted truncate mt-0.5">-</p>
-              </div>
-              <span class="settings-chevron">›</span>
-            </button>
 
-            <!-- Active Login Identity Card (v19) -->
-            <div class="theme-soft px-3.5 py-2.5 rounded-2xl flex items-center gap-2.5">
-              <div class="partner-chibi-avatar w-10 h-10 shrink-0">
-                <img id="settingsActiveAvatar" src="./assets/chibi/chibi-male.png" alt="Akun Aktif">
+            <!-- 1 Kartu Profil + Akun Login Aktif Terpadu (Anti-Dobel) -->
+            <div class="settings-unified-card space-y-3">
+              <button type="button" onclick="openSettingsPage('profile')" class="w-full flex items-center gap-3 text-left active:scale-[0.99] transition">
+                <div id="settingsHomeAvatar" class="w-12 h-12 rounded-2xl p-0.5 overflow-hidden shrink-0" style="background: var(--hero-grad);"></div>
+                <div class="flex-1 min-w-0">
+                  <p id="settingsHomeNames" class="font-serif-romantic text-base font-bold text-strong truncate leading-tight">Aku &amp; Kamu</p>
+                  <p id="settingsHomeSubtitle" class="text-[10px] text-accent font-semibold truncate mt-0.5">Our Future • Ruang Kita</p>
+                </div>
+                <span class="settings-chevron">›</span>
+              </button>
+
+              <div class="pt-2.5 border-t border-dashed border-theme flex items-center gap-2.5">
+                <div class="partner-chibi-avatar w-9 h-9 shrink-0">
+                  <img id="settingsActiveAvatar" src="./assets/chibi/chibi-male.png" alt="Akun Aktif">
+                </div>
+                <div class="flex-1 min-w-0">
+                  <p id="settingsActiveActorLabel" class="text-[11px] font-bold text-strong truncate leading-tight">Login sebagai Aku</p>
+                  <p id="settingsActiveEmailLabel" class="text-[10px] text-muted truncate mt-0.5">-</p>
+                </div>
+                <button type="button" onclick="openIdentityPickerModal(false)" class="btn-soft text-[10px] font-bold px-2.5 py-1.5 rounded-xl shrink-0">🔄 Tukar</button>
               </div>
-              <div class="flex-1 min-w-0">
-                <p id="settingsActiveActorLabel" class="text-xs font-bold text-strong truncate leading-tight">Login sebagai Aku</p>
-                <p id="settingsActiveEmailLabel" class="text-[10px] text-muted truncate mt-0.5">-</p>
-              </div>
-              <button type="button" onclick="openIdentityPickerModal(false)" class="btn-soft text-[10px] font-bold px-2.5 py-1.5 rounded-xl shrink-0">🔄 Tukar</button>
             </div>
 
-            <!-- Group 1: Ruang & Tampilan -->
+            <!-- Bar 3 Aksi Cepat (pengganti tombol rame di header + Backup 1-Klik) -->
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="loadAllData(false)" class="settings-quick-tile">
+                <span id="settingsQuickSyncIcon" class="text-base leading-none text-accent font-bold">↻</span>
+                <span class="text-[10px] font-bold text-strong">Sinkron Data</span>
+              </button>
+              <button type="button" onclick="handleSettingsQuickLock()" class="settings-quick-tile">
+                <span class="text-base leading-none">🔒</span>
+                <span id="settingsQuickLockLabel" class="text-[10px] font-bold text-strong">Kunci PIN</span>
+              </button>
+              <button type="button" onclick="exportFullBackupJSON()" class="settings-quick-tile">
+                <span class="text-base leading-none">💾</span>
+                <span class="text-[10px] font-bold text-strong">Backup JSON</span>
+              </button>
+            </div>
+
+            <!-- 4 Kategori Utama Ringkas -->
             <div class="space-y-1.5">
-              <p class="text-[10px] uppercase tracking-widest font-bold text-muted px-2">Ruang Berdua</p>
+              <p class="text-[10px] uppercase tracking-widest font-bold text-muted px-2">Pengaturan Utama</p>
               <div class="settings-menu-group">
                 <button type="button" onclick="openSettingsPage('profile')" class="settings-menu-row">
                   <span class="settings-menu-icon theme-badge">💕</span>
                   <div class="flex-1 min-w-0">
                     <p class="text-xs font-bold text-strong">Profil &amp; Hari Spesial</p>
-                    <p class="text-[10px] text-muted truncate">Foto pasangan, bingkai, nama, jadian &amp; countdown</p>
+                    <p class="text-[10px] text-muted truncate">Foto pasangan, nama, Gmail, Chibi Pria/Wanita &amp; countdown</p>
                   </div>
                   <span class="settings-chevron">›</span>
                 </button>
 
                 <button type="button" onclick="openSettingsPage('personalize')" class="settings-menu-row">
-                  <span class="settings-menu-icon bg-pink-500/15 text-pink-500">🎀</span>
+                  <span class="settings-menu-icon bg-pink-500/15 text-pink-500">✨</span>
                   <div class="flex-1 min-w-0">
-                    <p class="text-xs font-bold text-strong">Tampilan &amp; Personalisasi</p>
-                    <p class="text-[10px] text-muted truncate">Love Note, washi tape, kertas wishlist, galeri &amp; partikel</p>
+                    <p class="text-xs font-bold text-strong">Tampilan, Love Note &amp; Lagu</p>
+                    <p id="settingsPersonalizePreview" class="text-[10px] text-muted truncate">Love Note, washi tape, galeri &amp; soundtrack lagu</p>
                   </div>
                   <span class="settings-chevron">›</span>
                 </button>
 
-                <button type="button" onclick="openSettingsPage('song')" class="settings-menu-row">
-                  <span class="settings-menu-icon bg-violet-500/15 text-violet-500">🎵</span>
-                  <div class="flex-1 min-w-0">
-                    <p class="text-xs font-bold text-strong">Soundtrack Lagu Kita</p>
-                    <p id="settingsSongPreview" class="text-[10px] text-muted truncate">Atur judul lagu, artis &amp; tautan Spotify / YouTube</p>
-                  </div>
-                  <span class="settings-chevron">›</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Group 2: Privasi & Notifikasi -->
-            <div class="space-y-1.5">
-              <p class="text-[10px] uppercase tracking-widest font-bold text-muted px-2">Keamanan &amp; Pemberitahuan</p>
-              <div class="settings-menu-group">
                 <button type="button" onclick="openSettingsPage('security')" class="settings-menu-row">
                   <span class="settings-menu-icon bg-amber-500/15 text-amber-500">🔐</span>
                   <div class="flex-1 min-w-0">
@@ -1308,7 +1314,7 @@
                 <button type="button" onclick="openSettingsPage('email')" class="settings-menu-row">
                   <span class="settings-menu-icon bg-emerald-500/15 text-emerald-500">🔔</span>
                   <div class="flex-1 min-w-0">
-                    <p class="text-xs font-bold text-strong">Notifikasi &amp; Lencana Ikon</p>
+                    <p class="text-xs font-bold text-strong">Notifikasi Push &amp; Email</p>
                     <p id="settingsEmailPreview" class="text-[10px] text-muted truncate">Push Layar Utama, lencana angka &amp; kurir email</p>
                   </div>
                   <span class="settings-chevron">›</span>
@@ -1316,22 +1322,42 @@
               </div>
             </div>
 
-            <!-- Group 3: Sistem & Akun -->
-            <div class="space-y-1.5">
-              <p class="text-[10px] uppercase tracking-widest font-bold text-muted px-2">Sistem</p>
-              <div class="settings-menu-group">
-                <button type="button" onclick="openSettingsPage('system')" class="settings-menu-row">
-                  <span class="settings-menu-icon bg-sky-500/15 text-sky-500">🛠️</span>
-                  <div class="flex-1 min-w-0">
-                    <p class="text-xs font-bold text-strong">Sistem &amp; Akun</p>
-                    <p class="text-[10px] text-muted truncate">Sinkronisasi, bersihkan cache, Supabase &amp; keluar akun</p>
+            <!-- Sistem & Akun Langsung (Ringkas tanpa sub-halaman) -->
+            <div class="space-y-2">
+              <p class="text-[10px] uppercase tracking-widest font-bold text-muted px-2">Sistem &amp; Akun</p>
+
+              <button type="button" onclick="clearLocalAppCache()" class="w-full theme-soft px-3.5 py-3 rounded-2xl flex items-center gap-3 text-left active:scale-[0.99] transition">
+                <span class="settings-menu-icon bg-amber-500/15 text-amber-500">🧹</span>
+                <div class="flex-1 min-w-0">
+                  <p class="text-xs font-bold text-strong">Bersihkan Cache Lokal</p>
+                  <p class="text-[10px] text-muted truncate">Segarkan ulang foto, palet AI &amp; koordinat peta</p>
+                </div>
+              </button>
+
+              <details class="settings-accordion">
+                <summary>
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="settings-menu-icon bg-sky-500/15 text-sky-500">🔌</span>
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold text-strong">Koneksi Supabase (Opsional)</p>
+                      <p class="text-[10px] text-muted truncate">Ubah Project URL &amp; Anon Key di perangkat ini</p>
+                    </div>
                   </div>
-                  <span class="settings-chevron">›</span>
-                </button>
-              </div>
+                  <span class="acc-arrow">›</span>
+                </summary>
+                <div class="settings-accordion-body space-y-2">
+                  <input type="url" id="setSysSupabaseUrl" placeholder="https://xxxx.supabase.co" class="theme-input w-full p-2 rounded-xl text-[11px]">
+                  <input type="text" id="setSysSupabaseKey" placeholder="Anon Public Key (eyJ...)" class="theme-input w-full p-2 rounded-xl text-[11px]">
+                  <button type="button" onclick="saveSettingsSupabaseConfig()" class="btn-soft w-full py-2 rounded-xl text-[11px] font-bold">Simpan &amp; Muat Ulang Koneksi</button>
+                </div>
+              </details>
+
+              <button type="button" onclick="handleLogout()" class="w-full py-3 rounded-2xl bg-rose-500/15 text-rose-500 text-xs font-bold active:scale-[0.98] transition border border-rose-500/25">
+                Keluar dari Akun 👋
+              </button>
             </div>
 
-            <p class="text-center text-[10px] text-muted pt-1">Our Future v19 • Ruang Privat Berdua ♥</p>
+            <p class="text-center text-[10px] text-muted pt-1">Our Future v20 • Ruang Privat Berdua ♥</p>
           </div>
 
           <!-- ========== SUBPAGE 1: PROFIL & HARI SPESIAL ========== -->
@@ -1381,10 +1407,10 @@
                   <input type="email" id="setPartner2Email" placeholder="gmail2@gmail.com" class="theme-input w-full p-2 mt-1 rounded-xl text-xs">
                 </div>
               </div>
-              <p class="text-[9.5px] text-muted leading-snug">Gmail ini dipakai otomatis untuk deteksi akun login, notifikasi Push, &amp; kurir email (tidak perlu isi dua kali).</p>
+              <p class="text-[9.5px] text-muted leading-snug">Gmail ini dipakai otomatis untuk deteksi akun login, notifikasi Push, &amp; kurir email.</p>
             </div>
 
-            <!-- Avatar Chibi & Gender Masing-Masing (v19) -->
+            <!-- Avatar Chibi & Gender Masing-Masing -->
             <div class="theme-soft p-3.5 rounded-2xl space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <p class="text-xs font-bold text-strong">Avatar Chibi Masing-Masing 🧸</p>
@@ -1445,7 +1471,7 @@
             </div>
           </div>
 
-          <!-- ========== SUBPAGE 2: TAMPILAN & PERSONALISASI ========== -->
+          <!-- ========== SUBPAGE 2: TAMPILAN, LOVE NOTE & LAGU ========== -->
           <div id="settingsView_personalize" class="settings-subpage hidden space-y-3.5">
             <div class="theme-soft p-3.5 rounded-2xl space-y-2.5">
               <p class="text-xs font-bold text-strong">Love Note &amp; Hiasan Beranda 💌</p>
@@ -1463,10 +1489,29 @@
               </div>
             </div>
 
-            <div class="theme-soft p-3.5 rounded-2xl space-y-3">
-              <p class="text-xs font-bold text-strong">Gaya Halaman Fitur ✨</p>
+            <!-- Soundtrack Mini Vinyl (digabung rapi ke sini) -->
+            <div class="theme-soft p-3.5 rounded-2xl space-y-2.5">
+              <p class="text-xs font-bold text-strong">🎵 Soundtrack Lagu Kita (Mini Vinyl)</p>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="text-[10px] text-muted font-semibold">Judul Lagu</label>
+                  <input type="text" id="setSongTitle" placeholder="Misal: Komang" class="theme-input w-full p-2 mt-1 rounded-xl text-xs font-semibold">
+                </div>
+                <div>
+                  <label class="text-[10px] text-muted font-semibold">Artis / Penyanyi</label>
+                  <input type="text" id="setSongArtist" placeholder="Misal: Raim Laode" class="theme-input w-full p-2 mt-1 rounded-xl text-xs">
+                </div>
+              </div>
               <div>
-                <label class="text-[11px] text-muted font-semibold block mb-1">Warna Kertas Buku Catatan Wishlist</label>
+                <label class="text-[10px] text-muted font-semibold">Link Spotify / YouTube (Opsional)</label>
+                <input type="url" id="setSongUrl" placeholder="https://open.spotify.com/track/..." class="theme-input w-full p-2 mt-1 rounded-xl text-xs">
+              </div>
+            </div>
+
+            <div class="theme-soft p-3.5 rounded-2xl space-y-3">
+              <p class="text-xs font-bold text-strong">Preferensi Tampilan HP Ini ✨</p>
+              <div>
+                <label class="text-[11px] text-muted font-semibold block mb-1">Warna Kertas Buku Wishlist</label>
                 <select id="setWishlistPaper" class="theme-input w-full p-2.5 rounded-xl text-xs font-semibold">
                   <option value="cream">🍦 Kertas Krem Hangat (Rekomendasi)</option>
                   <option value="pink">🌸 Kertas Pink Pastel</option>
@@ -1474,7 +1519,7 @@
                 </select>
               </div>
               <div>
-                <label class="text-[11px] text-muted font-semibold block mb-1">Tata Letak Bawaan Album Kenangan</label>
+                <label class="text-[11px] text-muted font-semibold block mb-1">Tata Letak Galeri Album</label>
                 <select id="setAlbumLayout" class="theme-input w-full p-2.5 rounded-xl text-xs font-semibold">
                   <option value="magazine">✨ Majalah Editorial AI</option>
                   <option value="masonry">🧱 Masonry Pinterest</option>
@@ -1494,33 +1539,8 @@
             </label>
           </div>
 
-          <!-- ========== SUBPAGE 3: SOUNDTRACK LAGU KITA ========== -->
-          <div id="settingsView_song" class="settings-subpage hidden space-y-3.5">
-            <div class="theme-soft p-4 rounded-2xl space-y-3">
-              <div class="flex items-center gap-2.5">
-                <span class="w-10 h-10 rounded-2xl theme-badge flex items-center justify-center text-xl shrink-0">🎵</span>
-                <div>
-                  <p class="text-xs font-bold text-strong">Soundtrack Mini Vinyl</p>
-                  <p class="text-[10px] text-muted">Ditampilkan di kartu piringan hitam Beranda</p>
-                </div>
-              </div>
-              <div>
-                <label class="text-[11px] text-muted font-semibold">Judul Lagu</label>
-                <input type="text" id="setSongTitle" placeholder="Misal: Tentang Rindu / Komang" class="theme-input w-full p-2.5 mt-1 rounded-xl text-sm font-semibold">
-              </div>
-              <div>
-                <label class="text-[11px] text-muted font-semibold">Penyanyi / Artis</label>
-                <input type="text" id="setSongArtist" placeholder="Misal: Virzha / Raim Laode" class="theme-input w-full p-2.5 mt-1 rounded-xl text-sm">
-              </div>
-              <div>
-                <label class="text-[11px] text-muted font-semibold">Link Spotify / YouTube (Opsional)</label>
-                <input type="url" id="setSongUrl" placeholder="https://open.spotify.com/track/..." class="theme-input w-full p-2.5 mt-1 rounded-xl text-xs">
-              </div>
-            </div>
-          </div>
-
-          <!-- ========== SUBPAGE 4: KEAMANAN & LAYAR KUNCI ========== -->
-          <div id="settingsView_security" class="settings-subpage hidden space-y-3.5">
+          <!-- ========== SUBPAGE 3: KEAMANAN & LAYAR KUNCI (RINGKAS + PANEL LIPAT) ========== -->
+          <div id="settingsView_security" class="settings-subpage hidden space-y-3">
             <div class="theme-soft p-3.5 rounded-2xl space-y-2.5">
               <label class="flex items-center justify-between cursor-pointer">
                 <span class="text-xs font-bold text-strong">🔒 Aktifkan Kunci PIN 6 Digit</span>
@@ -1532,70 +1552,81 @@
               </div>
             </div>
 
-            <!-- Custom Wallpaper Layar PIN -->
-            <div class="theme-soft p-3.5 rounded-2xl space-y-3">
-              <div class="flex items-center justify-between">
-                <p class="text-xs font-bold text-strong">Wallpaper Layar PIN 🖼️</p>
-                <span class="text-[9px] text-muted">Auto-kompres rapi</span>
-              </div>
-              <div class="flex items-center gap-3.5">
-                <div id="settingsLockBgPreview" class="lock-bg-mini-preview shrink-0"></div>
-                <div class="flex-1 space-y-2 min-w-0">
-                  <input type="file" id="lockBgInput" accept="image/*" class="hidden" onchange="handleLockBgUpload(event)">
-                  <div class="flex gap-1.5">
-                    <button type="button" onclick="document.getElementById('lockBgInput').click()" class="btn-primary flex-1 text-[11px] py-2 px-2.5 rounded-xl font-semibold">🖼️ Pilih BG</button>
-                    <button type="button" onclick="removeLockBg()" class="btn-soft text-[11px] py-2 px-2.5 rounded-xl font-semibold">Hapus</button>
-                  </div>
-                  <div>
-                    <label class="text-[10px] text-muted font-semibold block mb-1">Efek Blur Wallpaper</label>
-                    <select id="setLockBgBlur" onchange="renderSettingsLockBgPreview()" class="theme-input w-full p-2 rounded-xl text-[11px] font-semibold">
-                      <option value="none">✨ Jernih (Tanpa Blur)</option>
-                      <option value="soft">🌸 Lembut (Rekomendasi)</option>
-                      <option value="dreamy">☁️ Dreamy Estetik</option>
-                    </select>
+            <!-- Panel Lipat 1: Wallpaper Layar PIN -->
+            <details class="settings-accordion">
+              <summary>
+                <span class="text-xs font-bold text-strong">🖼️ Wallpaper Layar PIN</span>
+                <span class="acc-arrow">›</span>
+              </summary>
+              <div class="settings-accordion-body">
+                <div class="flex items-center gap-3.5">
+                  <div id="settingsLockBgPreview" class="lock-bg-mini-preview shrink-0"></div>
+                  <div class="flex-1 space-y-2 min-w-0">
+                    <input type="file" id="lockBgInput" accept="image/*" class="hidden" onchange="handleLockBgUpload(event)">
+                    <div class="flex gap-1.5">
+                      <button type="button" onclick="document.getElementById('lockBgInput').click()" class="btn-primary flex-1 text-[11px] py-2 px-2.5 rounded-xl font-semibold">🖼️ Pilih BG</button>
+                      <button type="button" onclick="removeLockBg()" class="btn-soft text-[11px] py-2 px-2.5 rounded-xl font-semibold">Hapus</button>
+                    </div>
+                    <div>
+                      <label class="text-[10px] text-muted font-semibold block mb-1">Efek Blur Wallpaper</label>
+                      <select id="setLockBgBlur" onchange="renderSettingsLockBgPreview()" class="theme-input w-full p-2 rounded-xl text-[11px] font-semibold">
+                        <option value="none">✨ Jernih (Tanpa Blur)</option>
+                        <option value="soft">🌸 Lembut (Rekomendasi)</option>
+                        <option value="dreamy">☁️ Dreamy Estetik</option>
+                      </select>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
+            </details>
 
-            <!-- Chibi Tombol PIN (0-9) -->
-            <div class="theme-soft p-3.5 rounded-2xl space-y-3">
-              <label class="flex items-center justify-between cursor-pointer">
+            <!-- Panel Lipat 2: Chibi Tombol PIN (0-9) -->
+            <details class="settings-accordion">
+              <summary>
                 <span class="text-xs font-bold text-strong">🧸 Chibi di Tombol PIN (0–9)</span>
-                <input type="checkbox" id="setUsePinChibi" checked class="w-4 h-4 accent-pink-600">
-              </label>
+                <span class="acc-arrow">›</span>
+              </summary>
+              <div class="settings-accordion-body space-y-3">
+                <label class="flex items-center justify-between cursor-pointer">
+                  <span class="text-[11px] font-semibold text-strong">Tampilkan chibi di tombol angka</span>
+                  <input type="checkbox" id="setUsePinChibi" checked class="w-4 h-4 accent-pink-600">
+                </label>
 
-              <input type="file" id="chibiGridInput" accept="image/*" class="hidden" onchange="handleChibiGridUpload(event)">
-              <input type="file" id="singleChibiInput" accept="image/*" class="hidden" onchange="handleSingleChibiUpload(event)">
+                <input type="file" id="chibiGridInput" accept="image/*" class="hidden" onchange="handleChibiGridUpload(event)">
+                <input type="file" id="singleChibiInput" accept="image/*" class="hidden" onchange="handleSingleChibiUpload(event)">
 
-              <div id="settingsChibiGrid" class="grid grid-cols-5 gap-1.5"></div>
-              <p class="text-[10px] text-muted leading-snug">Ketuk angka mana saja di atas untuk ganti 1 pose, atau unggah 1 lembar grid 5×2 otomatis terpotong.</p>
+                <div id="settingsChibiGrid" class="grid grid-cols-5 gap-1.5"></div>
+                <p class="text-[10px] text-muted leading-snug">Ketuk angka untuk ganti 1 pose, atau unggah 1 lembar grid 5×2.</p>
 
-              <div class="flex gap-1.5">
-                <button type="button" onclick="document.getElementById('chibiGridInput').click()" class="btn-primary flex-1 text-[11px] py-2 px-2.5 rounded-xl font-semibold">✨ Upload Grid 5×2</button>
-                <button type="button" onclick="resetChibiPackToDefault()" class="btn-soft text-[11px] py-2 px-2.5 rounded-xl font-semibold">Reset</button>
+                <div class="flex gap-1.5">
+                  <button type="button" onclick="document.getElementById('chibiGridInput').click()" class="btn-primary flex-1 text-[11px] py-2 px-2.5 rounded-xl font-semibold">✨ Upload Grid 5×2</button>
+                  <button type="button" onclick="resetChibiPackToDefault()" class="btn-soft text-[11px] py-2 px-2.5 rounded-xl font-semibold">Reset</button>
+                </div>
               </div>
-            </div>
+            </details>
 
-            <!-- Animasi Buka Kunci -->
-            <div class="theme-soft p-3.5 rounded-2xl space-y-2">
-              <div class="flex items-center justify-between">
-                <label class="text-xs font-bold text-strong">🎬 Animasi Buka Kunci</label>
-                <button type="button" onclick="testUnlockAnimation()" class="text-[10px] font-bold text-accent bg-white/80 px-2.5 py-0.5 rounded-full border border-theme active:scale-95 transition">▶ Tes</button>
+            <!-- Panel Lipat 3: Animasi Buka Kunci -->
+            <details class="settings-accordion">
+              <summary>
+                <span class="text-xs font-bold text-strong">🎬 Animasi Buka Kunci</span>
+                <span class="acc-arrow">›</span>
+              </summary>
+              <div class="settings-accordion-body space-y-2.5">
+                <select id="setUnlockAnim" class="theme-input w-full p-2.5 rounded-xl text-xs font-semibold">
+                  <option value="curtain">🎭 Belah Tirai + Kilau Hati (Rekomendasi)</option>
+                  <option value="zoom">✨ Zoom Romantis + Kartu Berurutan</option>
+                  <option value="chibi">🥰 Chibi Sambutan Melompat</option>
+                  <option value="none">⚡ Instan (Tanpa Animasi)</option>
+                </select>
+                <button type="button" onclick="testUnlockAnimation()" class="btn-soft w-full py-2 rounded-xl text-[11px] font-bold">▶ Tes Animasi Sekarang</button>
               </div>
-              <select id="setUnlockAnim" class="theme-input w-full p-2.5 rounded-xl text-xs font-semibold">
-                <option value="curtain">🎭 Belah Tirai + Kilau Hati (Rekomendasi)</option>
-                <option value="zoom">✨ Zoom Romantis + Kartu Berurutan</option>
-                <option value="chibi">🥰 Chibi Sambutan Melompat</option>
-                <option value="none">⚡ Instan (Tanpa Animasi)</option>
-              </select>
-            </div>
+            </details>
           </div>
 
-          <!-- ========== SUBPAGE 5: NOTIFIKASI PUSH, LENCANA IKON & EMAIL ========== -->
-          <div id="settingsView_email" class="settings-subpage hidden space-y-3.5">
+          <!-- ========== SUBPAGE 4: NOTIFIKASI PUSH & EMAIL (UTAMA BERSIH + TEKNIS DILIPAT) ========== -->
+          <div id="settingsView_email" class="settings-subpage hidden space-y-3">
 
-            <!-- Panel 1: Web Push & App Icon Badge (Opsi P2 — iOS & Android Home Screen) -->
+            <!-- Panel Utama: Push & Status Perangkat per Chibi -->
             <div class="theme-soft p-3.5 rounded-2xl space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <p class="text-xs font-bold text-strong">🔔 Push &amp; Lencana Angka Ikon</p>
@@ -1614,33 +1645,6 @@
                 <input type="checkbox" id="setPushEnabled" class="w-4 h-4 accent-pink-600">
               </label>
 
-              <div class="space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                  <label class="text-[10px] text-muted font-semibold">VAPID Public Key</label>
-                  <button type="button" onclick="generateVapidKeypairInBrowser()" class="text-[9.5px] font-bold text-accent underline">✨ Buat Kunci VAPID</button>
-                </div>
-                <input type="text" id="setPushVapidPublicKey" placeholder="Tempel VAPID Public Key (atau klik Buat Kunci)" class="theme-input w-full p-2 rounded-xl text-[10.5px] font-mono">
-              </div>
-
-              <!-- Kotak sementara salin Public + Private Key ke Supabase Secrets -->
-              <div id="vapidGeneratedBox" class="hidden theme-card p-2.5 rounded-xl space-y-2 border border-pink-400/50">
-                <p class="text-[10px] font-bold text-accent">🔐 Salin 2 kunci ini ke Supabase → Edge Functions → Secrets:</p>
-                <div class="space-y-1">
-                  <div class="flex items-center justify-between text-[9.5px] text-muted font-bold">
-                    <span>VAPID_PUBLIC_KEY</span>
-                    <button type="button" onclick="copyTextById('genVapidPubOut', 'VAPID_PUBLIC_KEY')" class="text-accent underline">Salin</button>
-                  </div>
-                  <input type="text" id="genVapidPubOut" readonly class="theme-input w-full p-1.5 rounded-lg text-[9.5px] font-mono">
-                </div>
-                <div class="space-y-1">
-                  <div class="flex items-center justify-between text-[9.5px] text-muted font-bold">
-                    <span>VAPID_PRIVATE_KEY</span>
-                    <button type="button" onclick="copyTextById('genVapidPrivOut', 'VAPID_PRIVATE_KEY')" class="text-accent underline">Salin</button>
-                  </div>
-                  <input type="text" id="genVapidPrivOut" readonly class="theme-input w-full p-1.5 rounded-lg text-[9.5px] font-mono">
-                </div>
-              </div>
-
               <div class="space-y-1.5 pt-0.5">
                 <p class="text-[10px] font-bold text-muted">Munculkan notif &amp; angka ikon saat:</p>
                 <div class="grid grid-cols-2 gap-1.5 text-[10px] text-strong">
@@ -1654,91 +1658,95 @@
                   <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="setPushTrig_mood" class="accent-pink-600"><span>🥰 Ganti Mood</span></label>
                 </div>
               </div>
-              <p class="text-[9.5px] text-muted leading-snug">Kode Edge Function tersedia di <code>supabase/functions/send-push/index.ts</code>. Lencana angka otomatis bersih saat membuka lonceng 🔔.</p>
-            </div>
-            <div class="theme-soft p-3.5 rounded-2xl space-y-2.5">
-              <div class="flex items-center justify-between">
-                <p class="text-xs font-bold text-strong">📧 Kurir Gmail Otomatis (E1)</p>
-                <button type="button" onclick="testPartnerEmailNotif()" class="text-[10px] font-bold text-accent bg-white/80 px-2.5 py-0.5 rounded-full border border-theme active:scale-95 transition">✉️ Tes</button>
-              </div>
-              <label class="flex items-center justify-between p-2.5 rounded-xl theme-card cursor-pointer">
-                <span class="text-[11px] font-semibold text-strong">Aktifkan kirim email ke pasangan</span>
-                <input type="checkbox" id="setEmailNotifEnabled" class="w-4 h-4 accent-pink-600">
-              </label>
-              <div>
-                <label class="text-[10px] text-muted font-semibold">Web App URL Google Apps Script</label>
-                <input type="url" id="setEmailWebhookUrl" placeholder="https://script.google.com/macros/s/.../exec" class="theme-input w-full p-2 mt-0.5 rounded-xl text-[11px]">
-              </div>
-              <div>
-                <label class="text-[10px] text-muted font-semibold">Secret Token</label>
-                <input type="text" id="setEmailSecretToken" placeholder="Samakan dengan SECRET_TOKEN di skrip Google" class="theme-input w-full p-2 mt-0.5 rounded-xl text-[11px]">
-              </div>
-              <div class="theme-card p-2.5 rounded-xl space-y-1">
-                <div class="flex items-center justify-between gap-2">
-                  <p class="text-[10px] font-bold text-strong">📨 Penerima (otomatis dari Profil)</p>
-                  <button type="button" onclick="openSettingsPage('profile')" class="text-[9.5px] font-bold text-accent underline shrink-0">Ubah di Profil →</button>
-                </div>
-                <div id="emailSyncedSummary"></div>
-              </div>
-              <div class="space-y-1.5 pt-1">
-                <p class="text-[10px] font-bold text-muted">Kirim email saat pasangan:</p>
-                <div class="grid grid-cols-2 gap-1.5 text-[10px] text-strong">
-                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="setEmailTrig_hug" checked class="accent-pink-600"><span>🤗 Kirim Peluk</span></label>
-                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="setEmailTrig_finance" checked class="accent-pink-600"><span>💖 Nabung / Keuangan</span></label>
-                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="setEmailTrig_memory" checked class="accent-pink-600"><span>📸 Foto Kenangan</span></label>
-                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="setEmailTrig_wishlist" checked class="accent-pink-600"><span>✨ Wishlist</span></label>
-                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="setEmailTrig_capsule" checked class="accent-pink-600"><span>💌 Kapsul Waktu</span></label>
-                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="setEmailTrig_place" checked class="accent-pink-600"><span>🗺️ Tempat Jalan</span></label>
-                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="setEmailTrig_note" checked class="accent-pink-600"><span>📝 Love Note / Lagu</span></label>
-                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="setEmailTrig_mood" class="accent-pink-600"><span>🥰 Ganti Mood</span></label>
-                </div>
-              </div>
-              <p class="text-[9.5px] text-muted leading-snug">Pastikan kedua Gmail di Profil sama dengan <code>ALLOWED_EMAILS</code> di <code>supabase/google-email-script.gs</code>.</p>
-            </div>
-          </div>
-
-          <!-- ========== SUBPAGE 6: SISTEM & AKUN ========== -->
-          <div id="settingsView_system" class="settings-subpage hidden space-y-3.5">
-            <div class="settings-menu-group">
-              <button type="button" onclick="loadAllData(false); toggleSettingsModal(false);" class="settings-menu-row">
-                <span class="settings-menu-icon theme-badge">↻</span>
-                <div class="flex-1 min-w-0">
-                  <p class="text-xs font-bold text-strong">Sinkronkan Ulang Data</p>
-                  <p class="text-[10px] text-muted">Ambil data terbaru dari server Supabase</p>
-                </div>
-              </button>
-
-              <button type="button" onclick="clearLocalAppCache()" class="settings-menu-row">
-                <span class="settings-menu-icon bg-amber-500/15 text-amber-500">🧹</span>
-                <div class="flex-1 min-w-0">
-                  <p class="text-xs font-bold text-strong">Bersihkan Cache Gambar &amp; Peta</p>
-                  <p class="text-[10px] text-muted">Muat ulang foto &amp; koordinat jika gambar error</p>
-                </div>
-              </button>
             </div>
 
-            <div class="theme-soft p-3.5 rounded-2xl space-y-2.5">
-              <p class="text-xs font-bold text-strong">🔌 Koneksi Supabase (Opsional)</p>
-              <input type="url" id="setSysSupabaseUrl" placeholder="https://xxxx.supabase.co" class="theme-input w-full p-2 rounded-xl text-[11px]">
-              <input type="text" id="setSysSupabaseKey" placeholder="Anon Public Key (eyJ...)" class="theme-input w-full p-2 rounded-xl text-[11px]">
-              <button type="button" onclick="saveSettingsSupabaseConfig()" class="btn-soft w-full py-2 rounded-xl text-[11px] font-bold">Simpan &amp; Muat Ulang Koneksi</button>
-            </div>
+            <!-- Panel Lipat Teknis 1: Kunci VAPID Web Push -->
+            <details class="settings-accordion">
+              <summary>
+                <span class="text-xs font-bold text-strong">🔑 Pengaturan Teknis VAPID Push</span>
+                <span class="acc-arrow">›</span>
+              </summary>
+              <div class="settings-accordion-body space-y-2.5">
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <label class="text-[10px] text-muted font-semibold">VAPID Public Key</label>
+                    <button type="button" onclick="generateVapidKeypairInBrowser()" class="text-[9.5px] font-bold text-accent underline">✨ Buat Kunci VAPID</button>
+                  </div>
+                  <input type="text" id="setPushVapidPublicKey" placeholder="Tempel VAPID Public Key" class="theme-input w-full p-2 rounded-xl text-[10.5px] font-mono">
+                </div>
 
-            <div class="theme-soft p-3.5 rounded-2xl space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <p class="text-[10px] text-muted">Akun yang sedang masuk:</p>
-                  <p id="settingsSystemEmail" class="text-xs font-bold text-strong truncate">-</p>
+                <div id="vapidGeneratedBox" class="hidden theme-card p-2.5 rounded-xl space-y-2 border border-pink-400/50">
+                  <p class="text-[10px] font-bold text-accent">🔐 Salin 2 kunci ini ke Supabase → Edge Functions → Secrets:</p>
+                  <div class="space-y-1">
+                    <div class="flex items-center justify-between text-[9.5px] text-muted font-bold">
+                      <span>VAPID_PUBLIC_KEY</span>
+                      <button type="button" onclick="copyTextById('genVapidPubOut', 'VAPID_PUBLIC_KEY')" class="text-accent underline">Salin</button>
+                    </div>
+                    <input type="text" id="genVapidPubOut" readonly class="theme-input w-full p-1.5 rounded-lg text-[9.5px] font-mono">
+                  </div>
+                  <div class="space-y-1">
+                    <div class="flex items-center justify-between text-[9.5px] text-muted font-bold">
+                      <span>VAPID_PRIVATE_KEY</span>
+                      <button type="button" onclick="copyTextById('genVapidPrivOut', 'VAPID_PRIVATE_KEY')" class="text-accent underline">Salin</button>
+                    </div>
+                    <input type="text" id="genVapidPrivOut" readonly class="theme-input w-full p-1.5 rounded-lg text-[9.5px] font-mono">
+                  </div>
+                </div>
+                <p class="text-[9.5px] text-muted leading-snug">Edge Function: <code>supabase/functions/send-push/index.ts</code>.</p>
+              </div>
+            </details>
+
+            <!-- Panel Lipat Teknis 2: Kurir Gmail Otomatis (E1) -->
+            <details class="settings-accordion">
+              <summary>
+                <span class="text-xs font-bold text-strong">📧 Kurir Gmail Otomatis (E1)</span>
+                <span class="acc-arrow">›</span>
+              </summary>
+              <div class="settings-accordion-body space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10.5px] font-semibold text-muted">Kirim email HTML via Google Apps Script</span>
+                  <button type="button" onclick="testPartnerEmailNotif()" class="text-[10px] font-bold text-accent bg-white/80 px-2.5 py-0.5 rounded-full border border-theme active:scale-95 transition">✉️ Tes</button>
+                </div>
+                <label class="flex items-center justify-between p-2.5 rounded-xl theme-card cursor-pointer">
+                  <span class="text-[11px] font-semibold text-strong">Aktifkan kirim email ke pasangan</span>
+                  <input type="checkbox" id="setEmailNotifEnabled" class="w-4 h-4 accent-pink-600">
+                </label>
+                <div>
+                  <label class="text-[10px] text-muted font-semibold">Web App URL Google Apps Script</label>
+                  <input type="url" id="setEmailWebhookUrl" placeholder="https://script.google.com/macros/s/.../exec" class="theme-input w-full p-2 mt-0.5 rounded-xl text-[11px]">
+                </div>
+                <div>
+                  <label class="text-[10px] text-muted font-semibold">Secret Token</label>
+                  <input type="text" id="setEmailSecretToken" placeholder="Samakan dengan SECRET_TOKEN di skrip Google" class="theme-input w-full p-2 mt-0.5 rounded-xl text-[11px]">
+                </div>
+                <div class="theme-card p-2.5 rounded-xl space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <p class="text-[10px] font-bold text-strong">📨 Penerima (otomatis dari Profil)</p>
+                    <button type="button" onclick="openSettingsPage('profile')" class="text-[9.5px] font-bold text-accent underline shrink-0">Ubah di Profil →</button>
+                  </div>
+                  <div id="emailSyncedSummary"></div>
+                </div>
+                <div class="space-y-1.5 pt-1">
+                  <p class="text-[10px] font-bold text-muted">Kirim email saat pasangan:</p>
+                  <div class="grid grid-cols-2 gap-1.5 text-[10px] text-strong">
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="setEmailTrig_hug" checked class="accent-pink-600"><span>🤗 Kirim Peluk</span></label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="setEmailTrig_finance" checked class="accent-pink-600"><span>💖 Nabung / Keuangan</span></label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="setEmailTrig_memory" checked class="accent-pink-600"><span>📸 Foto Kenangan</span></label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="setEmailTrig_wishlist" checked class="accent-pink-600"><span>✨ Wishlist</span></label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="setEmailTrig_capsule" checked class="accent-pink-600"><span>💌 Kapsul Waktu</span></label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="setEmailTrig_place" checked class="accent-pink-600"><span>🗺️ Tempat Jalan</span></label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="setEmailTrig_note" checked class="accent-pink-600"><span>📝 Love Note / Lagu</span></label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="setEmailTrig_mood" class="accent-pink-600"><span>🥰 Ganti Mood</span></label>
+                  </div>
                 </div>
               </div>
-              <button type="button" onclick="handleLogout()" class="w-full py-2.5 rounded-xl bg-rose-500/15 text-rose-500 text-xs font-bold active:scale-95 transition">Keluar dari Akun 👋</button>
-            </div>
+            </details>
           </div>
 
         </div>
 
         <!-- Sticky Footer Bar (Visible only on editable subpages) -->
-        <div id="settingsFooterBar" class="hidden px-5 py-3 border-t border-theme flex gap-2 shrink-0 bg-inherit">
+        <div id="settingsFooterBar" class="settings-footer-bar hidden px-5 py-3 flex gap-2 shrink-0">
           <button type="button" onclick="openSettingsPage('home')" class="flex-1 py-2.5 rounded-xl btn-soft text-xs font-bold">← Kembali</button>
           <button type="submit" id="btnSaveSettings" class="flex-1 py-2.5 rounded-xl btn-primary text-xs font-bold disabled:opacity-50">Simpan Perubahan</button>
         </div>
@@ -2144,11 +2152,11 @@
   </div>
 
   <!-- App Modules -->
-  <script src="./js/config.js?v=19.0"></script>
-  <script src="./js/finance.js?v=19.0"></script>
-  <script src="./js/places.js?v=19.0"></script>
-  <script src="./js/memories.js?v=19.0"></script>
-  <script src="./js/extras.js?v=19.0"></script>
-  <script src="./js/app.js?v=19.0"></script>
+  <script src="./js/config.js?v=20.0"></script>
+  <script src="./js/finance.js?v=20.0"></script>
+  <script src="./js/places.js?v=20.0"></script>
+  <script src="./js/memories.js?v=20.0"></script>
+  <script src="./js/extras.js?v=20.0"></script>
+  <script src="./js/app.js?v=20.0"></script>
 </body>
 </html>

@@ -45,7 +45,7 @@
   0% { width: 0%; }
   100% { width: 100%; }
 }
-.startup-bar { animation: loadBar 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.startup-bar { animation: loadBar 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
 @keyframes cardShimmer {
   0% { left: -120%; }

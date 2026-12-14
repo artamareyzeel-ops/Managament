@@ -3237,3 +3237,110 @@ body {
   border-color: transparent;
   box-shadow: 0 4px 10px -4px var(--shadow-accent);
 }
+
+
+/* ================= V20: FULL-SCREEN SETTINGS PAGE, ACCORDIONS & OFFLINE GUARD ================= */
+
+.settings-fullscreen-page {
+  background-color: var(--bg-app);
+  background-image:
+    radial-gradient(circle at 12% 4%, var(--aura-1) 0%, transparent 40%),
+    radial-gradient(circle at 90% 18%, var(--aura-2) 0%, transparent 38%),
+    radial-gradient(var(--dot-color) 1.1px, transparent 1.1px);
+  background-size: 100% 100%, 100% 100%, 18px 18px;
+  animation: settingsPageIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes settingsPageIn {
+  from { opacity: 0; transform: translateX(18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.settings-topbar {
+  background: var(--nav-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.settings-footer-bar {
+  background: var(--nav-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border-color);
+}
+
+.settings-unified-card {
+  background: var(--banner-grad);
+  border: 1px solid var(--border-color);
+  border-radius: 1.5rem;
+  padding: 13px 14px;
+  box-shadow: 0 10px 22px -14px var(--shadow-accent);
+}
+
+.settings-quick-tile {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 1.15rem;
+  padding: 10px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+  transition: transform 0.15s ease, border-color 0.2s ease;
+}
+
+.settings-quick-tile:active {
+  transform: scale(0.94);
+  border-color: var(--accent);
+}
+
+.settings-accordion {
+  background: var(--bg-soft);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1.25rem;
+  overflow: hidden;
+}
+
+.settings-accordion summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  user-select: none;
+}
+
+.settings-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.settings-accordion summary .acc-arrow {
+  transition: transform 0.2s ease;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.settings-accordion[open] summary .acc-arrow {
+  transform: rotate(90deg);
+  color: var(--accent);
+}
+
+.settings-accordion-body {
+  padding: 0 14px 14px;
+  border-top: 1px dashed var(--border-subtle);
+  padding-top: 12px;
+}
+
+.offline-pill-banner {
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  color: var(--text-strong);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}

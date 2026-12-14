@@ -727,6 +727,7 @@ async function submitTransaksi(e) {
   };
 
   try {
+    if (typeof markLocalTableWrite === 'function') { markLocalTableWrite('transaksi'); markLocalTableWrite('targets'); }
     const { error } = await window.sb.from('transaksi').insert(record);
     if (error) throw error;
 
@@ -760,6 +761,7 @@ async function submitTransaksi(e) {
 async function deleteTransaksi(id) {
   if (!confirm('Hapus transaksi ini? Saldo target terkait akan otomatis disesuaikan kembali.')) return;
   try {
+    if (typeof markLocalTableWrite === 'function') { markLocalTableWrite('transaksi'); markLocalTableWrite('targets'); }
     const { error } = await window.sb.from('transaksi').delete().eq('id', id);
     if (error) throw error;
     showToast('Transaksi dihapus');
@@ -819,6 +821,7 @@ async function saveTarget(e) {
 
   try {
     let res;
+    if (typeof markLocalTableWrite === 'function') markLocalTableWrite('targets');
     if (editId) {
       res = await window.sb.from('targets').update(payload).eq('id', editId);
     } else {
@@ -843,6 +846,7 @@ async function deleteTarget(id) {
   const nama = target ? target.nama : 'target ini';
   if (!confirm(`Hapus target "${nama}"?`)) return;
   try {
+    if (typeof markLocalTableWrite === 'function') markLocalTableWrite('targets');
     const { error } = await window.sb.from('targets').delete().eq('id', id);
     if (error) throw error;
     showToast('Target dihapus');

@@ -1,13 +1,62 @@
 // ============================================================================
-// OUR FUTURE v18 — SERVICE WORKER (WEB PUSH & APP ICON BADGE iOS / ANDROID)
+// OUR FUTURE v20 — SERVICE WORKER (WEB PUSH, APP ICON BADGE & STATIC CHIBI CACHE)
 // ============================================================================
 
-self.addEventListener('install', () => {
-  self.skipWaiting();
+const STATIC_CACHE = 'our-future-static-v20';
+const STATIC_ASSETS = [
+  './manifest.json',
+  './assets/chibi/chibi-0.png',
+  './assets/chibi/chibi-1.png',
+  './assets/chibi/chibi-2.png',
+  './assets/chibi/chibi-3.png',
+  './assets/chibi/chibi-4.png',
+  './assets/chibi/chibi-5.png',
+  './assets/chibi/chibi-6.png',
+  './assets/chibi/chibi-7.png',
+  './assets/chibi/chibi-8.png',
+  './assets/chibi/chibi-9.png',
+  './assets/chibi/chibi-male.png',
+  './assets/chibi/chibi-female.png'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(STATIC_CACHE)
+      .then((cache) => cache.addAll(STATIC_ASSETS).catch(() => {}))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== STATIC_CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+// Cache-first khusus aset gambar chibi & manifest agar muat instan 0ms (kode HTML/JS/CSS tetap selalu fresh dari jaringan)
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  try {
+    const url = new URL(req.url);
+    if (url.origin !== self.location.origin) return;
+    if (url.pathname.includes('/assets/chibi/') || url.pathname.endsWith('/manifest.json')) {
+      event.respondWith(
+        caches.match(req).then((cached) => {
+          if (cached) return cached;
+          return fetch(req).then((res) => {
+            if (res && res.ok) {
+              const clone = res.clone();
+              caches.open(STATIC_CACHE).then((c) => c.put(req, clone)).catch(() => {});
+            }
+            return res;
+          });
+        })
+      );
+    }
+  } catch (_) {}
 });
 
 // Terima Web Push saat aplikasi sedang ditutup (background)
@@ -28,7 +77,6 @@ self.addEventListener('push', (event) => {
 
   const tasks = [];
 
-  // 1. Update angka lencana di ikon Layar Utama (iOS 16.4+ PWA & Desktop PWA)
   if (self.navigator && typeof self.navigator.setAppBadge === 'function') {
     if (badgeCount > 0) {
       tasks.push(self.navigator.setAppBadge(badgeCount).catch(() => {}));
@@ -37,7 +85,6 @@ self.addEventListener('push', (event) => {
     }
   }
 
-  // 2. Wajib tampilkan notifikasi visual (aturan Apple Safari iOS & Web Push spec)
   tasks.push(
     self.registration.showNotification(title, {
       body,
