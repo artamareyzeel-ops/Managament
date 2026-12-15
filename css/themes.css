@@ -3532,3 +3532,274 @@ body {
   min-height: 240px;
   position: relative;
 }
+
+
+/* ================= V22: 5 TEMA MUSIM FANTASY ROMANTIS & LUCU ================= */
+
+/* 1. Musim Semi — Fairy Sakura Garden (Terang Pastel Fairycore) */
+[data-theme="spring_fairy"] {
+  --bg-outer: #F7DBE8;
+  --bg-app: #FFF6FA;
+  --dot-color: rgba(236, 72, 153, 0.085);
+  --aura-1: rgba(244, 114, 182, 0.25);
+  --aura-2: rgba(134, 239, 172, 0.22);
+  --bg-card: rgba(255, 255, 255, 0.90);
+  --bg-card-solid: #FFFFFF;
+  --bg-soft: #FFEFF6;
+  --bg-input: #FFF4F9;
+  --bg-badge: #FCE7F3;
+  --sticky-bg: linear-gradient(145deg, #FFFFF6 0%, #FFF1F7 100%);
+  --banner-grad: linear-gradient(145deg, #FFE2EE 0%, #FFF6FA 52%, #ECFCF2 100%);
+  --text-main: #521B38;
+  --text-strong: #831843;
+  --text-muted: #9A637E;
+  --accent: #EC4899;
+  --accent-deep: #BE185D;
+  --accent-soft: #86EFAC;
+  --border-color: #FBCFE8;
+  --border-subtle: rgba(236, 72, 153, 0.24);
+  --hero-grad: linear-gradient(135deg, #BE185D 0%, #EC4899 54%, #F9A8D4 100%);
+  --splash-grad: linear-gradient(180deg, #FFE6F1 0%, #FFF5FA 55%, #EFFDF4 100%);
+  --nav-bg: rgba(255, 255, 255, 0.92);
+  --shadow-accent: rgba(236, 72, 153, 0.32);
+  --polaroid-bg: #FFFFFF;
+  --polaroid-text: #521B38;
+  --tape-color: rgba(244, 114, 182, 0.38);
+  --chart-1: #EC4899;
+  --chart-2: #F472B6;
+  --chart-3: #34D399;
+  --chart-4: #FB7185;
+  --chart-5: #FBBF24;
+  --chart-6: #BE185D;
+}
+
+/* 2. Musim Panas (Terang) — Mermaid Pastel Lagoon */
+[data-theme="summer_mermaid"] {
+  --bg-outer: #CBEFF4;
+  --bg-app: #F1FCFD;
+  --dot-color: rgba(2, 132, 199, 0.085);
+  --aura-1: rgba(56, 189, 248, 0.22);
+  --aura-2: rgba(251, 113, 133, 0.18);
+  --bg-card: rgba(255, 255, 255, 0.90);
+  --bg-card-solid: #FFFFFF;
+  --bg-soft: #E2F6FA;
+  --bg-input: #EAF9FC;
+  --bg-badge: #D5F3F9;
+  --sticky-bg: linear-gradient(145deg, #FFFDF7 0%, #EAFAFD 100%);
+  --banner-grad: linear-gradient(145deg, #D2F4FA 0%, #F2FCFD 52%, #FFEAE6 100%);
+  --text-main: #134054;
+  --text-strong: #0C4A6E;
+  --text-muted: #4D7E92;
+  --accent: #0284C7;
+  --accent-deep: #0369A1;
+  --accent-soft: #FB7185;
+  --border-color: #BAE6FD;
+  --border-subtle: rgba(2, 132, 199, 0.24);
+  --hero-grad: linear-gradient(135deg, #0369A1 0%, #0EA5E9 52%, #FB7185 100%);
+  --splash-grad: linear-gradient(180deg, #D5F5FA 0%, #ECFCFE 55%, #FFF1EE 100%);
+  --nav-bg: rgba(255, 255, 255, 0.92);
+  --shadow-accent: rgba(2, 132, 199, 0.28);
+  --polaroid-bg: #FFFFFF;
+  --polaroid-text: #134054;
+  --tape-color: rgba(251, 113, 133, 0.38);
+  --chart-1: #0284C7;
+  --chart-2: #FB7185;
+  --chart-3: #22D3EE;
+  --chart-4: #38BDF8;
+  --chart-5: #FDA4AF;
+  --chart-6: #818CF8;
+}
+
+/* 3. Musim Panas (Gelap) — Firefly Starlight */
+[data-theme="summer_firefly"] {
+  --bg-outer: #070A15;
+  --bg-app: #10162B;
+  --dot-color: rgba(251, 191, 36, 0.11);
+  --aura-1: rgba(251, 191, 36, 0.18);
+  --aura-2: rgba(244, 114, 182, 0.16);
+  --bg-card: rgba(24, 32, 60, 0.90);
+  --bg-card-solid: #18203C;
+  --bg-soft: #212B4F;
+  --bg-input: #1D2647;
+  --bg-badge: #2B3663;
+  --sticky-bg: linear-gradient(145deg, #1E284B 0%, #28315A 100%);
+  --banner-grad: linear-gradient(150deg, #222B56 0%, #192140 55%, #121830 100%);
+  --text-main: #F5F3FF;
+  --text-strong: #FFFBEB;
+  --text-muted: #A7B3D8;
+  --accent: #FBBF24;
+  --accent-deep: #D97706;
+  --accent-soft: #F472B6;
+  --border-color: #354476;
+  --border-subtle: rgba(251, 191, 36, 0.28);
+  --hero-grad: linear-gradient(135deg, #312E81 0%, #7C3AED 48%, #F59E0B 100%);
+  --splash-grad: linear-gradient(180deg, #161F3E 0%, #202850 55%, #10162B 100%);
+  --nav-bg: rgba(22, 30, 56, 0.93);
+  --shadow-accent: rgba(251, 191, 36, 0.30);
+  --polaroid-bg: #FFFDF8;
+  --polaroid-text: #1E2542;
+  --tape-color: rgba(251, 191, 36, 0.45);
+  --chart-1: #FBBF24;
+  --chart-2: #F472B6;
+  --chart-3: #818CF8;
+  --chart-4: #FDE68A;
+  --chart-5: #C084FC;
+  --chart-6: #38BDF8;
+}
+
+/* 4. Musim Gugur — Honey Maple & Clover (Terang Hangat Cozy) */
+[data-theme="autumn_maple"] {
+  --bg-outer: #F2DDC1;
+  --bg-app: #FFF9F0;
+  --dot-color: rgba(217, 119, 6, 0.095);
+  --aura-1: rgba(249, 115, 22, 0.20);
+  --aura-2: rgba(101, 163, 13, 0.16);
+  --bg-card: rgba(255, 255, 255, 0.90);
+  --bg-card-solid: #FFFFFF;
+  --bg-soft: #FDEFD9;
+  --bg-input: #FEF4E4;
+  --bg-badge: #FDE5C0;
+  --sticky-bg: linear-gradient(145deg, #FFFDF7 0%, #FDF0DC 100%);
+  --banner-grad: linear-gradient(145deg, #FDE4C0 0%, #FFF7EB 54%, #F0F8E2 100%);
+  --text-main: #522814;
+  --text-strong: #7C2D12;
+  --text-muted: #986547;
+  --accent: #D97706;
+  --accent-deep: #B45309;
+  --accent-soft: #65A30D;
+  --border-color: #F5CE9E;
+  --border-subtle: rgba(217, 119, 6, 0.25);
+  --hero-grad: linear-gradient(135deg, #9A3412 0%, #D97706 54%, #F59E0B 100%);
+  --splash-grad: linear-gradient(180deg, #FCE7C8 0%, #FFF5E6 55%, #FFF9F0 100%);
+  --nav-bg: rgba(255, 252, 246, 0.93);
+  --shadow-accent: rgba(217, 119, 6, 0.30);
+  --polaroid-bg: #FFFFFF;
+  --polaroid-text: #522814;
+  --tape-color: rgba(217, 119, 6, 0.36);
+  --chart-1: #D97706;
+  --chart-2: #EA580C;
+  --chart-3: #65A30D;
+  --chart-4: #F59E0B;
+  --chart-5: #FB923C;
+  --chart-6: #B45309;
+}
+
+/* 5. Musim Dingin — Crystal Frost Aurora (Gelap Biru Es & Aurora) */
+[data-theme="winter_aurora"] {
+  --bg-outer: #050B14;
+  --bg-app: #0B172A;
+  --dot-color: rgba(125, 211, 252, 0.11);
+  --aura-1: rgba(56, 189, 248, 0.21);
+  --aura-2: rgba(192, 132, 252, 0.18);
+  --bg-card: rgba(19, 35, 61, 0.89);
+  --bg-card-solid: #13233D;
+  --bg-soft: #1A2F50;
+  --bg-input: #172A47;
+  --bg-badge: #213B63;
+  --sticky-bg: linear-gradient(145deg, #172B4A 0%, #20365B 100%);
+  --banner-grad: linear-gradient(150deg, #163358 0%, #152849 52%, #1D1F46 100%);
+  --text-main: #E6F4FF;
+  --text-strong: #F5FAFF;
+  --text-muted: #98BBD9;
+  --accent: #38BDF8;
+  --accent-deep: #0284C7;
+  --accent-soft: #C084FC;
+  --border-color: #2B4B78;
+  --border-subtle: rgba(56, 189, 248, 0.28);
+  --hero-grad: linear-gradient(135deg, #0369A1 0%, #0EA5E9 48%, #A855F7 100%);
+  --splash-grad: linear-gradient(180deg, #0F223D 0%, #172E52 55%, #0B172A 100%);
+  --nav-bg: rgba(17, 32, 56, 0.93);
+  --shadow-accent: rgba(56, 189, 248, 0.30);
+  --polaroid-bg: #F7FCFF;
+  --polaroid-text: #122947;
+  --tape-color: rgba(125, 211, 252, 0.44);
+  --chart-1: #38BDF8;
+  --chart-2: #C084FC;
+  --chart-3: #7DD3FC;
+  --chart-4: #34D399;
+  --chart-5: #A78BFA;
+  --chart-6: #F472B6;
+}
+
+/* Couple Dream Vault Card Variants for 5 Seasonal Fantasy Themes */
+[data-theme="spring_fairy"] .couple-vault-card {
+  background:
+    radial-gradient(circle at 85% 18%, rgba(167, 243, 208, 0.30) 0%, transparent 48%),
+    linear-gradient(135deg, #4A1533 0%, #9D174D 48%, #EC4899 100%);
+}
+[data-theme="summer_mermaid"] .couple-vault-card {
+  background:
+    radial-gradient(circle at 85% 18%, rgba(253, 164, 175, 0.34) 0%, transparent 48%),
+    linear-gradient(135deg, #0C3B5E 0%, #0284C7 50%, #22B8CF 100%);
+}
+[data-theme="summer_firefly"] .couple-vault-card {
+  background:
+    radial-gradient(circle at 85% 18%, rgba(253, 224, 71, 0.30) 0%, transparent 48%),
+    linear-gradient(135deg, #15193B 0%, #3B2F7F 52%, #B45309 100%);
+}
+[data-theme="autumn_maple"] .couple-vault-card {
+  background:
+    radial-gradient(circle at 85% 18%, rgba(254, 215, 170, 0.30) 0%, transparent 48%),
+    linear-gradient(135deg, #431A08 0%, #9A3412 50%, #D97706 100%);
+}
+[data-theme="winter_aurora"] .couple-vault-card {
+  background:
+    radial-gradient(circle at 85% 18%, rgba(192, 132, 252, 0.30) 0%, transparent 48%),
+    linear-gradient(135deg, #09192F 0%, #075985 50%, #6D28D9 100%);
+}
+
+/* Ornamen Angin Pojok Kanan Atas (100% Tembus Sentuhan & Super Ringan) */
+.season-corner-decor {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 172px;
+  height: 172px;
+  pointer-events: none;
+  user-select: none;
+  z-index: 2;
+  transform-origin: top right;
+  animation: cornerWindSway 5.8s ease-in-out infinite;
+  will-change: transform;
+  opacity: 0.88;
+}
+
+.season-corner-decor svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+/* Tray Pilihan Gestur Saling Balas (Peluk, Cium Jauh, Kangen, Semangat) */
+.gesture-tray-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 8px;
+  border-radius: 1.15rem;
+  background: var(--bg-soft);
+  border: 1.5px dashed var(--border-color);
+  animation: popIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.gesture-choice-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 13px;
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border-subtle);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-strong);
+  text-align: left;
+  transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.gesture-choice-btn:active {
+  transform: scale(0.94);
+  border-color: var(--accent);
+  background: var(--bg-badge);
+}
