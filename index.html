@@ -20,8 +20,8 @@
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <link rel="stylesheet" href="./css/themes.css?v=20.0">
-  <link rel="stylesheet" href="./css/animations.css?v=20.0">
+  <link rel="stylesheet" href="./css/themes.css?v=21.0">
+  <link rel="stylesheet" href="./css/animations.css?v=21.0">
 </head>
 <body class="min-h-screen flex justify-center">
 
@@ -627,8 +627,13 @@
           <button id="filterPlace_visited" onclick="setPlaceStatusFilter('visited')" class="pill-tab py-2 rounded-xl text-[11px] font-bold">🛂 Sudah Pergi</button>
         </div>
 
-        <!-- 4. Horizontal Aesthetic Category Chips -->
+        <!-- 4. Horizontal Aesthetic Category Chips + Date Sort Selector (v21) -->
         <div id="placeCategoryChips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+        <div class="flex items-center justify-between gap-2 px-1">
+          <span class="text-[10.5px] font-bold text-muted">Urutan jadwal kencan:</span>
+          <button type="button" id="btnPlaceSortMode" onclick="cyclePlaceSortMode()" class="text-[10.5px] font-bold theme-badge px-3 py-1 rounded-full active:scale-95 transition">📅 Tanggal Terdekat</button>
+        </div>
 
         <!-- 5. Boarding Pass Destination Cards -->
         <div id="placesList" class="space-y-3.5"></div>
@@ -964,6 +969,54 @@
           <div id="placeStarButtons" class="flex justify-center gap-1.5"></div>
         </div>
 
+        <!-- v21: Outfit Couple, Dresscode & Barang Bawaan -->
+        <details id="placeOutfitAccordion" class="settings-accordion">
+          <summary>
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-sm">👗</span>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-strong leading-tight">Outfit Couple &amp; Barang Bawaan</p>
+                <p class="text-[9.5px] text-muted truncate">Tema warna dresscode, outfit berdua, foto inspo &amp; pengingat</p>
+              </div>
+            </div>
+            <span class="acc-arrow">›</span>
+          </summary>
+          <div class="settings-accordion-body space-y-2.5">
+            <div>
+              <label class="text-[10px] text-muted font-semibold block mb-1">🎨 Tema Warna / Dresscode</label>
+              <div id="placeDresscodeChips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="text-[10px] text-muted font-semibold block">🧸 Rencana Outfit Masing-Masing</label>
+              <div class="flex items-center gap-2">
+                <div class="partner-chibi-avatar w-7 h-7 shrink-0"><img id="placeOutfitAvatar1" src="./assets/chibi/chibi-male.png" alt="Partner 1"></div>
+                <input type="text" id="placeOutfit1" maxlength="80" placeholder="Outfit Nama 1..." class="theme-input flex-1 p-2 rounded-xl text-xs">
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="partner-chibi-avatar w-7 h-7 shrink-0"><img id="placeOutfitAvatar2" src="./assets/chibi/chibi-female.png" alt="Partner 2"></div>
+                <input type="text" id="placeOutfit2" maxlength="80" placeholder="Outfit Nama 2..." class="theme-input flex-1 p-2 rounded-xl text-xs">
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-[10px] text-muted font-semibold">📸 Inspirasi Foto Outfit (Opsional)</label>
+                <button type="button" id="btnRemovePlaceOutfitPhoto" onclick="removePlaceOutfitPhoto()" class="hidden text-[9.5px] font-bold text-rose-500 underline">Hapus Foto</button>
+              </div>
+              <input type="file" id="placeOutfitPhotoInput" accept="image/*" class="hidden" onchange="handlePlaceOutfitPhotoChange(event)">
+              <div id="placeOutfitPhotoPreview" onclick="document.getElementById('placeOutfitPhotoInput').click()" class="theme-card h-24 rounded-xl flex items-center justify-center cursor-pointer overflow-hidden border border-dashed border-theme">
+                <span class="text-[10.5px] text-muted">👗 + Foto inspirasi outfit (opsional)</span>
+              </div>
+            </div>
+
+            <div>
+              <label class="text-[10px] text-muted font-semibold block mb-1">🎒 Pengingat Barang Bawaan (1 Ketuk)</label>
+              <div id="placeBringItemChips" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+        </details>
+
         <textarea id="placeCatatan" rows="2" placeholder="Catatan / menu favorit / kesan..." class="theme-input w-full p-2.5 rounded-xl text-xs"></textarea>
 
         <div class="flex gap-2 pt-1">
@@ -1232,7 +1285,7 @@
             <button type="button" id="settingsBackBtn" onclick="handleSettingsTopBack()" class="w-9 h-9 rounded-full theme-soft text-base font-bold text-strong flex items-center justify-center active:scale-90 transition shrink-0" title="Kembali">←</button>
             <h3 id="settingsHeaderTitle" class="font-bold text-base text-strong truncate">Pengaturan</h3>
           </div>
-          <span id="settingsHeaderVerPill" class="text-[10px] font-bold theme-badge px-2.5 py-1 rounded-full shrink-0">Our Future v20</span>
+          <span id="settingsHeaderVerPill" class="text-[10px] font-bold theme-badge px-2.5 py-1 rounded-full shrink-0">Our Future v21</span>
         </div>
 
         <!-- Scrollable Full-Screen Body -->
@@ -1357,7 +1410,7 @@
               </button>
             </div>
 
-            <p class="text-center text-[10px] text-muted pt-1">Our Future v20 • Ruang Privat Berdua ♥</p>
+            <p class="text-center text-[10px] text-muted pt-1">Our Future v21 • Ruang Privat Berdua ♥</p>
           </div>
 
           <!-- ========== SUBPAGE 1: PROFIL & HARI SPESIAL ========== -->
@@ -1625,6 +1678,21 @@
 
           <!-- ========== SUBPAGE 4: NOTIFIKASI PUSH & EMAIL (UTAMA BERSIH + TEKNIS DILIPAT) ========== -->
           <div id="settingsView_email" class="settings-subpage hidden space-y-3">
+
+            <!-- v21: Nada Khas di Dalam Aplikasi (Web Audio 0 KB) -->
+            <div class="theme-soft p-3.5 rounded-2xl space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-xs font-bold text-strong">🎶 Nada Khas di Dalam Aplikasi</p>
+                <button type="button" onclick="previewSelectedSoundTheme()" class="text-[10px] font-bold text-accent bg-white/80 px-2.5 py-0.5 rounded-full border border-theme active:scale-95 transition">🔊 Tes Nada</button>
+              </div>
+              <select id="setSoundTheme" onchange="setSoundTheme(this.value, true)" class="theme-input w-full p-2.5 rounded-xl text-xs font-semibold">
+                <option value="musicbox">🎶 Kotak Musik Romantis (Rekomendasi)</option>
+                <option value="crystal">🔔 Lonceng Kristal Lembut</option>
+                <option value="cute">🧸 Pop Chibi Lucu</option>
+                <option value="off">🔇 Senyap (Tanpa Suara)</option>
+              </select>
+              <p class="text-[9.5px] text-muted leading-snug">Berbunyi otomatis saat ada kabar/peluk baru masuk, reaksi wishlist, menabung, &amp; buka kapsul waktu (0 KB kuota).</p>
+            </div>
 
             <!-- Panel Utama: Push & Status Perangkat per Chibi -->
             <div class="theme-soft p-3.5 rounded-2xl space-y-2.5">
@@ -2043,10 +2111,13 @@
         </div>
         <p id="simDailySplitDesc" class="text-[10px] text-center text-muted -mt-1"></p>
 
-        <!-- Actions -->
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <button type="button" onclick="shareSimulatorWA()" class="btn-soft py-2.5 rounded-2xl text-xs font-bold">💬 Bagikan WA</button>
-          <button type="button" onclick="goDepositFromSimulator()" class="btn-primary py-2.5 rounded-2xl text-xs font-bold">💖 Nabung Sekarang</button>
+        <!-- Actions (v21: Kirim Kartu Gambar Lucu ke WA + Teks + Nabung) -->
+        <div class="space-y-2 pt-1">
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="shareSimulatorImageWA()" class="btn-primary py-2.5 rounded-2xl text-xs font-bold">📸 Gambar WA</button>
+            <button type="button" onclick="goDepositFromSimulator()" class="btn-soft py-2.5 rounded-2xl text-xs font-bold">💖 Nabung Sekarang</button>
+          </div>
+          <button type="button" onclick="shareSimulatorWA()" class="w-full py-2 rounded-xl theme-soft text-[11px] font-bold text-muted active:scale-95 transition">💬 Kirim Teks Biasa ke WhatsApp</button>
         </div>
       </div>
     </div>
@@ -2122,6 +2193,52 @@
       </div>
     </div>
 
+    <!-- ================= MODAL PRATINJAU KARTU GAMBAR WA (SIMULASI & UNDANGAN KENCAN v21) ================= -->
+    <div id="shareCardPreviewModal" onclick="if(event.target===this) closeShareCardPreviewModal()" class="fixed inset-0 z-[72] bg-black/65 backdrop-blur-md hidden items-center justify-center p-4">
+      <div class="modal-box theme-card-solid w-full max-w-sm max-h-[92vh] overflow-y-auto rounded-[2rem] p-4 shadow-2xl space-y-3">
+        <div class="flex items-center justify-between gap-2 border-b border-theme pb-2.5">
+          <div>
+            <h3 id="shareCardModalTitle" class="font-serif-romantic text-base font-bold text-strong">📸 Kartu Gambar WhatsApp</h3>
+            <p class="text-[10px] text-muted">100% dirakit di HP • 0 byte kuota Supabase</p>
+          </div>
+          <button type="button" onclick="closeShareCardPreviewModal()" class="text-muted text-lg font-bold px-1">✕</button>
+        </div>
+
+        <!-- Pilihan Nuansa Kartu -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 theme-soft rounded-2xl">
+          <button type="button" id="btnShareCardMode_pastel" onclick="setShareCardColorMode('pastel')" class="pill-tab active py-1.5 rounded-xl text-[10.5px] font-bold">🌸 Pastel Cute</button>
+          <button type="button" id="btnShareCardMode_theme" onclick="setShareCardColorMode('theme')" class="pill-tab py-1.5 rounded-xl text-[10.5px] font-bold">✨ Sesuai Tema</button>
+        </div>
+
+        <!-- Live HD Canvas Preview -->
+        <div class="share-card-stage">
+          <canvas id="shareCardCanvas" class="max-h-[52vh] max-w-full w-auto h-auto rounded-2xl shadow-lg"></canvas>
+          <div id="shareCardLoading" class="hidden absolute inset-0 bg-black/25 backdrop-blur-[2px] rounded-[1.4rem] flex items-center justify-center">
+            <span class="bg-white text-[#831843] text-xs font-bold px-3.5 py-1.5 rounded-full shadow">✨ Merakit kartu lucu...</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 pt-0.5">
+          <button type="button" onclick="downloadReadyCardPNG(false)" class="btn-soft py-2.5 rounded-2xl text-xs font-bold">📥 Simpan</button>
+          <button type="button" id="btnSendShareCardWA" onclick="sendReadyCardToWA()" class="col-span-2 py-2.5 rounded-2xl bg-[#25D366] text-white text-xs font-bold shadow-md active:scale-95 transition disabled:opacity-50">💬 Kirim Gambar ke WA</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= MODAL ZOOM INSPIRASI FOTO OUTFIT (v21) ================= -->
+    <div id="outfitZoomModal" onclick="if(event.target===this) closeOutfitPhotoZoom()" class="fixed inset-0 z-[70] bg-black/75 backdrop-blur-md hidden items-center justify-center p-4">
+      <div class="modal-box theme-card-solid w-full max-w-sm rounded-[2rem] p-4 shadow-2xl space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 id="outfitZoomTitle" class="font-serif-romantic text-base font-bold text-strong truncate">👗 Inspirasi Outfit</h3>
+          <button type="button" onclick="closeOutfitPhotoZoom()" class="text-muted text-lg font-bold px-1">✕</button>
+        </div>
+        <div class="rounded-2xl overflow-hidden bg-black/10 max-h-[62vh] flex items-center justify-center">
+          <img id="outfitZoomImg" src="" class="w-full h-full object-contain max-h-[62vh]" alt="Outfit Inspo">
+        </div>
+        <p id="outfitZoomSub" class="text-[11px] text-muted text-center leading-relaxed"></p>
+      </div>
+    </div>
+
     <!-- ================= MODAL PILIH IDENTITAS LOGIN + CHIBI PRIA/WANITA (v19) ================= -->
     <div id="identityPickerModal" onclick="if(event.target===this && !identityPickerAutoMode) closeIdentityPickerModal(false)" class="fixed inset-0 z-[75] bg-black/65 backdrop-blur-md hidden items-center justify-center p-4">
       <div class="modal-box theme-card-solid w-full max-w-sm rounded-[2rem] p-5 shadow-2xl space-y-4">
@@ -2152,11 +2269,11 @@
   </div>
 
   <!-- App Modules -->
-  <script src="./js/config.js?v=20.0"></script>
-  <script src="./js/finance.js?v=20.0"></script>
-  <script src="./js/places.js?v=20.0"></script>
-  <script src="./js/memories.js?v=20.0"></script>
-  <script src="./js/extras.js?v=20.0"></script>
-  <script src="./js/app.js?v=20.0"></script>
+  <script src="./js/config.js?v=21.0"></script>
+  <script src="./js/finance.js?v=21.0"></script>
+  <script src="./js/places.js?v=21.0"></script>
+  <script src="./js/memories.js?v=21.0"></script>
+  <script src="./js/extras.js?v=21.0"></script>
+  <script src="./js/app.js?v=21.0"></script>
 </body>
 </html>
