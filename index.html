@@ -20,8 +20,8 @@
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <link rel="stylesheet" href="./css/themes.css?v=22.0">
-  <link rel="stylesheet" href="./css/animations.css?v=22.0">
+  <link rel="stylesheet" href="./css/themes.css?v=23.0">
+  <link rel="stylesheet" href="./css/animations.css?v=23.0">
 </head>
 <body class="min-h-screen flex justify-center">
 
@@ -190,10 +190,9 @@
         <!-- 1. Couple Sanctuary: Hero Banner + Unified Love Note & Living Chibi -->
         <div class="space-y-3">
           <div class="couple-hero-banner rounded-[2rem] px-5 py-4 text-center space-y-2.5">
-            <span class="absolute top-3 left-5 text-base opacity-70 animate-twinkle">✨</span>
-            <span class="absolute top-6 right-6 text-sm opacity-75 animate-twinkle" style="animation-delay: 1s;">🌸</span>
-            <span class="absolute bottom-3 left-7 text-xs opacity-60 animate-float">💕</span>
-            <span class="absolute bottom-4 right-7 text-xs opacity-65 animate-float" style="animation-delay: -1.5s;">✨</span>
+            <span id="heroSparkle1" class="absolute top-3 left-5 text-base opacity-70 animate-twinkle pointer-events-none">✨</span>
+            <span id="heroSparkle2" class="absolute bottom-3 left-7 text-xs opacity-60 animate-float pointer-events-none">💕</span>
+            <span id="heroSparkle3" class="absolute bottom-3.5 right-6 text-xs opacity-60 animate-twinkle pointer-events-none" style="animation-delay: 1.1s;">✨</span>
 
             <p id="heroGreeting" class="text-[11px] font-bold tracking-wide text-accent relative z-10">☀️ Selamat Pagi, ruang kita ✨</p>
 
@@ -1285,7 +1284,7 @@
         <div class="flex justify-between items-center border-b border-theme pb-3">
           <div>
             <h3 class="font-serif-romantic text-base font-bold text-strong">🎨 Pilih Tema Ruangmu</h3>
-            <p class="text-[10px] text-muted">5 tema musim fantasy berangin &amp; 8 tema klasik</p>
+            <p class="text-[10px] text-muted">13 tema hidup • Hiasan kotak 3 lapis bergerak sesuai tema</p>
           </div>
           <button type="button" onclick="closeThemeModal()" class="text-muted text-lg font-bold px-1">✕</button>
         </div>
@@ -1310,7 +1309,7 @@
             <button type="button" id="settingsBackBtn" onclick="handleSettingsTopBack()" class="w-9 h-9 rounded-full theme-soft text-base font-bold text-strong flex items-center justify-center active:scale-90 transition shrink-0" title="Kembali">←</button>
             <h3 id="settingsHeaderTitle" class="font-bold text-base text-strong truncate">Pengaturan</h3>
           </div>
-          <span id="settingsHeaderVerPill" class="text-[10px] font-bold theme-badge px-2.5 py-1 rounded-full shrink-0">Our Future v22</span>
+          <span id="settingsHeaderVerPill" class="text-[10px] font-bold theme-badge px-2.5 py-1 rounded-full shrink-0">Our Future v23</span>
         </div>
 
         <!-- Scrollable Full-Screen Body -->
@@ -1435,7 +1434,7 @@
               </button>
             </div>
 
-            <p class="text-center text-[10px] text-muted pt-1">Our Future v22 • Ruang Privat Berdua ♥</p>
+            <p class="text-center text-[10px] text-muted pt-1">Our Future v23 • Ruang Privat Berdua ♥</p>
           </div>
 
           <!-- ========== SUBPAGE 1: PROFIL & HARI SPESIAL ========== -->
@@ -2294,11 +2293,11 @@
   </div>
 
   <!-- App Modules -->
-  <script src="./js/config.js?v=22.0"></script>
-  <script src="./js/finance.js?v=22.0"></script>
-  <script src="./js/places.js?v=22.0"></script>
-  <script src="./js/memories.js?v=22.0"></script>
-  <script src="./js/extras.js?v=22.0"></script>
-  <script src="./js/app.js?v=22.0"></script>
+  <script src="./js/config.js?v=23.0"></script>
+  <script src="./js/finance.js?v=23.0"></script>
+  <script src="./js/places.js?v=23.0"></script>
+  <script src="./js/memories.js?v=23.0"></script>
+  <script src="./js/extras.js?v=23.0"></script>
+  <script src="./js/app.js?v=23.0"></script>
 </body>
 </html>
