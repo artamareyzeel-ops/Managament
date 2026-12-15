@@ -59,7 +59,149 @@ function dismissStartupScreen() {
   setTimeout(() => { startup.style.display = 'none'; }, 380);
 }
 
-// ================= AMBIENT FLOATING PARTICLES =================
+// ================= SEASONAL FANTASY TOP-RIGHT WIND ORNAMENT & PARTICLES (v22) =================
+
+const SEASON_CORNER_SVGS = {
+  // 1. Musim Semi: Ranting bunga sakura & kuncup daun peri bergoyang lembut
+  spring_fairy: `
+    <svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M184 6 C148 22, 118 44, 82 78 C64 95, 48 104, 28 112" stroke="#9D5C63" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M136 32 C142 56, 152 78, 168 98" stroke="#9D5C63" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M104 58 C88 54, 72 48, 56 36" stroke="#9D5C63" stroke-width="2.2" stroke-linecap="round"/>
+      <ellipse cx="116" cy="36" rx="8" ry="4.2" transform="rotate(-28 116 36)" fill="#86EFAC" opacity="0.88"/>
+      <ellipse cx="76" cy="70" rx="8.5" ry="4.2" transform="rotate(24 76 70)" fill="#86EFAC" opacity="0.88"/>
+      <ellipse cx="148" cy="76" rx="7.5" ry="3.8" transform="rotate(48 148 76)" fill="#A7F3D0" opacity="0.88"/>
+      <g transform="translate(142 26)">
+        <circle cx="0" cy="-9" r="7.5" fill="#FBCFE8"/><circle cx="8.5" cy="-2.8" r="7.5" fill="#F9A8D4"/>
+        <circle cx="5.2" cy="7.2" r="7.5" fill="#FBCFE8"/><circle cx="-5.2" cy="7.2" r="7.5" fill="#F9A8D4"/>
+        <circle cx="-8.5" cy="-2.8" r="7.5" fill="#FBCFE8"/><circle cx="0" cy="0" r="4.2" fill="#FDE047"/>
+      </g>
+      <g transform="translate(96 60) scale(0.88)">
+        <circle cx="0" cy="-9" r="7.5" fill="#F9A8D4"/><circle cx="8.5" cy="-2.8" r="7.5" fill="#FBCFE8"/>
+        <circle cx="5.2" cy="7.2" r="7.5" fill="#F472B6"/><circle cx="-5.2" cy="7.2" r="7.5" fill="#FBCFE8"/>
+        <circle cx="-8.5" cy="-2.8" r="7.5" fill="#F9A8D4"/><circle cx="0" cy="0" r="4.2" fill="#FEF08A"/>
+      </g>
+      <g transform="translate(56 36) scale(0.68)">
+        <circle cx="0" cy="-9" r="7.5" fill="#FBCFE8"/><circle cx="8.5" cy="-2.8" r="7.5" fill="#F9A8D4"/>
+        <circle cx="5.2" cy="7.2" r="7.5" fill="#FBCFE8"/><circle cx="-5.2" cy="7.2" r="7.5" fill="#F9A8D4"/>
+        <circle cx="-8.5" cy="-2.8" r="7.5" fill="#FBCFE8"/><circle cx="0" cy="0" r="4" fill="#FDE047"/>
+      </g>
+      <g transform="translate(162 94) scale(0.72)">
+        <circle cx="0" cy="-9" r="7.5" fill="#F9A8D4"/><circle cx="8.5" cy="-2.8" r="7.5" fill="#FBCFE8"/>
+        <circle cx="5.2" cy="7.2" r="7.5" fill="#F9A8D4"/><circle cx="-5.2" cy="7.2" r="7.5" fill="#FBCFE8"/>
+        <circle cx="-8.5" cy="-2.8" r="7.5" fill="#F472B6"/><circle cx="0" cy="0" r="4" fill="#FDE047"/>
+      </g>
+      <ellipse cx="40" cy="104" rx="6" ry="3.4" transform="rotate(-35 40 104)" fill="#F472B6" opacity="0.85"/>
+    </svg>`,
+
+  // 2. Musim Panas Terang: Untaian mutiara, bintang laut coral & kerang pastel
+  summer_mermaid: `
+    <svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M88 0 Q116 54 180 78" stroke="#BAE6FD" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>
+      <circle cx="96" cy="14" r="4" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="1.2"/>
+      <circle cx="109" cy="30" r="4.5" fill="#FFF1F2" stroke="#FDA4AF" stroke-width="1.2"/>
+      <circle cx="126" cy="46" r="4.5" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="1.2"/>
+      <circle cx="146" cy="60" r="4.2" fill="#FFF1F2" stroke="#FDA4AF" stroke-width="1.2"/>
+      <circle cx="166" cy="71" r="4" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="1.2"/>
+      <path d="M156 58 C148 82, 160 100, 150 124" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+      <path d="M168 64 C162 88, 174 106, 164 132" stroke="#FB7185" stroke-width="2.6" stroke-linecap="round" opacity="0.6"/>
+      <g transform="translate(146 34) rotate(14)">
+        <polygon points="0,-22 6,-7 22,-6 10,4 14,20 0,11 -14,20 -10,4 -22,-6 -6,-7" fill="#FDA4AF" stroke="#FB7185" stroke-width="1.8" stroke-linejoin="round"/>
+        <circle cx="0" cy="1" r="3.2" fill="#FFF1F2"/>
+      </g>
+      <g transform="translate(110 18) rotate(-18)">
+        <path d="M-14 8 C-16 -8, 16 -8, 14 8 L6 14 L-6 14 Z" fill="#BAE6FD" stroke="#38BDF8" stroke-width="1.6"/>
+        <line x1="0" y1="-4" x2="0" y2="13" stroke="#38BDF8" stroke-width="1.2"/>
+        <line x1="-7" y1="-1" x2="-3" y2="13" stroke="#38BDF8" stroke-width="1.2"/>
+        <line x1="7" y1="-1" x2="3" y2="13" stroke="#38BDF8" stroke-width="1.2"/>
+      </g>
+      <circle cx="76" cy="34" r="7" fill="#E0F2FE" fill-opacity="0.55" stroke="#7DD3FC" stroke-width="1.3"/>
+      <circle cx="136" cy="86" r="5.5" fill="#FFE4E6" fill-opacity="0.55" stroke="#FDA4AF" stroke-width="1.2"/>
+    </svg>`,
+
+  // 3. Musim Panas Gelap: Bulan sabit emas + lentera bintang gantung & kunang-kunang
+  summer_firefly: `
+    <svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M76 0 Q124 38 180 26" stroke="#FDE68A" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="3 4"/>
+      <line x1="102" y1="16" x2="102" y2="62" stroke="#FDE68A" stroke-opacity="0.55" stroke-width="1.4"/>
+      <line x1="132" y1="26" x2="132" y2="88" stroke="#F9A8D4" stroke-opacity="0.55" stroke-width="1.4"/>
+      <g transform="translate(152 34)">
+        <path d="M10 -24 A24 24 0 1 0 24 16 A18 18 0 1 1 10 -24 Z" fill="#FDE047" opacity="0.92"/>
+      </g>
+      <polygon points="102,54 105,61 112,62 107,67 108,74 102,70 96,74 97,67 92,62 99,61" fill="#FBBF24"/>
+      <polygon points="132,80 135,86 141,87 136.5,91.5 138,98 132,94.5 126,98 127.5,91.5 123,87 129,86" fill="#F9A8D4"/>
+      <circle cx="78" cy="44" r="3.2" fill="#FEF08A"/>
+      <circle cx="78" cy="44" r="7" fill="#FBBF24" opacity="0.28"/>
+      <circle cx="154" cy="96" r="2.8" fill="#FEF08A"/>
+      <circle cx="154" cy="96" r="6.5" fill="#FBBF24" opacity="0.26"/>
+    </svg>`,
+
+  // 4. Musim Gugur: Ranting daun maple hangat & daun semanggi (clover) dihembus angin
+  autumn_maple: `
+    <svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M184 8 C150 24, 122 46, 86 76 C68 92, 50 100, 34 106" stroke="#78350F" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M140 32 C146 56, 154 78, 170 100" stroke="#78350F" stroke-width="2.3" stroke-linecap="round"/>
+      <g transform="translate(144 30) rotate(18)">
+        <path d="M0 -16 L4 -6 L15 -9 L9 1 L17 7 L6 9 L8 18 L0 12 L-8 18 L-6 9 L-17 7 L-9 1 L-15 -9 L-4 -6 Z" fill="#EA580C" stroke="#9A3412" stroke-width="1.2"/>
+      </g>
+      <g transform="translate(96 64) rotate(-22) scale(0.86)">
+        <path d="M0 -16 L4 -6 L15 -9 L9 1 L17 7 L6 9 L8 18 L0 12 L-8 18 L-6 9 L-17 7 L-9 1 L-15 -9 L-4 -6 Z" fill="#F59E0B" stroke="#B45309" stroke-width="1.2"/>
+      </g>
+      <g transform="translate(116 32) rotate(-12)">
+        <circle cx="0" cy="-5.5" r="5.2" fill="#84CC16"/><circle cx="5.5" cy="0" r="5.2" fill="#65A30D"/>
+        <circle cx="0" cy="5.5" r="5.2" fill="#84CC16"/><circle cx="-5.5" cy="0" r="5.2" fill="#65A30D"/>
+        <circle cx="0" cy="0" r="2.2" fill="#ECFCCB"/>
+      </g>
+      <g transform="translate(160 84) rotate(25) scale(0.85)">
+        <circle cx="0" cy="-5.5" r="5.2" fill="#84CC16"/><circle cx="5.5" cy="0" r="5.2" fill="#65A30D"/>
+        <circle cx="0" cy="5.5" r="5.2" fill="#84CC16"/><circle cx="-5.5" cy="0" r="5.2" fill="#65A30D"/>
+      </g>
+      <g transform="translate(60 88) rotate(-35) scale(0.76)">
+        <circle cx="0" cy="-5.5" r="5.2" fill="#A3E635"/><circle cx="5.5" cy="0" r="5.2" fill="#84CC16"/>
+        <circle cx="0" cy="5.5" r="5.2" fill="#A3E635"/><circle cx="-5.5" cy="0" r="5.2" fill="#84CC16"/>
+      </g>
+    </svg>`,
+
+  // 5. Musim Dingin: Pita cahaya aurora, ranting pinus bersalju & kristal es gantung
+  winter_aurora: `
+    <svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M54 8 C96 28, 134 10, 178 46" stroke="#A855F7" stroke-opacity="0.34" stroke-width="14" stroke-linecap="round"/>
+      <path d="M68 18 C108 36, 140 22, 178 58" stroke="#38BDF8" stroke-opacity="0.32" stroke-width="9" stroke-linecap="round"/>
+      <path d="M184 6 C148 20, 120 36, 86 56" stroke="#E0F2FE" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M150 22 L132 12 M150 22 L138 38 M126 34 L108 26 M126 34 L114 50 M104 46 L88 40" stroke="#BAE6FD" stroke-width="2.4" stroke-linecap="round"/>
+      <line x1="118" y1="38" x2="118" y2="78" stroke="#BAE6FD" stroke-opacity="0.6" stroke-width="1.3"/>
+      <line x1="154" y1="22" x2="154" y2="92" stroke="#E9D5FF" stroke-opacity="0.6" stroke-width="1.3"/>
+      <g transform="translate(118 84)" stroke="#E0F2FE" stroke-width="1.8" stroke-linecap="round">
+        <line x1="-9" y1="0" x2="9" y2="0"/><line x1="0" y1="-9" x2="0" y2="9"/>
+        <line x1="-6.5" y1="-6.5" x2="6.5" y2="6.5"/><line x1="-6.5" y1="6.5" x2="6.5" y2="-6.5"/>
+      </g>
+      <polygon points="154,88 161,100 154,112 147,100" fill="#7DD3FC" fill-opacity="0.78" stroke="#E0F2FE" stroke-width="1.4"/>
+      <circle cx="84" cy="70" r="2.6" fill="#FFFFFF" opacity="0.85"/>
+      <circle cx="138" cy="64" r="2.2" fill="#BAE6FD" opacity="0.85"/>
+    </svg>`
+};
+
+let lastRenderedCornerTheme = '';
+
+function renderSeasonCornerDecor(themeId) {
+  const box = document.getElementById('seasonCornerDecor');
+  if (!box) return;
+  const showAmbient = window.state?.settings?.ShowAmbient !== 'false';
+  const svgHtml = SEASON_CORNER_SVGS[themeId] || '';
+
+  if (!svgHtml || !showAmbient) {
+    box.classList.add('hidden');
+    box.innerHTML = '';
+    lastRenderedCornerTheme = '';
+    return;
+  }
+
+  box.classList.remove('hidden');
+  if (lastRenderedCornerTheme !== themeId) {
+    box.innerHTML = svgHtml;
+    lastRenderedCornerTheme = themeId;
+  }
+}
 
 function initAmbientParticles(themeId) {
   const container = document.getElementById('ambientBg');
@@ -70,13 +212,75 @@ function initAmbientParticles(themeId) {
 
   const themeObj = window.THEMES.find(t => t.id === themeId) || window.THEMES[0];
   const icons = themeObj.particles;
+  const physics = themeObj.physics || 'classic';
 
-  for (let i = 0; i < 12; i++) {
+  if (physics === 'breeze_petals' || physics === 'breeze_autumn') {
+    // 8 partikel ringan bertiup miring dari pojok kanan atas seperti dihembus angin
+    for (let i = 0; i < 8; i++) {
+      const el = document.createElement('span');
+      el.className = 'ambient-wind-leaf';
+      el.innerText = icons[i % icons.length];
+      el.style.top = (-4 + (i * 5) % 34) + '%';
+      el.style.right = (-4 + (i * 9) % 46) + '%';
+      el.style.fontSize = (12 + (i % 4) * 3) + 'px';
+      el.style.animationDuration = (7.5 + (i % 4) * 2.1) + 's';
+      el.style.animationDelay = (-i * 1.35) + 's';
+      container.appendChild(el);
+    }
+    return;
+  }
+
+  if (physics === 'mermaid_bubbles') {
+    for (let i = 0; i < 8; i++) {
+      const el = document.createElement('span');
+      el.className = 'ambient-mermaid-bubble';
+      el.innerText = icons[i % icons.length];
+      el.style.top = (2 + (i * 7) % 44) + '%';
+      el.style.right = (2 + (i * 11) % 62) + '%';
+      el.style.fontSize = (12 + (i % 3) * 4) + 'px';
+      el.style.animationDuration = (8 + (i % 4) * 2.2) + 's';
+      el.style.animationDelay = (-i * 1.4) + 's';
+      container.appendChild(el);
+    }
+    return;
+  }
+
+  if (physics === 'firefly_glow') {
+    for (let i = 0; i < 8; i++) {
+      const el = document.createElement('span');
+      el.className = 'ambient-firefly';
+      el.innerText = icons[i % icons.length];
+      el.style.top = (6 + (i * 11) % 72) + '%';
+      el.style.right = (6 + (i * 13) % 78) + '%';
+      el.style.fontSize = (11 + (i % 3) * 3.5) + 'px';
+      el.style.animationDuration = (5.2 + (i % 4) * 1.6) + 's';
+      el.style.animationDelay = (-i * 0.95) + 's';
+      container.appendChild(el);
+    }
+    return;
+  }
+
+  if (physics === 'winter_snow') {
+    for (let i = 0; i < 8; i++) {
+      const el = document.createElement('span');
+      el.className = 'ambient-snow';
+      el.innerText = icons[i % icons.length];
+      el.style.left = (14 + (i * 11) % 84) + '%';
+      el.style.fontSize = (11 + (i % 4) * 3) + 'px';
+      el.style.animationDuration = (8.5 + (i % 4) * 2.3) + 's';
+      el.style.animationDelay = (-i * 1.5) + 's';
+      container.appendChild(el);
+    }
+    return;
+  }
+
+  // Classic rising particles (10 elemen ringan)
+  for (let i = 0; i < 10; i++) {
     const el = document.createElement('span');
     el.className = 'ambient-heart';
     el.innerText = icons[i % icons.length];
     el.style.left = Math.random() * 92 + '%';
-    el.style.fontSize = (11 + Math.random() * 10) + 'px';
+    el.style.fontSize = (11 + Math.random() * 9) + 'px';
     el.style.animationDuration = (9 + Math.random() * 10) + 's';
     el.style.animationDelay = (-Math.random() * 14) + 's';
     container.appendChild(el);
@@ -596,29 +800,252 @@ async function selectMood(moodText) {
   }
 }
 
-async function sendCoupleHug() {
-  const actor = getCurrentActorName();
-  const now = new Date();
-  const hh = String(now.getHours()).padStart(2, '0');
-  const mm = String(now.getMinutes()).padStart(2, '0');
-  const hugs = [
-    `${actor} kirim peluk hangat 🤗`,
-    `${actor} lagi kangen banget 💌`,
-    `${actor} kirim semangat hari ini ✨`,
-    `${actor} kirim cium jauh 💋`
-  ];
-  const chosen = hugs[Math.floor(Math.random() * hugs.length)] + ` • ${hh}:${mm}`;
+// ================= KIRIM & SALING BALAS GESTUR MANIS BERDUA (v22) =================
 
-  if (typeof playAppSound === 'function') playAppSound('hug');
-  triggerHeartBurst(['🤗', '💖', '💌', '✨', '💕']);
-  try {
-    await upsertSettingsKeys({ LastPoke: chosen });
-    if (typeof recordCoupleActivity === 'function') await recordCoupleActivity('hug', chosen.replace(/ • \d{2}:\d{2}$/, ''));
-    applyBrandingAndHero();
-    showToast(`${chosen} 💖`);
-  } catch (err) {
-    showToast('Gagal mengirim peluk: ' + err.message);
+const COUPLE_GESTURES = {
+  hug: {
+    id: 'hug',
+    icon: '🤗',
+    label: 'Peluk Hangat',
+    btnReply: '🤗 Balas Peluk',
+    sendVerb: 'kirim peluk hangat 🤗',
+    replyNotifVerb: 'membalas peluk hangatmu 🤗💕',
+    pairText: 'saling berpelukan hangat! 💕',
+    chibiQuote: 'Ciee, hangat banget habis saling pelukan erat berdua! 🤗💕',
+    burst: ['🤗', '💖', '💕', '✨']
+  },
+  kiss: {
+    id: 'kiss',
+    icon: '💋',
+    label: 'Cium Jauh',
+    btnReply: '💋 Balas Cium',
+    sendVerb: 'kirim cium jauh 💋',
+    replyNotifVerb: 'membalas cium jauh darimu 💋💕',
+    pairText: 'saling kirim cium jauh! 💕',
+    chibiQuote: 'Ciee, saling kirim cium jauh nih~ pipinya langsung merah tuh! 💋💕',
+    burst: ['💋', '💖', '💘', '✨']
+  },
+  miss: {
+    id: 'miss',
+    icon: '💌',
+    label: 'Kangen Banget',
+    btnReply: '💌 Kangen Juga',
+    sendVerb: 'lagi kangen banget 💌',
+    replyNotifVerb: 'membalas: kangen banget juga! 💌💕',
+    pairText: 'lagi saling kangen banget! 💕',
+    chibiQuote: 'Sama-sama lagi kangen berat yaa~ semoga cepat ketemu! 💌🥺',
+    burst: ['💌', '🥺', '💖', '✨']
+  },
+  cheer: {
+    id: 'cheer',
+    icon: '✨',
+    label: 'Kirim Semangat',
+    btnReply: '✨ Semangat Juga',
+    sendVerb: 'kirim semangat hari ini ✨',
+    replyNotifVerb: 'membalas kirim semangat juga! ✨💕',
+    pairText: 'saling kirim semangat! 💕',
+    chibiQuote: 'Yeay! Saling support terus ya pasangan favoritku! ✨🚀',
+    burst: ['✨', '🔥', '💖', '🌟']
   }
+};
+
+let isGestureTrayOpen = false;
+
+function getGestureMeta(type) {
+  return COUPLE_GESTURES[type] || COUPLE_GESTURES.hug;
+}
+
+function parseCoupleGesture() {
+  try {
+    const raw = window.state.settings.CoupleGesture;
+    if (!raw) return null;
+    const obj = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    return (obj && typeof obj === 'object' && obj.type) ? obj : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function formatHHMM(isoStr) {
+  const d = isoStr ? new Date(isoStr) : new Date();
+  if (isNaN(d.getTime())) return '';
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+function toggleCoupleGestureTray(forceState) {
+  isGestureTrayOpen = typeof forceState === 'boolean' ? forceState : !isGestureTrayOpen;
+  renderCoupleGestureUI();
+}
+
+function onMainCoupleGestureClick() {
+  const g = parseCoupleGesture();
+  const mySlot = getCurrentActorSlot();
+  if (g && !g.replied && g.fromSlot && g.fromSlot !== mySlot) {
+    replyCoupleGesture();
+  } else {
+    toggleCoupleGestureTray();
+  }
+}
+
+function renderCoupleGestureUI() {
+  const s = window.state.settings || {};
+  const mySlot = getCurrentActorSlot();
+  const partnerSlot = mySlot === '1' ? '2' : '1';
+  const partnerName = getPartnerNameBySlot(partnerSlot);
+  const g = parseCoupleGesture();
+
+  const mainBtn = document.getElementById('btnCoupleGestureMain');
+  const trayEl = document.getElementById('coupleGestureTray');
+  const pokeEl = document.getElementById('lastPokeText');
+  const dailyBadge = document.getElementById('gestureDailyBadge');
+  const subBtn = document.getElementById('btnGestureToggleTray');
+
+  if (trayEl) {
+    trayEl.classList.toggle('hidden', !isGestureTrayOpen);
+  }
+
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const dailyCnt = (g && g.dayDate === todayStr) ? (Number(g.dailyReplyCount) || 0) : 0;
+  if (dailyBadge) {
+    if (dailyCnt > 0) {
+      dailyBadge.innerText = `💕 ${dailyCnt}x saling balas`;
+      dailyBadge.classList.remove('hidden');
+    } else {
+      dailyBadge.classList.add('hidden');
+    }
+  }
+
+  const isPendingFromPartner = Boolean(g && !g.replied && g.fromSlot && g.fromSlot !== mySlot);
+  const isPendingFromMe = Boolean(g && !g.replied && g.fromSlot && g.fromSlot === mySlot);
+
+  if (isPendingFromPartner) {
+    const meta = getGestureMeta(g.type);
+    const sender = g.fromName || partnerName;
+    const tStr = formatHHMM(g.sentAt);
+    if (mainBtn) {
+      mainBtn.innerHTML = `<span>${escapeHtml(meta.btnReply)}</span>`;
+      mainBtn.classList.add('gesture-reply-pulse');
+    }
+    if (pokeEl) {
+      pokeEl.innerText = `${meta.icon} ${sender} ${meta.sendVerb}${tStr ? ' • ' + tStr : ''} — Ketuk untuk balas!`;
+    }
+    if (subBtn) subBtn.innerText = isGestureTrayOpen ? 'Tutup ▴' : 'Ganti ▾';
+  } else {
+    if (mainBtn) {
+      mainBtn.innerHTML = `<span>🤗</span><span>${isGestureTrayOpen ? 'Tutup' : 'Sapa ▾'}</span>`;
+      mainBtn.classList.remove('gesture-reply-pulse');
+    }
+    if (isPendingFromMe && g) {
+      const meta = getGestureMeta(g.type);
+      const tStr = formatHHMM(g.sentAt);
+      if (pokeEl) {
+        pokeEl.innerText = `${meta.icon} Kamu ${meta.sendVerb}${tStr ? ' • ' + tStr : ''} (menunggu ${partnerName}...)`;
+      }
+    } else if (g && g.replied) {
+      const meta = getGestureMeta(g.type);
+      const p1 = s.Partner1 || 'Aku';
+      const p2 = s.Partner2 || 'Kamu';
+      const tStr = formatHHMM(g.repliedAt || g.sentAt);
+      if (pokeEl) {
+        pokeEl.innerText = `${meta.icon} ${p1} & ${p2} ${meta.pairText}${tStr ? ' • ' + tStr : ''}`;
+      }
+    } else if (pokeEl) {
+      pokeEl.innerText = s.LastPoke || 'Ketuk Sapa untuk kirim peluk atau cium jauh ke pasangan!';
+    }
+    if (subBtn) subBtn.innerText = isGestureTrayOpen ? 'Tutup ▴' : 'Kirim Sapa →';
+  }
+}
+
+async function sendCoupleGesture(typeId = 'hug') {
+  const meta = getGestureMeta(typeId);
+  const actor = getCurrentActorName();
+  const mySlot = getCurrentActorSlot();
+  const nowIso = new Date().toISOString();
+  const todayStr = nowIso.slice(0, 10);
+  const hhmm = formatHHMM(nowIso);
+
+  const prev = parseCoupleGesture();
+  const prevCount = (prev && prev.dayDate === todayStr) ? (Number(prev.dailyReplyCount) || 0) : 0;
+
+  const nextGesture = {
+    type: meta.id,
+    fromSlot: mySlot,
+    fromName: actor,
+    sentAt: nowIso,
+    replied: false,
+    repliedBy: '',
+    repliedAt: '',
+    dayDate: todayStr,
+    dailyReplyCount: prevCount
+  };
+  const summaryLine = `${actor} ${meta.sendVerb} • ${hhmm}`;
+
+  isGestureTrayOpen = false;
+  if (typeof playAppSound === 'function') playAppSound('hug');
+  triggerHeartBurst(meta.burst);
+
+  try {
+    await upsertSettingsKeys({
+      LastPoke: summaryLine,
+      CoupleGesture: JSON.stringify(nextGesture)
+    });
+    renderCoupleGestureUI();
+    if (typeof recordCoupleActivity === 'function') {
+      await recordCoupleActivity('hug', `${meta.sendVerb} — yuk balas di Beranda!`);
+    }
+    showToast(`${meta.icon} Terkirim! Menunggu balasan pasangan 💖`);
+  } catch (err) {
+    showToast('Gagal mengirim sapaan: ' + err.message);
+  }
+}
+
+async function replyCoupleGesture() {
+  const prev = parseCoupleGesture();
+  if (!prev) return toggleCoupleGestureTray(true);
+
+  const meta = getGestureMeta(prev.type);
+  const myName = getCurrentActorName();
+  const s = window.state.settings || {};
+  const p1 = s.Partner1 || 'Aku';
+  const p2 = s.Partner2 || 'Kamu';
+  const senderName = prev.fromName || (myName === p1 ? p2 : p1);
+  const nowIso = new Date().toISOString();
+  const todayStr = nowIso.slice(0, 10);
+  const hhmm = formatHHMM(nowIso);
+
+  const baseCount = (prev.dayDate === todayStr) ? (Number(prev.dailyReplyCount) || 0) : 0;
+  const nextGesture = {
+    ...prev,
+    replied: true,
+    repliedBy: myName,
+    repliedAt: nowIso,
+    dayDate: todayStr,
+    dailyReplyCount: baseCount + 1
+  };
+  const pairedLine = `${meta.icon} ${p1} & ${p2} ${meta.pairText} • ${hhmm}`;
+
+  isGestureTrayOpen = false;
+  if (typeof playAppSound === 'function') playAppSound('success');
+  triggerHeartBurst(meta.burst);
+
+  try {
+    await upsertSettingsKeys({
+      LastPoke: pairedLine,
+      CoupleGesture: JSON.stringify(nextGesture)
+    });
+    renderCoupleGestureUI();
+    if (typeof renderLivingChibiBuddy === 'function') renderLivingChibiBuddy(true);
+    if (typeof recordCoupleActivity === 'function') {
+      await recordCoupleActivity('hug', `${meta.replyNotifVerb} (${senderName} & ${myName})`);
+    }
+    showToast(`${pairedLine}`, 3400);
+  } catch (err) {
+    showToast('Gagal membalas sapaan: ' + err.message);
+  }
+}
+
+function sendCoupleHug() {
+  onMainCoupleGestureClick();
 }
 
 function openQuickNoteModal() {
@@ -663,18 +1090,11 @@ async function saveQuickNote(e) {
   }
 }
 
-async function cycleThemeQuick() {
-  const current = window.state.settings.Theme || 'sakura';
+function cycleThemeQuick() {
+  const current = getActiveThemeId();
   const idx = window.THEMES.findIndex(t => t.id === current);
   const next = window.THEMES[(idx + 1) % window.THEMES.length];
-  applyTheme(next.id);
-  showToast(`Tema: ${next.emoji} ${next.name}`);
-  try {
-    await upsertSettingsKeys({ Theme: next.id });
-    if (window.state.currentTab === 'finance' && window.state.financeSubTab === 'report') {
-      renderHistoryAndChart();
-    }
-  } catch (_) {}
+  selectThemeOption(next.id);
 }
 
 // ================= LOAD DATA & REALTIME SYNC =================
@@ -914,7 +1334,7 @@ function applyBrandingAndHero() {
   const photoUrl = getCachedMediaUrl(s.CouplePhoto);
   const styleClass = s.FrameStyle === 'circle' ? 'frame-circle' : 'frame-polaroid';
 
-  applyTheme(s.Theme || 'sakura');
+  applyTheme(getActiveThemeId());
   document.title = `${title} — Ruang Kita Berdua`;
 
   const titleHTML = `${escapeHtml(title)} <span class="text-accent animate-heartbeat">♥</span>`;
@@ -993,10 +1413,7 @@ function applyBrandingAndHero() {
   if (m1Av) m1Av.src = getPartnerAvatarUrl('1');
   if (m2Av) m2Av.src = getPartnerAvatarUrl('2');
 
-  const pokeEl = document.getElementById('lastPokeText');
-  if (pokeEl) {
-    pokeEl.innerText = s.LastPoke || 'Ketuk untuk kirim peluk hangat ke pasangan!';
-  }
+  renderCoupleGestureUI();
 
   // Bingkai Foto Pasangan
   const contentHTML = photoUrl
@@ -1031,6 +1448,7 @@ function applyBrandingAndHero() {
 
   const ambientEl = document.getElementById('ambientBg');
   if (ambientEl) ambientEl.style.display = s.ShowAmbient === 'false' ? 'none' : 'block';
+  renderSeasonCornerDecor(getActiveThemeId());
 }
 
 
@@ -1157,7 +1575,7 @@ const SETTINGS_PAGE_TITLES = {
 };
 
 function openThemeModal() {
-  tempSelectedTheme = window.state.settings.Theme || 'sakura';
+  tempSelectedTheme = getActiveThemeId();
   renderThemeSwatches();
   const m = document.getElementById('themeModal');
   if (!m) return;
@@ -1172,44 +1590,67 @@ function closeThemeModal() {
   m.classList.remove('flex');
 }
 
+function buildThemeTileHTML(t, activeId) {
+  const isSel = activeId === t.id;
+  const subTag = t.seasonTag
+    ? `${t.seasonTag} • ${t.dark ? 'Gelap' : 'Terang'}`
+    : (t.dark ? 'Gelap' : 'Terang');
+  return `
+    <button type="button" onclick="selectThemeOption('${t.id}')"
+      class="theme-picker-tile ${isSel ? 'selected' : ''}">
+      <div class="flex items-center justify-between w-full">
+        <span class="text-lg leading-none">${t.emoji}</span>
+        <div class="flex -space-x-1">
+          ${t.colors.map(c => `<span class="w-3.5 h-3.5 rounded-full border border-white/60 shadow-sm" style="background:${c}"></span>`).join('')}
+        </div>
+      </div>
+      <div class="w-full space-y-0.5">
+        <div class="flex items-center justify-between gap-1 w-full">
+          <span class="text-[11px] font-bold text-strong truncate">${escapeHtml(t.name)}</span>
+          ${isSel ? '<span class="text-[9px] font-extrabold text-accent shrink-0">✓ Aktif</span>' : ''}
+        </div>
+        <p class="text-[9px] font-semibold text-muted truncate">${escapeHtml(subTag)}</p>
+      </div>
+    </button>`;
+}
+
 function renderThemeSwatches() {
   const container = document.getElementById('themeSwatchGrid');
   if (!container) return;
-  const activeId = window.state.settings.Theme || tempSelectedTheme || 'sakura';
-  container.innerHTML = window.THEMES.map(t => {
-    const isSel = activeId === t.id;
-    return `
-      <button type="button" onclick="selectThemeOption('${t.id}')"
-        class="theme-picker-tile ${isSel ? 'selected' : ''}">
-        <div class="flex items-center justify-between w-full">
-          <span class="text-lg leading-none">${t.emoji}</span>
-          <div class="flex -space-x-1">
-            ${t.colors.map(c => `<span class="w-3.5 h-3.5 rounded-full border border-white/60 shadow-sm" style="background:${c}"></span>`).join('')}
-          </div>
-        </div>
-        <div class="flex items-center justify-between gap-1 w-full">
-          <span class="text-[11px] font-bold text-strong truncate">${t.name}</span>
-          <span class="text-[9px] font-bold ${isSel ? 'text-accent' : 'text-muted'} shrink-0">${isSel ? '✓ Aktif' : (t.dark ? 'Gelap' : 'Terang')}</span>
-        </div>
-      </button>`;
-  }).join('');
+  const activeId = getActiveThemeId();
+  const seasonalThemes = window.THEMES.filter(t => t.seasonal);
+  const classicThemes = window.THEMES.filter(t => !t.seasonal);
+
+  container.innerHTML = `
+    <div class="space-y-2">
+      <div class="flex items-center justify-between px-0.5">
+        <p class="text-[10.5px] font-extrabold text-accent">✨ Musim Fantasy &amp; Hembusan Angin</p>
+        <span class="text-[9px] font-bold theme-badge px-2 py-0.5 rounded-full">Baru • 5 Tema</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        ${seasonalThemes.map(t => buildThemeTileHTML(t, activeId)).join('')}
+      </div>
+    </div>
+
+    <div class="space-y-2 pt-1">
+      <p class="text-[10.5px] font-extrabold text-muted px-0.5">🎨 Koleksi Klasik Romantis</p>
+      <div class="grid grid-cols-2 gap-2">
+        ${classicThemes.map(t => buildThemeTileHTML(t, activeId)).join('')}
+      </div>
+    </div>`;
 }
 
-async function selectThemeOption(themeId) {
-  tempSelectedTheme = themeId;
-  applyTheme(themeId);
+function selectThemeOption(themeId) {
   const tObj = window.THEMES.find(t => t.id === themeId);
-  try {
-    await upsertSettingsKeys({ Theme: themeId });
-    renderThemeSwatches();
-    if (window.state.currentTab === 'finance' && window.state.financeSubTab === 'report') {
-      renderHistoryAndChart();
-    }
-    if (tObj) showToast(`Tema aktif: ${tObj.emoji} ${tObj.name}`);
-  } catch (err) {
-    renderThemeSwatches();
-    showToast('Gagal menyimpan tema: ' + err.message);
+  if (!tObj) return;
+  tempSelectedTheme = tObj.id;
+  localStorage.setItem(LOCAL_THEME_KEY, tObj.id);
+  applyTheme(tObj.id);
+  renderThemeSwatches();
+  if (window.state.currentTab === 'finance' && window.state.financeSubTab === 'report' && typeof renderHistoryAndChart === 'function') {
+    renderHistoryAndChart();
   }
+  showToast(`Tema HP ini: ${tObj.emoji} ${tObj.name} ✨`);
 }
 
 function renderSettingsHomeSummary() {
@@ -1338,7 +1779,7 @@ function exportFullBackupJSON() {
     delete s.EmailSecretToken;
     const backup = {
       app: 'Our Future',
-      version: 'v21',
+      version: 'v22',
       exportedAt: new Date().toISOString(),
       couple: `${s.Partner1 || 'Aku'} & ${s.Partner2 || 'Kamu'}`,
       data: {
@@ -2243,6 +2684,7 @@ async function initApp() {
 
   // Visibility cooldown 15 detik + auto-segarkan Signed URL foto sebelum 1 jam habis
   document.addEventListener('visibilitychange', () => {
+    document.body.classList.toggle('app-bg-paused', document.visibilityState !== 'visible');
     if (document.visibilityState !== 'visible' || !window.state.session) return;
     const sinceSync = Date.now() - lastFullSyncAt;
     const sinceMedia = Date.now() - lastMediaRefreshAt;

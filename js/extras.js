@@ -133,21 +133,46 @@ function getActiveMoodAndActor() {
   return { actor, partnerName, mood };
 }
 
+let dismissedGestureReplyStamp = '';
+
+function getRecentRepliedGestureInfo() {
+  try {
+    if (typeof parseCoupleGesture !== 'function') return null;
+    const g = parseCoupleGesture();
+    if (!g || !g.replied || !g.repliedAt) return null;
+    if (dismissedGestureReplyStamp === g.repliedAt) return null;
+    const ageMs = Date.now() - new Date(g.repliedAt).getTime();
+    if (!isFinite(ageMs) || ageMs < 0 || ageMs > 45 * 60 * 1000) return null;
+    return g;
+  } catch (_) {
+    return null;
+  }
+}
+
 function renderLivingChibiBuddy(animateHop = false) {
   const imgEl = document.getElementById('homeChibiBuddyImg');
   const speechEl = document.getElementById('homeChibiSpeech');
   const moodTagEl = document.getElementById('homeChibiMoodTag');
   if (!imgEl || !speechEl) return;
 
-  const { mood } = getActiveMoodAndActor();
-  const digit = MOOD_TO_CHIBI_DIGIT[mood] || '1';
-  const url = typeof getChibiUrlForDigit === 'function' ? getChibiUrlForDigit(digit) : `./assets/chibi/chibi-${digit}.png`;
-  if (imgEl.getAttribute('src') !== url) imgEl.src = url;
+  const recentReply = getRecentRepliedGestureInfo();
+  if (recentReply && typeof getGestureMeta === 'function') {
+    const meta = getGestureMeta(recentReply.type);
+    const hugUrl = typeof getChibiUrlForDigit === 'function' ? getChibiUrlForDigit('0') : './assets/chibi/chibi-0.png';
+    if (imgEl.getAttribute('src') !== hugUrl) imgEl.src = hugUrl;
+    speechEl.innerText = meta.chibiQuote;
+    if (moodTagEl) moodTagEl.innerText = `${meta.icon} Saling Balas`;
+  } else {
+    const { mood } = getActiveMoodAndActor();
+    const digit = MOOD_TO_CHIBI_DIGIT[mood] || '1';
+    const url = typeof getChibiUrlForDigit === 'function' ? getChibiUrlForDigit(digit) : `./assets/chibi/chibi-${digit}.png`;
+    if (imgEl.getAttribute('src') !== url) imgEl.src = url;
 
-  const lines = CHIBI_DIALOGUES[mood] || CHIBI_DIALOGUES['🥰 Bahagia'];
-  const text = lines[chibiTalkIndex % lines.length];
-  speechEl.innerText = text;
-  if (moodTagEl) moodTagEl.innerText = mood;
+    const lines = CHIBI_DIALOGUES[mood] || CHIBI_DIALOGUES['🥰 Bahagia'];
+    const text = lines[chibiTalkIndex % lines.length];
+    speechEl.innerText = text;
+    if (moodTagEl) moodTagEl.innerText = mood;
+  }
 
   if (animateHop) {
     imgEl.classList.remove('chibi-buddy-hop');
@@ -157,7 +182,12 @@ function renderLivingChibiBuddy(animateHop = false) {
 }
 
 function tapHomeChibiBuddy() {
-  chibiTalkIndex++;
+  const recentReply = getRecentRepliedGestureInfo();
+  if (recentReply) {
+    dismissedGestureReplyStamp = recentReply.repliedAt;
+  } else {
+    chibiTalkIndex++;
+  }
   renderLivingChibiBuddy(true);
   triggerHeartBurst(['💖', '✨', '💕']);
 }
@@ -2849,7 +2879,18 @@ function getShareCardPalette() {
   }
 
   const themeId = document.documentElement.getAttribute('data-theme') || 'sakura';
+  const lightSeasonMap = {
+    spring_fairy:   { bg1: '#FFE3F0', bg2: '#FFF6FA', bg3: '#ECFCF2', dot: 'rgba(236,72,153,0.10)', paper: '#FFFFFF', paperSoft: '#FFF1F7', paperSoft2: '#EFFDF4', border: '#FBCFE8', text: '#521B38', muted: '#9A637E', accent: '#EC4899', accent2: '#34D399', grad1: '#BE185D', grad2: '#EC4899', tape: 'rgba(244,114,182,0.48)' },
+    summer_mermaid: { bg1: '#D2F4FA', bg2: '#F1FCFD', bg3: '#FFEAE6', dot: 'rgba(2,132,199,0.10)', paper: '#FFFFFF', paperSoft: '#E4F7FB', paperSoft2: '#FFF1EE', border: '#BAE6FD', text: '#134054', muted: '#4D7E92', accent: '#0284C7', accent2: '#FB7185', grad1: '#0369A1', grad2: '#0EA5E9', tape: 'rgba(251,113,133,0.46)' },
+    autumn_maple:   { bg1: '#FCE4C0', bg2: '#FFF9F0', bg3: '#EFF8E0', dot: 'rgba(217,119,6,0.10)', paper: '#FFFFFF', paperSoft: '#FDF0DC', paperSoft2: '#F3FAE6', border: '#F5CE9E', text: '#522814', muted: '#986547', accent: '#D97706', accent2: '#65A30D', grad1: '#9A3412', grad2: '#D97706', tape: 'rgba(217,119,6,0.46)' }
+  };
+  if (lightSeasonMap[themeId]) {
+    return { isDark: false, ...lightSeasonMap[themeId] };
+  }
+
   const darkMap = {
+    summer_firefly: { bg1: '#121936', bg2: '#1F2952', bg3: '#10162B', paper: '#18203C', paperSoft: '#222D54', paperSoft2: '#2A3461', border: '#3B4C84', text: '#FFFBEB', muted: '#A9B6DC', accent: '#FBBF24', accent2: '#F472B6', grad1: '#312E81', grad2: '#B45309', tape: 'rgba(251,191,36,0.50)' },
+    winter_aurora:  { bg1: '#0D1E38', bg2: '#172E54', bg3: '#0B172A', paper: '#13233D', paperSoft: '#1B3154', paperSoft2: '#23325C', border: '#2E5182', text: '#F5FAFF', muted: '#9BBEDB', accent: '#38BDF8', accent2: '#C084FC', grad1: '#0369A1', grad2: '#7E22CE', tape: 'rgba(125,211,252,0.48)' },
     velvet:   { bg1: '#1B1126', bg2: '#2B1838', bg3: '#160F1D', paper: '#24192E', paperSoft: '#312140', paperSoft2: '#392446', border: '#543869', text: '#FFF1F7', muted: '#C8B0D4', accent: '#EC6D9A', accent2: '#F3B89A', grad1: '#6D214F', grad2: '#C84B7E', tape: 'rgba(243,184,154,0.48)' },
     kuromi:   { bg1: '#1B1024', bg2: '#341944', bg3: '#150E1C', paper: '#281833', paperSoft: '#372047', paperSoft2: '#412452', border: '#663B7D', text: '#FFF6FB', muted: '#D9AED0', accent: '#FF7EB6', accent2: '#FFC2DC', grad1: '#7B1A4D', grad2: '#E63E8D', tape: 'rgba(255,126,182,0.48)' },
     berry:    { bg1: '#220E18', bg2: '#3E182B', bg3: '#1B0D14', paper: '#301522', paperSoft: '#411C2E', paperSoft2: '#4B2035', border: '#753354', text: '#FFF5F9', muted: '#DFA9BE', accent: '#FF6B9D', accent2: '#FFD1E3', grad1: '#7C163E', grad2: '#E33573', tape: 'rgba(255,182,213,0.48)' },

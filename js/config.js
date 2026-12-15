@@ -84,6 +84,7 @@ window.state = {
     Mood1: cachedSettings.Mood1 || '🥰 Bahagia',
     Mood2: cachedSettings.Mood2 || '💖 Semangat',
     LastPoke: cachedSettings.LastPoke || '',
+    CoupleGesture: cachedSettings.CoupleGesture || '',
     CountdownTitle: cachedSettings.CountdownTitle || '',
     CountdownDate: cachedSettings.CountdownDate || '',
     AlbumLayout: cachedSettings.AlbumLayout || 'magazine',
@@ -127,14 +128,22 @@ window.state = {
 };
 
 window.THEMES = [
-  { id: 'sakura', name: 'Blush Sakura', emoji: '🌸', dark: false, colors: ['#FFF8FA', '#DB2777', '#F472B6'], particles: ['💗', '🌸', '✨', '💕', '🤍'] },
-  { id: 'velvet', name: 'Velvet Night', emoji: '🌙', dark: true, colors: ['#160F1D', '#EC6D9A', '#F3B89A'], particles: ['✨', '🌙', '💫', '💗', '⭐'] },
-  { id: 'kuromi', name: 'Kuromi Blush', emoji: '🎀', dark: true, colors: ['#150E1C', '#FF7EB6', '#FFC2DC'], particles: ['🎀', '🩷', '✨', '🌙', '💕'] },
-  { id: 'berry', name: 'Berry Milkshake', emoji: '🍓', dark: true, colors: ['#1B0D14', '#FF6B9D', '#FFD1E3'], particles: ['🍓', '🌸', '💖', '✨', '🎀'] },
-  { id: 'midnight', name: 'Midnight Star', emoji: '🌌', dark: true, colors: ['#0E1528', '#818CF8', '#7DD3FC'], particles: ['✨', '🌌', '⭐', '💙', '🌙'] },
-  { id: 'crimson', name: 'Crimson Noir', emoji: '🥀', dark: true, colors: ['#1A0D13', '#FB7185', '#F5CBA7'], particles: ['🥀', '✨', '❤️', '💫', '🌙'] },
-  { id: 'emerald', name: 'Emerald Dusk', emoji: '🌲', dark: true, colors: ['#0D1916', '#34D399', '#FDE68A'], particles: ['✨', '🌿', '💚', '🌙', '💫'] },
-  { id: 'obsidian', name: 'Obsidian Gold', emoji: '🖤', dark: true, colors: ['#131118', '#EAB308', '#F9A8D4'], particles: ['✨', '🖤', '💛', '💫', '⭐'] }
+  // === 5 TEMA MUSIM FANTASY ROMANTIS & LUCU (v22 — TERSIMPAN LOKAL PER HP) ===
+  { id: 'spring_fairy', name: 'Fairy Sakura', seasonTag: 'Musim Semi', emoji: '🌸', dark: false, seasonal: true, physics: 'breeze_petals', colors: ['#FFF6FA', '#EC4899', '#86EFAC'], particles: ['🌸', '🦋', '🌷', '✨', '🌸'] },
+  { id: 'summer_mermaid', name: 'Mermaid Lagoon', seasonTag: 'Panas Pastel', emoji: '🫧', dark: false, seasonal: true, physics: 'mermaid_bubbles', colors: ['#F1FCFD', '#0284C7', '#FB7185'], particles: ['🫧', '🐚', '✨', '🫧', '🤍'] },
+  { id: 'summer_firefly', name: 'Firefly Starlight', seasonTag: 'Malam Panas', emoji: '✨', dark: true, seasonal: true, physics: 'firefly_glow', colors: ['#10162B', '#FBBF24', '#F472B6'], particles: ['✨', '🌟', '💫', '✨', '⭐'] },
+  { id: 'autumn_maple', name: 'Maple & Clover', seasonTag: 'Musim Gugur', emoji: '🍁', dark: false, seasonal: true, physics: 'breeze_autumn', colors: ['#FFF9F0', '#D97706', '#65A30D'], particles: ['🍀', '🍁', '🍂', '🍀', '✨'] },
+  { id: 'winter_aurora', name: 'Frost Aurora', seasonTag: 'Musim Dingin', emoji: '❄️', dark: true, seasonal: true, physics: 'winter_snow', colors: ['#0B172A', '#38BDF8', '#C084FC'], particles: ['❄️', '❅', '🩵', '✨', '❄️'] },
+
+  // === 8 KOLEKSI TEMA KLASIK ===
+  { id: 'sakura', name: 'Blush Sakura', emoji: '🌸', dark: false, seasonal: false, colors: ['#FFF8FA', '#DB2777', '#F472B6'], particles: ['💗', '🌸', '✨', '💕', '🤍'] },
+  { id: 'velvet', name: 'Velvet Night', emoji: '🌙', dark: true, seasonal: false, colors: ['#160F1D', '#EC6D9A', '#F3B89A'], particles: ['✨', '🌙', '💫', '💗', '⭐'] },
+  { id: 'kuromi', name: 'Kuromi Blush', emoji: '🎀', dark: true, seasonal: false, colors: ['#150E1C', '#FF7EB6', '#FFC2DC'], particles: ['🎀', '🩷', '✨', '🌙', '💕'] },
+  { id: 'berry', name: 'Berry Milkshake', emoji: '🍓', dark: true, seasonal: false, colors: ['#1B0D14', '#FF6B9D', '#FFD1E3'], particles: ['🍓', '🌸', '💖', '✨', '🎀'] },
+  { id: 'midnight', name: 'Midnight Star', emoji: '🌌', dark: true, seasonal: false, colors: ['#0E1528', '#818CF8', '#7DD3FC'], particles: ['✨', '🌌', '⭐', '💙', '🌙'] },
+  { id: 'crimson', name: 'Crimson Noir', emoji: '🥀', dark: true, seasonal: false, colors: ['#1A0D13', '#FB7185', '#F5CBA7'], particles: ['🥀', '✨', '❤️', '💫', '🌙'] },
+  { id: 'emerald', name: 'Emerald Dusk', emoji: '🌲', dark: true, seasonal: false, colors: ['#0D1916', '#34D399', '#FDE68A'], particles: ['✨', '🌿', '💚', '🌙', '💫'] },
+  { id: 'obsidian', name: 'Obsidian Gold', emoji: '🖤', dark: true, seasonal: false, colors: ['#131118', '#EAB308', '#F9A8D4'], particles: ['✨', '🖤', '💛', '💫', '⭐'] }
 ];
 
 window.MOOD_OPTIONS = [
@@ -378,13 +387,26 @@ function showToast(msg, duration = 2600) {
   }, duration);
 }
 
+const LOCAL_THEME_KEY = 'ourFutureLocalTheme';
+
+function getActiveThemeId() {
+  const local = localStorage.getItem(LOCAL_THEME_KEY);
+  if (local && window.THEMES.some(t => t.id === local)) return local;
+  const saved = window.state?.settings?.Theme || 'sakura';
+  return window.THEMES.some(t => t.id === saved) ? saved : 'sakura';
+}
+
 function applyTheme(themeId) {
-  const themeObj = window.THEMES.find(t => t.id === themeId) || window.THEMES[0];
+  const targetId = themeId || getActiveThemeId();
+  const themeObj = window.THEMES.find(t => t.id === targetId) || window.THEMES.find(t => t.id === 'sakura') || window.THEMES[0];
   const valid = themeObj.id;
   document.documentElement.setAttribute('data-theme', valid);
   document.documentElement.setAttribute('data-mode', themeObj.dark ? 'dark' : 'light');
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme && themeObj) metaTheme.setAttribute('content', themeObj.dark ? themeObj.colors[0] : themeObj.colors[1]);
+  if (typeof renderSeasonCornerDecor === 'function') {
+    renderSeasonCornerDecor(valid);
+  }
   if (typeof initAmbientParticles === 'function') {
     initAmbientParticles(valid);
   }
@@ -394,7 +416,7 @@ function applyTheme(themeId) {
 }
 
 function triggerHeartBurst(customIcons) {
-  const themeObj = window.THEMES.find(t => t.id === (window.state.settings.Theme || 'sakura')) || window.THEMES[0];
+  const themeObj = window.THEMES.find(t => t.id === getActiveThemeId()) || window.THEMES[0];
   const icons = customIcons || themeObj.particles;
   const cx = window.innerWidth / 2;
   const cy = window.innerHeight / 2;
