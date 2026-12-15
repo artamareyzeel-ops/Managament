@@ -62,6 +62,82 @@ function dismissStartupScreen() {
 // ================= SEASONAL FANTASY TOP-RIGHT WIND ORNAMENT & PARTICLES (v22) =================
 
 const SEASON_CORNER_SVGS = {
+  // === 5 TEMA MUSIM & CUACA NYATA (v24) ===
+  real_snow: `<svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M36 0 L180 0 L180 42 Q160 48 144 34 Q124 44 104 28 Q82 38 64 20 Q46 24 36 0 Z" fill="#FFFFFF" fill-opacity="0.92"/>
+      <path d="M152 32 L155 68 L158 32 Z M126 28 L129 56 L132 28 Z M168 34 L170.5 58 L173 34 Z" fill="#BAE6FD" fill-opacity="0.82"/>
+      <path d="M182 18 C148 30 118 44 82 58" stroke="#64748B" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M180 15 C148 27 118 41 84 54" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+      <g transform="translate(114 78)" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round">
+        <line x1="-10" y1="0" x2="10" y2="0"/><line x1="0" y1="-10" x2="0" y2="10"/>
+        <line x1="-7" y1="-7" x2="7" y2="7"/><line x1="-7" y1="7" x2="7" y2="-7"/>
+      </g>
+      <circle cx="146" cy="86" r="3.5" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="1"/>
+      <circle cx="84" cy="74" r="2.6" fill="#FFFFFF" fill-opacity="0.9"/>
+    </svg>`,
+  real_rain: `<svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g fill="#475569" fill-opacity="0.62">
+        <circle cx="106" cy="24" r="22"/><circle cx="134" cy="20" r="28"/><circle cx="160" cy="28" r="24"/>
+        <rect x="92" y="22" width="84" height="28" rx="14"/>
+      </g>
+      <g fill="#64748B" fill-opacity="0.72">
+        <circle cx="120" cy="30" r="18"/><circle cx="146" cy="28" r="22"/><circle cx="168" cy="34" r="18"/>
+      </g>
+      <g stroke="#7DD3FC" stroke-opacity="0.78" stroke-width="1.8" stroke-linecap="round">
+        <line x1="104" y1="56" x2="92" y2="86"/>
+        <line x1="126" y1="54" x2="114" y2="92"/>
+        <line x1="148" y1="58" x2="136" y2="88"/>
+        <line x1="166" y1="56" x2="154" y2="90"/>
+        <line x1="114" y1="78" x2="104" y2="106"/>
+        <line x1="140" y1="76" x2="130" y2="108"/>
+      </g>
+      <path d="M80 60 C80 60 74 68 74 72 A6 6 0 0 0 86 72 C86 68 80 60 80 60 Z" fill="#38BDF8" fill-opacity="0.82"/>
+    </svg>`,
+  real_autumn: `<svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M184 10 C148 22 116 40 76 66 C58 78 44 84 30 88" stroke="#5C2D16" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M138 28 C146 52 154 74 168 96" stroke="#5C2D16" stroke-width="2.3" stroke-linecap="round"/>
+      <path d="M44 36 Q82 20 112 34 T164 30" stroke="#D97706" stroke-opacity="0.4" stroke-width="1.8" stroke-linecap="round"/>
+      <g transform="translate(138 34) rotate(22)">
+        <path d="M0 -16 C8 -13 13 -5 11 4 C9 11 3 15 0 18 C-3 15 -9 11 -11 4 C-13 -5 -8 -13 0 -16 Z" fill="#C2410C" stroke="#7C2D12" stroke-width="1.1"/>
+        <line x1="0" y1="-14" x2="0" y2="16" stroke="#FED7AA" stroke-width="1.1"/>
+      </g>
+      <g transform="translate(96 52) rotate(-24) scale(0.88)">
+        <path d="M0 -16 C8 -13 13 -5 11 4 C9 11 3 15 0 18 C-3 15 -9 11 -11 4 C-13 -5 -8 -13 0 -16 Z" fill="#D97706" stroke="#92400E" stroke-width="1.1"/>
+        <line x1="0" y1="-14" x2="0" y2="16" stroke="#FEF3C7" stroke-width="1.1"/>
+      </g>
+      <g transform="translate(158 76) rotate(36) scale(0.78)">
+        <path d="M0 -16 C8 -13 13 -5 11 4 C9 11 3 15 0 18 C-3 15 -9 11 -11 4 C-13 -5 -8 -13 0 -16 Z" fill="#B45309"/>
+      </g>
+    </svg>`,
+  real_cloudy: `<svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="144" cy="30" r="22" fill="#FDE047" fill-opacity="0.88"/>
+      <circle cx="144" cy="30" r="34" fill="#FEF08A" fill-opacity="0.32"/>
+      <g fill="#FFFFFF" fill-opacity="0.94">
+        <circle cx="96" cy="40" r="20"/><circle cx="122" cy="32" r="26"/><circle cx="150" cy="40" r="22"/>
+        <rect x="82" y="36" width="82" height="26" rx="13"/>
+      </g>
+      <g fill="#E0F2FE" fill-opacity="0.88">
+        <circle cx="62" cy="58" r="13"/><circle cx="80" cy="53" r="17"/><circle cx="98" cy="59" r="13"/>
+        <rect x="52" y="56" width="54" height="18" rx="9"/>
+      </g>
+    </svg>`,
+  real_storm: `<svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g fill="#312E81" fill-opacity="0.72">
+        <circle cx="96" cy="24" r="22"/><circle cx="126" cy="18" r="28"/><circle cx="158" cy="26" r="24"/>
+        <rect x="80" y="20" width="94" height="28" rx="14"/>
+      </g>
+      <g fill="#1E293B" fill-opacity="0.9">
+        <circle cx="110" cy="32" r="19"/><circle cx="138" cy="28" r="24"/><circle cx="164" cy="34" r="20"/>
+        <rect x="96" y="30" width="80" height="24" rx="12"/>
+      </g>
+      <g style="animation: lightningBoltStrike 6.4s linear infinite;">
+        <path d="M136 48 L118 78 L132 78 L112 116 L146 72 L131 72 L148 48 Z" fill="#E0E7FF" stroke="#38BDF8" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M121 80 L104 98 M134 84 L148 104" stroke="#A5B4FC" stroke-width="1.6" stroke-linecap="round"/>
+      </g>
+      <line x1="94" y1="60" x2="84" y2="88" stroke="#7DD3FC" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="160" y1="62" x2="150" y2="92" stroke="#7DD3FC" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>`,
+
   // 1. Musim Semi: Ranting bunga sakura & kuncup daun peri bergoyang lembut
   spring_fairy: `
     <svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -181,7 +257,64 @@ const SEASON_CORNER_SVGS = {
     </svg>`
 };
 
+const LOCKSCREEN_CLASSIC_CORNER_SVGS = {
+  sakura: `<svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M118 58 S98 45 98 31 C98 23 104 18 110 18 C114 18 116.5 21 118 24 C119.5 21 122 18 126 18 C132 18 138 23 138 31 C138 45 118 58 118 58 Z" fill="#F472B6" fill-opacity="0.62"/>
+      <path d="M84 36 S72 28 72 20 C72 15 76 12 80 12 C82 12 83.2 14 84 15.5 C84.8 14 86 12 88 12 C92 12 96 15 96 20 C96 28 84 36 84 36 Z" fill="#FBCFE8" fill-opacity="0.72"/>
+      <circle cx="138" cy="74" r="3" fill="#F9A8D4" fill-opacity="0.8"/>
+    </svg>`,
+  velvet: `<svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M118 14 A22 22 0 1 0 138 50 A16.5 16.5 0 1 1 118 14 Z" fill="#F3B89A" fill-opacity="0.78"/>
+      <polygon points="88,28 92,37 88,46 84,37" fill="#EC6D9A" fill-opacity="0.75"/>
+      <circle cx="136" cy="70" r="2.6" fill="#F3B89A" fill-opacity="0.85"/>
+    </svg>`,
+  kuromi: `<svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g transform="translate(120 36) rotate(12)">
+        <path d="M0 0 L-22 -14 C-27 -5 -27 7 -22 15 Z M0 0 L22 -14 C27 -5 27 7 22 15 Z" fill="#FF7EB6" fill-opacity="0.76"/>
+        <path d="M-4 4 L-13 24 L-3 19 Z M4 4 L13 24 L3 19 Z" fill="#F472B6" fill-opacity="0.68"/>
+        <circle cx="0" cy="0" r="6.5" fill="#FFC2DC"/>
+      </g>
+      <circle cx="84" cy="24" r="3" fill="#FFC2DC" fill-opacity="0.8"/>
+    </svg>`,
+  berry: `<svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g transform="translate(124 36) rotate(14)">
+        <path d="M-14 -4 C-14 -15 14 -15 14 -4 C14 8 6 19 0 21 C-6 19 -14 8 -14 -4 Z" fill="#FF6B9D" fill-opacity="0.78"/>
+        <path d="M-8 -13 L0 -7 L8 -13 L4 -18 L-4 -18 Z" fill="#6EE7B7" fill-opacity="0.88"/>
+        <circle cx="-4" cy="-1" r="1.4" fill="#FFF5F9"/><circle cx="4" cy="1" r="1.4" fill="#FFF5F9"/><circle cx="0" cy="8" r="1.4" fill="#FFF5F9"/>
+      </g>
+      <circle cx="92" cy="26" r="6" fill="#FFD1E3" fill-opacity="0.58"/>
+    </svg>`,
+  midnight: `<svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <polyline points="76,22 104,36 126,24 142,54" stroke="#7DD3FC" stroke-opacity="0.62" stroke-width="1.5"/>
+      <circle cx="76" cy="22" r="3.2" fill="#818CF8"/>
+      <circle cx="104" cy="36" r="3.8" fill="#FFFFFF"/>
+      <circle cx="142" cy="54" r="3" fill="#7DD3FC"/>
+      <polygon points="126,14 128.5,21 136,21.5 130.2,26 132,33 126,29 120,33 121.8,26 116,21.5 123.5,21" fill="#FDE68A"/>
+    </svg>`,
+  crimson: `<svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <polyline points="96,10 150,10 150,64" stroke="#F5CBA7" stroke-opacity="0.68" stroke-width="2"/>
+      <g transform="translate(126 34)">
+        <circle cx="0" cy="0" r="14" fill="#FB7185" fill-opacity="0.72"/>
+        <circle cx="2" cy="-1" r="9" fill="#BE123C" fill-opacity="0.82"/>
+        <circle cx="1" cy="0" r="4.5" fill="#F5CBA7" fill-opacity="0.88"/>
+      </g>
+    </svg>`,
+  emerald: `<svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M156 8 Q122 26 92 52" stroke="#34D399" stroke-opacity="0.78" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse cx="134" cy="24" rx="9" ry="4" transform="rotate(26 134 24)" fill="#34D399" fill-opacity="0.72"/>
+      <ellipse cx="116" cy="38" rx="9" ry="4" transform="rotate(22 116 38)" fill="#6EE7B7" fill-opacity="0.72"/>
+      <ellipse cx="98" cy="48" rx="8" ry="3.6" transform="rotate(16 98 48)" fill="#FDE68A" fill-opacity="0.78"/>
+    </svg>`,
+  obsidian: `<svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <polyline points="92,10 150,10 150,68" stroke="#F0C36D" stroke-opacity="0.85" stroke-width="2.2"/>
+      <polyline points="106,18 142,18 142,54" stroke="#F0C36D" stroke-opacity="0.52" stroke-width="1.3"/>
+      <polygon points="124,26 136,42 124,58 112,42" stroke="#F0C36D" stroke-opacity="0.85" stroke-width="1.8"/>
+      <polygon points="124,33 130,42 124,51 118,42" fill="#F0C36D" fill-opacity="0.72"/>
+    </svg>`
+};
+
 let lastRenderedCornerTheme = '';
+let lastRenderedPinTheme = '';
 
 function updateHeroThemeSparkles(themeId) {
   const tObj = window.THEMES?.find(t => t.id === themeId) || window.THEMES?.[0];
@@ -216,19 +349,195 @@ function renderSeasonCornerDecor(themeId) {
   }
 }
 
-function initAmbientParticles(themeId) {
-  const container = document.getElementById('ambientBg');
+// Reusable GPU-friendly atmosphere builder for BOTH Main App & Lockscreen (all 18 themes!)
+function populateThemeAtmosphere(container, themeId, isLockscreen = false) {
   if (!container) return;
-  if (lastRenderedAmbientTheme === themeId && container.childElementCount > 0) return;
-  lastRenderedAmbientTheme = themeId;
   container.innerHTML = '';
 
   const themeObj = window.THEMES.find(t => t.id === themeId) || window.THEMES[0];
   const icons = themeObj.particles;
   const physics = themeObj.physics || 'classic';
 
+  // 1. REAL SNOWFALL (2-depth crisp & distant snow grains)
+  if (physics === 'real_snowfall') {
+    for (let i = 0; i < 7; i++) {
+      const near = document.createElement('span');
+      near.className = 'weather-snow-near';
+      near.innerText = i % 2 === 0 ? '❄️' : '❅';
+      near.style.left = (6 + (i * 13) % 86) + '%';
+      near.style.fontSize = (13 + (i % 3) * 4) + 'px';
+      near.style.color = isLockscreen ? '#FFFFFF' : '#38BDF8';
+      near.style.animationDuration = (7.2 + (i % 4) * 1.9) + 's';
+      near.style.animationDelay = (-i * 1.35) + 's';
+      container.appendChild(near);
+
+      const far = document.createElement('span');
+      far.className = 'weather-snow-far';
+      far.innerText = '•';
+      far.style.left = (11 + (i * 15) % 84) + '%';
+      far.style.fontSize = (16 + (i % 3) * 5) + 'px';
+      far.style.color = isLockscreen ? '#E0F2FE' : '#7DD3FC';
+      far.style.animationDuration = (10.5 + (i % 3) * 2.4) + 's';
+      far.style.animationDelay = (-i * 1.7 - 0.6) + 's';
+      container.appendChild(far);
+    }
+    return;
+  }
+
+  // 2. REAL RAIN (Slanted raindrop streaks + expanding water ripples at bottom)
+  if (physics === 'real_rain') {
+    for (let i = 0; i < 15; i++) {
+      const drop = document.createElement('span');
+      drop.className = 'weather-rain-streak';
+      drop.style.left = (4 + (i * 7) % 94) + '%';
+      drop.style.height = (30 + (i % 4) * 9) + 'px';
+      drop.style.animationDuration = (0.95 + (i % 4) * 0.18) + 's';
+      drop.style.animationDelay = (-i * 0.19) + 's';
+      container.appendChild(drop);
+    }
+    for (let r = 0; r < 4; r++) {
+      const rip = document.createElement('span');
+      rip.className = 'weather-rain-ripple';
+      rip.style.left = (14 + r * 22) + '%';
+      rip.style.bottom = (isLockscreen ? (3 + (r % 2) * 4) : (12 + (r % 2) * 5)) + '%';
+      rip.style.animationDuration = (2.4 + r * 0.45) + 's';
+      rip.style.animationDelay = (-r * 0.75) + 's';
+      container.appendChild(rip);
+    }
+    return;
+  }
+
+  // 3. REAL AUTUMN (3D tumbling natural oak/maple leaves + translucent wind swirl ribbons)
+  if (physics === 'real_autumn') {
+    const leafColors = ['#C2410C', '#D97706', '#B45309', '#9A3412'];
+    for (let w = 0; w < 3; w++) {
+      const swirl = document.createElement('div');
+      swirl.className = 'weather-wind-swirl';
+      swirl.style.top = (14 + w * 24) + '%';
+      swirl.style.right = (4 + w * 12) + '%';
+      swirl.style.width = '120px';
+      swirl.style.height = '38px';
+      swirl.style.animationDuration = (6.2 + w * 1.4) + 's';
+      swirl.style.animationDelay = (-w * 2.1) + 's';
+      swirl.innerHTML = `<svg viewBox="0 0 120 38" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 24 Q42 6 78 20 T114 14" stroke="${isLockscreen ? '#FED7AA' : '#C2410C'}" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/></svg>`;
+      container.appendChild(swirl);
+    }
+    for (let i = 0; i < 8; i++) {
+      const leaf = document.createElement('div');
+      leaf.className = 'weather-autumn-leaf';
+      leaf.style.top = (-4 + (i * 6) % 30) + '%';
+      leaf.style.right = (-4 + (i * 11) % 52) + '%';
+      const sz = 16 + (i % 3) * 5;
+      leaf.style.width = sz + 'px';
+      leaf.style.height = sz + 'px';
+      leaf.style.animationDuration = (7.2 + (i % 4) * 1.8) + 's';
+      leaf.style.animationDelay = (-i * 1.25) + 's';
+      const col = leafColors[i % leafColors.length];
+      leaf.innerHTML = `<svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 2 C20 5 24 11 22 18 C20 23 16 25 14 27 C12 25 8 23 6 18 C4 11 8 5 14 2 Z" fill="${col}" fill-opacity="0.86"/><line x1="14" y1="4" x2="14" y2="26" stroke="#FEF3C7" stroke-width="1.2"/></svg>`;
+      container.appendChild(leaf);
+    }
+    return;
+  }
+
+  // 4. REAL CLOUDY (Multi-layered puffy cumulus clouds walking across the sky!)
+  if (physics === 'real_cloudy') {
+    const cloudConfigs = isLockscreen
+      ? [
+          { top: '3%', w: 148, dur: 24, delay: -3, op: 0.56 },
+          { top: '10%', w: 118, dur: 30, delay: -14, op: 0.44 },
+          { top: '17%', w: 134, dur: 27, delay: -21, op: 0.38 },
+          { top: '6%', w: 96, dur: 20, delay: -9, op: 0.48 }
+        ]
+      : [
+          { top: '4%', w: 162, dur: 23, delay: -2, op: 0.82 },
+          { top: '13%', w: 128, dur: 29, delay: -13, op: 0.72 },
+          { top: '24%', w: 146, dur: 26, delay: -19, op: 0.64 },
+          { top: '38%', w: 116, dur: 32, delay: -8, op: 0.52 },
+          { top: '8%', w: 104, dur: 20, delay: -16, op: 0.68 }
+        ];
+
+    cloudConfigs.forEach(cfg => {
+      const cl = document.createElement('div');
+      cl.className = 'weather-cloud-walker';
+      cl.style.top = cfg.top;
+      cl.style.width = cfg.w + 'px';
+      cl.style.height = Math.round(cfg.w * 0.52) + 'px';
+      cl.style.setProperty('--cloud-op', String(cfg.op));
+      cl.style.animationDuration = cfg.dur + 's';
+      cl.style.animationDelay = cfg.delay + 's';
+      cl.innerHTML = `<svg viewBox="0 0 150 78" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g fill="#FFFFFF">
+          <circle cx="44" cy="46" r="22"/><circle cx="76" cy="34" r="28"/><circle cx="110" cy="46" r="22"/>
+          <rect x="28" y="42" width="98" height="26" rx="13"/>
+        </g>
+        <path d="M34 62 H120" stroke="#BAE6FD" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round"/>
+      </svg>`;
+      container.appendChild(cl);
+    });
+    return;
+  }
+
+  // 5. REAL STORM / MENDUNG PETIR (Rolling storm clouds + radiating forked lightning bolts + rain streaks!)
+  if (physics === 'real_storm') {
+    const flash = document.createElement('div');
+    flash.className = 'weather-sky-flash';
+    flash.style.animationDuration = '6.4s';
+    container.appendChild(flash);
+
+    // 2 Rolling dark thunderhead clouds at the upper sky edge
+    [
+      { left: '-6%', w: 230, dur: 9.5, delay: 0 },
+      { left: '44%', w: 240, dur: 11.2, delay: -4.2 }
+    ].forEach(sc => {
+      const cloud = document.createElement('div');
+      cloud.className = 'weather-storm-cloud';
+      cloud.style.left = sc.left;
+      cloud.style.width = sc.w + 'px';
+      cloud.style.height = '86px';
+      cloud.style.animationDuration = sc.dur + 's';
+      cloud.style.animationDelay = sc.delay + 's';
+      cloud.innerHTML = `<svg viewBox="0 0 220 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g fill="#1E293B" fill-opacity="${isLockscreen ? '0.62' : '0.82'}">
+          <circle cx="52" cy="34" r="30"/><circle cx="104" cy="26" r="38"/><circle cx="160" cy="34" r="32"/>
+          <rect x="26" y="28" width="166" height="34" rx="17"/>
+        </g>
+      </svg>`;
+      container.appendChild(cloud);
+    });
+
+    // 2 Forked Radiating SVG Lightning Bolts (staggered strikes on upper-right & upper-left!)
+    [
+      { posProp: 'right', posVal: '7%', w: 124, h: 250, dur: '6.4s', delay: '0s' },
+      { posProp: 'left', posVal: '8%', w: 106, h: 215, dur: '9.2s', delay: '-3.7s' }
+    ].forEach(b => {
+      const bolt = document.createElement('div');
+      bolt.className = 'weather-lightning-bolt';
+      bolt.style[b.posProp] = b.posVal;
+      bolt.style.width = b.w + 'px';
+      bolt.style.height = b.h + 'px';
+      bolt.style.animationDuration = b.dur;
+      bolt.style.animationDelay = b.delay;
+      bolt.innerHTML = `<svg viewBox="0 0 120 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M68 4 L44 68 L64 68 L36 144 L56 144 L28 232" stroke="#E0E7FF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M48 72 L18 114 M58 106 L92 152 M42 156 L14 196" stroke="#7DD3FC" stroke-width="1.9" stroke-linecap="round"/>
+      </svg>`;
+      container.appendChild(bolt);
+    });
+
+    // 12 Wind-driven slanted rain streaks
+    for (let i = 0; i < 12; i++) {
+      const drop = document.createElement('span');
+      drop.className = 'weather-rain-streak';
+      drop.style.left = (5 + (i * 8) % 92) + '%';
+      drop.style.height = (34 + (i % 3) * 10) + 'px';
+      drop.style.animationDuration = (0.82 + (i % 3) * 0.15) + 's';
+      drop.style.animationDelay = (-i * 0.17) + 's';
+      container.appendChild(drop);
+    }
+    return;
+  }
+
   if (physics === 'breeze_petals' || physics === 'breeze_autumn') {
-    // 8 partikel ringan bertiup miring dari pojok kanan atas seperti dihembus angin
     for (let i = 0; i < 8; i++) {
       const el = document.createElement('span');
       el.className = 'ambient-wind-leaf';
@@ -292,11 +601,49 @@ function initAmbientParticles(themeId) {
     const el = document.createElement('span');
     el.className = 'ambient-heart';
     el.innerText = icons[i % icons.length];
-    el.style.left = Math.random() * 92 + '%';
-    el.style.fontSize = (11 + Math.random() * 9) + 'px';
-    el.style.animationDuration = (9 + Math.random() * 10) + 's';
-    el.style.animationDelay = (-Math.random() * 14) + 's';
+    el.style.left = ((i * 9.5 + 4) % 92) + '%';
+    el.style.fontSize = (11 + (i % 4) * 2.5) + 'px';
+    el.style.animationDuration = (9 + (i % 5) * 2.1) + 's';
+    el.style.animationDelay = (-i * 1.45) + 's';
     container.appendChild(el);
+  }
+}
+
+function initAmbientParticles(themeId) {
+  const container = document.getElementById('ambientBg');
+  if (!container) return;
+  if (lastRenderedAmbientTheme === themeId && container.childElementCount > 0) return;
+  lastRenderedAmbientTheme = themeId;
+  populateThemeAtmosphere(container, themeId, false);
+}
+
+// Render atmosfer hidup & hiasan sudut di Lockscreen (berlaku untuk SEMUA 18 tema, aman di atas wallpaper!)
+function renderPinScreenThemeAtmosphere(themeId) {
+  const targetId = themeId || getActiveThemeId();
+  const layer = document.getElementById('pinAtmosphereLayer');
+  const ambientBox = document.getElementById('pinThemeAmbient');
+  const cornerBox = document.getElementById('pinThemeCorner');
+  if (!layer || !ambientBox || !cornerBox) return;
+
+  const showAmbient = window.state?.settings?.ShowAmbient !== 'false';
+  if (!showAmbient) {
+    layer.classList.add('hidden');
+    return;
+  }
+  layer.classList.remove('hidden');
+
+  if (lastRenderedPinTheme === targetId && ambientBox.childElementCount > 0) return;
+  lastRenderedPinTheme = targetId;
+
+  populateThemeAtmosphere(ambientBox, targetId, true);
+
+  const cornerSvg = SEASON_CORNER_SVGS[targetId] || LOCKSCREEN_CLASSIC_CORNER_SVGS[targetId] || '';
+  if (cornerSvg) {
+    cornerBox.innerHTML = cornerSvg;
+    cornerBox.classList.remove('hidden');
+  } else {
+    cornerBox.innerHTML = '';
+    cornerBox.classList.add('hidden');
   }
 }
 
@@ -501,6 +848,7 @@ function showPinScreen() {
   updatePinDots();
   updatePinClock();
 
+  document.body.classList.add('pin-locked-active');
   const screen = document.getElementById('pinScreen');
   screen.style.opacity = '1';
   screen.style.transform = 'scale(1)';
@@ -508,6 +856,7 @@ function showPinScreen() {
   screen.classList.add('flex');
 
   applyPinWallpaper();
+  renderPinScreenThemeAtmosphere(getActiveThemeId());
 
   clearInterval(pinClockInterval);
   pinClockInterval = setInterval(updatePinClock, 15000);
@@ -516,6 +865,7 @@ function showPinScreen() {
 function hidePinScreen() {
   clearInterval(pinClockInterval);
   pinClockInterval = null;
+  document.body.classList.remove('pin-locked-active');
   const screen = document.getElementById('pinScreen');
   screen.classList.add('hidden');
   screen.classList.remove('flex');
@@ -1461,7 +1811,9 @@ function applyBrandingAndHero() {
 
   const ambientEl = document.getElementById('ambientBg');
   if (ambientEl) ambientEl.style.display = s.ShowAmbient === 'false' ? 'none' : 'block';
-  renderSeasonCornerDecor(getActiveThemeId());
+  const activeTheme = getActiveThemeId();
+  renderSeasonCornerDecor(activeTheme);
+  renderPinScreenThemeAtmosphere(activeTheme);
 }
 
 
@@ -1631,14 +1983,25 @@ function renderThemeSwatches() {
   const container = document.getElementById('themeSwatchGrid');
   if (!container) return;
   const activeId = getActiveThemeId();
+  const realWeatherThemes = window.THEMES.filter(t => t.realWeather);
   const seasonalThemes = window.THEMES.filter(t => t.seasonal);
-  const classicThemes = window.THEMES.filter(t => !t.seasonal);
+  const classicThemes = window.THEMES.filter(t => !t.realWeather && !t.seasonal);
 
   container.innerHTML = `
     <div class="space-y-2">
       <div class="flex items-center justify-between px-0.5">
-        <p class="text-[10.5px] font-extrabold text-accent">✨ Musim Fantasy &amp; Hembusan Angin</p>
+        <p class="text-[10.5px] font-extrabold text-accent">🌦️ Musim &amp; Cuaca Nyata</p>
         <span class="text-[9px] font-bold theme-badge px-2 py-0.5 rounded-full">Baru • 5 Tema</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        ${realWeatherThemes.map(t => buildThemeTileHTML(t, activeId)).join('')}
+      </div>
+    </div>
+
+    <div class="space-y-2 pt-1">
+      <div class="flex items-center justify-between px-0.5">
+        <p class="text-[10.5px] font-extrabold text-strong">✨ Musim Fantasy &amp; Hembusan Angin</p>
+        <span class="text-[9px] font-semibold text-muted">5 Tema</span>
       </div>
       <div class="grid grid-cols-2 gap-2">
         ${seasonalThemes.map(t => buildThemeTileHTML(t, activeId)).join('')}
@@ -1646,7 +2009,10 @@ function renderThemeSwatches() {
     </div>
 
     <div class="space-y-2 pt-1">
-      <p class="text-[10.5px] font-extrabold text-muted px-0.5">🎨 Koleksi Klasik Romantis</p>
+      <div class="flex items-center justify-between px-0.5">
+        <p class="text-[10.5px] font-extrabold text-muted">🎨 Koleksi Klasik Romantis</p>
+        <span class="text-[9px] font-semibold text-muted">8 Tema</span>
+      </div>
       <div class="grid grid-cols-2 gap-2">
         ${classicThemes.map(t => buildThemeTileHTML(t, activeId)).join('')}
       </div>
@@ -1792,7 +2158,7 @@ function exportFullBackupJSON() {
     delete s.EmailSecretToken;
     const backup = {
       app: 'Our Future',
-      version: 'v23',
+      version: 'v24',
       exportedAt: new Date().toISOString(),
       couple: `${s.Partner1 || 'Aku'} & ${s.Partner2 || 'Kamu'}`,
       data: {

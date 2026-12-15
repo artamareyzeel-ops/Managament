@@ -543,3 +543,228 @@ body.app-bg-paused .settings-accordion::after,
 [data-ambient="off"] .settings-accordion::after {
   animation-play-state: paused !important;
 }
+
+
+/* ================= V24: REAL WEATHER PHYSICS (SNOW, RAIN, AUTUMN, WALKING CLOUDS, RADIATING LIGHTNING) & LOCKSCREEN ================= */
+
+/* 1. Salju Nyata (2-Depth Real Snowfall) */
+.weather-snow-near,
+.weather-snow-far {
+  position: absolute;
+  top: -28px;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform, opacity;
+}
+
+.weather-snow-near {
+  animation: realSnowFallNear linear infinite;
+  filter: drop-shadow(0 2px 4px rgba(14, 116, 144, 0.22));
+}
+
+.weather-snow-far {
+  animation: realSnowFallFar linear infinite;
+  filter: blur(0.8px);
+}
+
+@keyframes realSnowFallNear {
+  0% { transform: translate3d(0, -10px, 0) rotate(0deg) scale(0.9); opacity: 0; }
+  10% { opacity: 0.92; }
+  45% { transform: translate3d(26px, 46vh, 0) rotate(110deg) scale(1.04); opacity: 0.86; }
+  85% { opacity: 0.62; }
+  100% { transform: translate3d(-22px, 102vh, 0) rotate(240deg) scale(0.92); opacity: 0; }
+}
+
+@keyframes realSnowFallFar {
+  0% { transform: translate3d(0, -10px, 0) scale(0.65); opacity: 0; }
+  15% { opacity: 0.55; }
+  55% { transform: translate3d(-18px, 52vh, 0) scale(0.72); opacity: 0.48; }
+  100% { transform: translate3d(14px, 102vh, 0) scale(0.62); opacity: 0; }
+}
+
+/* 2. Hujan Rintik & Badai (Slanted Raindrop Streaks + Expanding Water Ripples) */
+.weather-rain-streak {
+  position: absolute;
+  top: -60px;
+  width: 1.6px;
+  height: 38px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(186, 230, 253, 0.72) 72%, rgba(255, 255, 255, 0.95) 100%);
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: rainStreakFall linear infinite;
+}
+
+@keyframes rainStreakFall {
+  0% { transform: translate3d(34px, -40px, 0) rotate(14deg); opacity: 0; }
+  12% { opacity: 0.82; }
+  88% { opacity: 0.68; }
+  100% { transform: translate3d(-115px, 104vh, 0) rotate(14deg); opacity: 0; }
+}
+
+.weather-rain-ripple {
+  position: absolute;
+  width: 28px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.3px solid rgba(125, 211, 252, 0.62);
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: rainRippleExpand ease-out infinite;
+}
+
+@keyframes rainRippleExpand {
+  0% { transform: scale(0.25); opacity: 0.85; }
+  75% { opacity: 0.32; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+
+@keyframes skinRainRipplePulse {
+  0%, 100% { transform: scale(0.95) translate3d(0, 0, 0); opacity: 0.58; }
+  50% { transform: scale(1.06) translate3d(-2px, -2px, 0); opacity: 0.92; }
+}
+
+/* 3. Gugur Alami (3D Tumbling Dry Leaves + Wind Breeze Ribbon) */
+.weather-autumn-leaf {
+  position: absolute;
+  top: -32px;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform, opacity;
+  animation: realAutumnTumble ease-in-out infinite;
+}
+
+@keyframes realAutumnTumble {
+  0% { transform: translate3d(30px, -20px, 0) rotate(0deg) scaleX(1); opacity: 0; }
+  12% { opacity: 0.88; }
+  36% { transform: translate3d(-90px, 32vh, 0) rotate(95deg) scaleX(-0.72); opacity: 0.82; }
+  68% { transform: translate3d(-210px, 66vh, 0) rotate(205deg) scaleX(0.94); opacity: 0.72; }
+  100% { transform: translate3d(-340px, 102vh, 0) rotate(320deg) scaleX(-0.8); opacity: 0; }
+}
+
+.weather-wind-swirl {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: windBreezeGlide ease-in-out infinite;
+}
+
+@keyframes windBreezeGlide {
+  0% { transform: translate3d(85px, 10px, 0) scaleX(0.88); opacity: 0; }
+  25% { opacity: 0.52; }
+  70% { opacity: 0.38; }
+  100% { transform: translate3d(-240px, -18px, 0) scaleX(1.08); opacity: 0; }
+}
+
+/* 4. Berawan Adem (Walking Clouds Across Sky & Card Ribbons) */
+.weather-cloud-walker {
+  position: absolute;
+  left: -170px;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform, opacity;
+  animation: cloudWalkAcross linear infinite;
+}
+
+@keyframes cloudWalkAcross {
+  0% { transform: translate3d(-40px, 0, 0); opacity: 0; }
+  10% { opacity: var(--cloud-op, 0.78); }
+  50% { transform: translate3d(260px, -6px, 0); opacity: var(--cloud-op, 0.78); }
+  90% { opacity: var(--cloud-op, 0.78); }
+  100% { transform: translate3d(580px, 2px, 0); opacity: 0; }
+}
+
+@keyframes skinCloudRibbonWalk {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-180px, 0, 0); }
+}
+
+@keyframes skinCloudDriftBob {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.74; }
+  50% { transform: translate3d(-10px, -4px, 0) scale(1.04); opacity: 0.96; }
+}
+
+/* 5. Mendung Petir (Rolling Storm Clouds + Radiating Branched Lightning Bolts + Electric Rim Surge) */
+.weather-storm-cloud {
+  position: absolute;
+  top: -12px;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: stormCloudRoll ease-in-out infinite;
+}
+
+@keyframes stormCloudRoll {
+  0%, 100% { transform: translate3d(-18px, 0, 0) scale(1); opacity: 0.72; }
+  50% { transform: translate3d(22px, 4px, 0) scale(1.05); opacity: 0.9; }
+}
+
+.weather-lightning-bolt {
+  position: absolute;
+  top: -6px;
+  pointer-events: none;
+  opacity: 0;
+  filter: drop-shadow(0 0 12px rgba(165, 180, 252, 0.95)) drop-shadow(0 0 24px rgba(56, 189, 248, 0.75));
+  will-change: transform, opacity;
+  animation: lightningBoltStrike linear infinite;
+}
+
+/* Realistic double-flicker radiating lightning strike */
+@keyframes lightningBoltStrike {
+  0%, 74%, 100% { opacity: 0; transform: scaleY(0.94); }
+  75.5% { opacity: 0.98; transform: scaleY(1); }
+  77% { opacity: 0.22; transform: scaleY(1); }
+  78.8% { opacity: 1; transform: scaleY(1.02); }
+  82% { opacity: 0.42; transform: scaleY(1); }
+  86% { opacity: 0; transform: scaleY(0.98); }
+}
+
+.weather-sky-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 72% 14%, rgba(199, 210, 254, 0.28) 0%, rgba(56, 189, 248, 0.14) 44%, transparent 78%);
+  will-change: opacity;
+  animation: lightningSkyFlash linear infinite;
+}
+
+@keyframes lightningSkyFlash {
+  0%, 74%, 100% { opacity: 0; }
+  75.5% { opacity: 0.9; }
+  77.2% { opacity: 0.18; }
+  79% { opacity: 1; }
+  85% { opacity: 0; }
+}
+
+@keyframes skinStormBoltFlash {
+  0%, 68%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.62; filter: brightness(1); }
+  70% { transform: translate3d(-1px, 1px, 0) scale(1.03); opacity: 1; filter: brightness(1.45) drop-shadow(0 0 8px rgba(129, 140, 248, 0.8)); }
+  72% { opacity: 0.7; filter: brightness(1.05); }
+  74% { transform: translate3d(0, 1px, 0) scale(1.04); opacity: 1; filter: brightness(1.55) drop-shadow(0 0 12px rgba(56, 189, 248, 0.9)); }
+  79% { opacity: 0.68; filter: brightness(1); }
+}
+
+@keyframes skinElectricRimSurge {
+  0%, 67%, 100% { opacity: 0.42; transform: scaleX(0.94); }
+  70% { opacity: 1; transform: scaleX(1.03); }
+  72.5% { opacity: 0.55; transform: scaleX(1); }
+  74.5% { opacity: 1; transform: scaleX(1.04); }
+  80% { opacity: 0.46; transform: scaleX(0.96); }
+}
+
+/* Hemat GPU: saat Lockscreen terbuka, pause ambient utama di belakangnya; saat app di background / ambient off, pause keduanya */
+body.pin-locked-active #ambientBg *,
+body.pin-locked-active #seasonCornerDecor {
+  animation-play-state: paused !important;
+}
+
+body.app-bg-paused #pinAtmosphereLayer *,
+[data-ambient="off"] #pinAtmosphereLayer * {
+  animation-play-state: paused !important;
+}
+
+[data-ambient="off"] #pinAtmosphereLayer {
+  display: none !important;
+}

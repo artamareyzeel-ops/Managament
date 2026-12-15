@@ -4442,3 +4442,511 @@ div.theme-card.rounded-2xl::after {
   --t3-anim: skinGoldDiamondGleam 4.6s ease-in-out infinite;
   --t3-op: 0.5;
 }
+
+
+/* ============================================================================
+   OUR FUTURE v24 — 5 TEMA MUSIM & CUACA NYATA (REAL WEATHER) + LOCKSCREEN ATMOSPHERE
+   ============================================================================ */
+
+/* 1. SALJU NYATA — Real Snowfall (Terang Dingin Bersih) */
+[data-theme="real_snow"] {
+  --bg-outer: #D5E4F0;
+  --bg-app: #EEF5FB;
+  --dot-color: rgba(2, 132, 199, 0.08);
+  --aura-1: rgba(125, 211, 252, 0.26);
+  --aura-2: rgba(186, 230, 253, 0.24);
+  --bg-card: rgba(255, 255, 255, 0.89);
+  --bg-card-solid: #FFFFFF;
+  --bg-soft: #E1EEF8;
+  --bg-input: #F2F8FD;
+  --bg-badge: #D6EAF8;
+  --sticky-bg: linear-gradient(145deg, #FFFFFF 0%, #EBF5FC 100%);
+  --banner-grad: linear-gradient(145deg, #D5E9F8 0%, #EEF6FC 54%, #FFFFFF 100%);
+  --text-main: #1E3A5F;
+  --text-strong: #0F2942;
+  --text-muted: #5B7A99;
+  --accent: #0284C7;
+  --accent-deep: #0369A1;
+  --accent-soft: #7DD3FC;
+  --border-color: #BAE6FD;
+  --border-subtle: rgba(2, 132, 199, 0.22);
+  --hero-grad: linear-gradient(135deg, #0369A1 0%, #0284C7 52%, #38BDF8 100%);
+  --splash-grad: linear-gradient(180deg, #D5E8F7 0%, #EAF3FB 55%, #F5FAFF 100%);
+  --nav-bg: rgba(255, 255, 255, 0.92);
+  --shadow-accent: rgba(2, 132, 199, 0.25);
+  --polaroid-bg: #FFFFFF;
+  --polaroid-text: #0F2942;
+  --tape-color: rgba(125, 211, 252, 0.44);
+  --chart-1: #0284C7;
+  --chart-2: #38BDF8;
+  --chart-3: #60A5FA;
+  --chart-4: #818CF8;
+  --chart-5: #7DD3FC;
+  --chart-6: #0369A1;
+
+  --skin-inner-ring: inset 0 0 0 2.5px rgba(186, 230, 253, 0.45);
+  --t1-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 98' fill='none'%3E %3Cpath d='M18 0 L140 0 L140 30 Q124 34 112 24 Q98 32 82 20 Q64 28 48 16 Q30 20 18 0 Z' fill='%23FFFFFF' fill-opacity='0.95'/%3E %3Cpath d='M118 22 L121 48 L124 22 Z M96 19 L98.5 39 L101 19 Z M131 24 L133 42 L135 24 Z' fill='%23BAE6FD' fill-opacity='0.82'/%3E %3Cpath d='M138 14 C112 24 88 34 62 42' stroke='%2364748B' stroke-width='2.6' stroke-linecap='round'/%3E %3Cpath d='M136 12 C112 21 88 31 64 39' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round'/%3E %3Cg transform='translate(86 58)' stroke='%230284C7' stroke-opacity='0.75' stroke-width='1.8' stroke-linecap='round'%3E %3Cline x1='-10' y1='0' x2='10' y2='0'/%3E%3Cline x1='0' y1='-10' x2='0' y2='10'/%3E %3Cline x1='-7' y1='-7' x2='7' y2='7'/%3E%3Cline x1='-7' y1='7' x2='7' y2='-7'/%3E %3C/g%3E %3Ccircle cx='114' cy='64' r='3.2' fill='%23FFFFFF' stroke='%237DD3FC' stroke-width='1'/%3E %3Ccircle cx='64' cy='54' r='2.4' fill='%23FFFFFF'/%3E %3C/svg%3E");
+  --t1-w: 136px;
+  --t1-h: 94px;
+  --t1-top: -2px;
+  --t1-right: -2px;
+  --t1-origin: top right;
+  --t1-anim: skinFrostCrystalChime 5.4s ease-in-out infinite;
+  --t1-op: 0.96;
+  --t1-b-top: 0px;
+  --t1-b-left: 0px;
+  --t1-b-right: 0px;
+  --t1-b-h: 14px;
+  --t1-b-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 16' preserveAspectRatio='none'%3E %3Cpath d='M0 0 L160 0 L160 7 Q140 15 120 7 Q100 14 80 6 Q60 15 40 7 Q20 14 0 7 Z' fill='%23FFFFFF' fill-opacity='0.92'/%3E %3Cpath d='M0 7 Q20 14 40 7 Q60 15 80 6 Q100 14 120 7 Q140 15 160 7' stroke='%23BAE6FD' stroke-opacity='0.7' stroke-width='1.2' fill='none'/%3E %3C/svg%3E");
+  --t1-b-size: 100% 14px;
+  --t1-b-rad: 0px;
+  --t1-b-anim: none;
+  --t1-b-op: 0.95;
+
+  --t2-rim-top: 0px;
+  --t2-rim-left: 0px;
+  --t2-rim-right: 0px;
+  --t2-rim-h: 12px;
+  --t2-rim-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 16' preserveAspectRatio='none'%3E %3Cpath d='M0 0 L160 0 L160 7 Q140 15 120 7 Q100 14 80 6 Q60 15 40 7 Q20 14 0 7 Z' fill='%23FFFFFF' fill-opacity='0.92'/%3E %3Cpath d='M0 7 Q20 14 40 7 Q60 15 80 6 Q100 14 120 7 Q140 15 160 7' stroke='%23BAE6FD' stroke-opacity='0.7' stroke-width='1.2' fill='none'/%3E %3C/svg%3E");
+  --t2-rim-size: 100% 12px;
+  --t2-rim-rad: 0px;
+  --t2-rim-anim: none;
+  --t2-rim-op: 0.94;
+  --t2-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 68' fill='none'%3E %3Cpath d='M14 68 Q46 52 84 58 L84 68 Z' fill='%23FFFFFF' fill-opacity='0.88'/%3E %3Cg transform='translate(56 38)' stroke='%230284C7' stroke-opacity='0.72' stroke-width='2' stroke-linecap='round'%3E %3Cline x1='-13' y1='0' x2='13' y2='0'/%3E%3Cline x1='0' y1='-13' x2='0' y2='13'/%3E %3Cline x1='-9.2' y1='-9.2' x2='9.2' y2='9.2'/%3E%3Cline x1='-9.2' y1='9.2' x2='9.2' y2='-9.2'/%3E %3Ccircle cx='0' cy='0' r='3.5' fill='%23E0F2FE'/%3E %3C/g%3E %3Ccircle cx='28' cy='48' r='3' fill='%237DD3FC' fill-opacity='0.7'/%3E %3C/svg%3E");
+  --t2-w: 76px;
+  --t2-h: 60px;
+  --t2-bot: 0px;
+  --t2-right: 0px;
+  --t2-origin: 65% 56%;
+  --t2-anim: skinGentleSpinFloat 6.5s ease-in-out infinite;
+  --t2-op: 0.8;
+
+  --t3-rim-top: 0px;
+  --t3-rim-left: 0px;
+  --t3-rim-right: 0px;
+  --t3-rim-h: 8px;
+  --t3-rim-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 16' preserveAspectRatio='none'%3E %3Cpath d='M0 0 L160 0 L160 7 Q140 15 120 7 Q100 14 80 6 Q60 15 40 7 Q20 14 0 7 Z' fill='%23FFFFFF' fill-opacity='0.92'/%3E %3Cpath d='M0 7 Q20 14 40 7 Q60 15 80 6 Q100 14 120 7 Q140 15 160 7' stroke='%23BAE6FD' stroke-opacity='0.7' stroke-width='1.2' fill='none'/%3E %3C/svg%3E");
+  --t3-rim-size: 100% 8px;
+  --t3-rim-anim: none;
+  --t3-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 68' fill='none'%3E %3Cpath d='M14 68 Q46 52 84 58 L84 68 Z' fill='%23FFFFFF' fill-opacity='0.88'/%3E %3Cg transform='translate(56 38)' stroke='%230284C7' stroke-opacity='0.72' stroke-width='2' stroke-linecap='round'%3E %3Cline x1='-13' y1='0' x2='13' y2='0'/%3E%3Cline x1='0' y1='-13' x2='0' y2='13'/%3E %3Cline x1='-9.2' y1='-9.2' x2='9.2' y2='9.2'/%3E%3Cline x1='-9.2' y1='9.2' x2='9.2' y2='-9.2'/%3E %3Ccircle cx='0' cy='0' r='3.5' fill='%23E0F2FE'/%3E %3C/g%3E %3Ccircle cx='28' cy='48' r='3' fill='%237DD3FC' fill-opacity='0.7'/%3E %3C/svg%3E");
+  --t3-anim: skinGentleSpinFloat 7s ease-in-out infinite;
+  --t3-op: 0.55;
+}
+
+/* 2. HUJAN RINTIK — Cozy Rainy Day (Gelap Kebiruan Lo-Fi) */
+[data-theme="real_rain"] {
+  --bg-outer: #0B1219;
+  --bg-app: #131E29;
+  --dot-color: rgba(125, 211, 252, 0.09);
+  --aura-1: rgba(56, 189, 248, 0.16);
+  --aura-2: rgba(148, 163, 184, 0.14);
+  --bg-card: rgba(25, 39, 53, 0.86);
+  --bg-card-solid: #192735;
+  --bg-soft: #213345;
+  --bg-input: #1C2C3C;
+  --bg-badge: #263B50;
+  --sticky-bg: linear-gradient(145deg, #1D2E3F 0%, #24384C 100%);
+  --banner-grad: linear-gradient(150deg, #1E3246 0%, #172636 55%, #121D28 100%);
+  --text-main: #DCE8F2;
+  --text-strong: #F1F7FC;
+  --text-muted: #8CA5BC;
+  --accent: #38BDF8;
+  --accent-deep: #0284C7;
+  --accent-soft: #94A3B8;
+  --border-color: #314B63;
+  --border-subtle: rgba(56, 189, 248, 0.25);
+  --hero-grad: linear-gradient(135deg, #075985 0%, #0284C7 52%, #38BDF8 100%);
+  --splash-grad: linear-gradient(180deg, #172736 0%, #1D3042 55%, #131E29 100%);
+  --nav-bg: rgba(21, 34, 47, 0.92);
+  --shadow-accent: rgba(56, 189, 248, 0.25);
+  --polaroid-bg: #F4F9FD;
+  --polaroid-text: #132333;
+  --tape-color: rgba(56, 189, 248, 0.42);
+  --chart-1: #38BDF8;
+  --chart-2: #7DD3FC;
+  --chart-3: #94A3B8;
+  --chart-4: #60A5FA;
+  --chart-5: #22D3EE;
+  --chart-6: #818CF8;
+
+  --skin-inner-ring: inset 0 0 0 1.5px rgba(186, 230, 253, 0.16);
+  --t1-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 98' fill='none'%3E %3Cg fill='%2364748B' fill-opacity='0.58'%3E %3Ccircle cx='88' cy='20' r='18'/%3E%3Ccircle cx='110' cy='18' r='22'/%3E%3Ccircle cx='128' cy='24' r='18'/%3E %3Crect x='76' y='18' width='60' height='22' rx='11'/%3E %3C/g%3E %3Cg stroke='%237DD3FC' stroke-opacity='0.75' stroke-width='1.7' stroke-linecap='round'%3E %3Cline x1='84' y1='46' x2='76' y2='68'/%3E %3Cline x1='102' y1='44' x2='94' y2='72'/%3E %3Cline x1='120' y1='46' x2='112' y2='68'/%3E %3Cline x1='92' y1='62' x2='86' y2='80'/%3E %3Cline x1='111' y1='60' x2='105' y2='82'/%3E %3C/g%3E %3Cpath d='M64 48 C64 48 59 55 59 58.5 A5 5 0 0 0 69 58.5 C69 55 64 48 64 48 Z' fill='%2338BDF8' fill-opacity='0.78'/%3E %3C/svg%3E");
+  --t1-w: 136px;
+  --t1-h: 94px;
+  --t1-origin: top right;
+  --t1-anim: skinSeaweedTide 4.8s ease-in-out infinite;
+  --t1-op: 0.94;
+  --t1-b-top: 2px;
+  --t1-b-left: 0px;
+  --t1-b-right: auto;
+  --t1-b-w: calc(100% + 120px);
+  --t1-b-h: 12px;
+  --t1-b-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' fill='none'%3E %3Ccircle cx='14' cy='5' r='3.2' fill='%23BAE6FD' fill-opacity='0.62'/%3E %3Ccircle cx='38' cy='4' r='2.2' fill='%23E0F2FE' fill-opacity='0.55'/%3E %3Cellipse cx='64' cy='6' rx='3' ry='4.2' fill='%237DD3FC' fill-opacity='0.6'/%3E %3Ccircle cx='90' cy='4.5' r='2.6' fill='%23BAE6FD' fill-opacity='0.58'/%3E %3Ccircle cx='108' cy='5.5' r='2' fill='%23E0F2FE' fill-opacity='0.5'/%3E %3C/svg%3E");
+  --t1-b-rep: repeat-x;
+  --t1-b-size: 120px 12px;
+  --t1-b-rad: 0px;
+  --t1-b-anim: skinCreamSlide 11s linear infinite;
+  --t1-b-op: 0.88;
+
+  --t2-rim-top: 2px;
+  --t2-rim-left: 0px;
+  --t2-rim-right: auto;
+  --t2-rim-w: calc(100% + 120px);
+  --t2-rim-h: 11px;
+  --t2-rim-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' fill='none'%3E %3Ccircle cx='14' cy='5' r='3.2' fill='%23BAE6FD' fill-opacity='0.62'/%3E %3Ccircle cx='38' cy='4' r='2.2' fill='%23E0F2FE' fill-opacity='0.55'/%3E %3Cellipse cx='64' cy='6' rx='3' ry='4.2' fill='%237DD3FC' fill-opacity='0.6'/%3E %3Ccircle cx='90' cy='4.5' r='2.6' fill='%23BAE6FD' fill-opacity='0.58'/%3E %3Ccircle cx='108' cy='5.5' r='2' fill='%23E0F2FE' fill-opacity='0.5'/%3E %3C/svg%3E");
+  --t2-rim-rep: repeat-x;
+  --t2-rim-size: 120px 11px;
+  --t2-rim-rad: 0px;
+  --t2-rim-anim: skinCreamSlide 12s linear infinite;
+  --t2-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 68' fill='none'%3E %3Cellipse cx='48' cy='56' rx='24' ry='6.5' stroke='%2338BDF8' stroke-opacity='0.55' stroke-width='1.5'/%3E %3Cellipse cx='48' cy='56' rx='13' ry='3.4' stroke='%23BAE6FD' stroke-opacity='0.7' stroke-width='1.3'/%3E %3Cg transform='translate(58 34) rotate(12)'%3E %3Cpath d='M-16 2 A16 16 0 0 1 16 2 Z' fill='%2338BDF8' fill-opacity='0.58' stroke='%23BAE6FD' stroke-width='1.2'/%3E %3Cpath d='M0 2 L0 15 A3.5 3.5 0 0 1 -7 15' stroke='%23E0F2FE' stroke-width='1.6' stroke-linecap='round'/%3E %3C/g%3E %3Cpath d='M26 36 C26 36 22.5 41.5 22.5 44 A3.5 3.5 0 0 0 29.5 44 C29.5 41.5 26 36 26 36 Z' fill='%237DD3FC' fill-opacity='0.72'/%3E %3C/svg%3E");
+  --t2-w: 80px;
+  --t2-h: 62px;
+  --t2-origin: bottom right;
+  --t2-anim: skinRainRipplePulse 3.6s ease-in-out infinite;
+  --t2-op: 0.78;
+
+  --t3-rim-bg: linear-gradient(90deg, transparent, #38BDF8, #BAE6FD, transparent);
+  --t3-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none'%3E %3Cpath d='M18 7 C18 7 11 16.5 11 21 A7 7 0 0 0 25 21 C25 16.5 18 7 18 7 Z' fill='%2338BDF8' fill-opacity='0.75'/%3E %3Ccircle cx='15.5' cy='19.5' r='2' fill='%23E0F2FE'/%3E %3C/svg%3E");
+  --t3-anim: skinBubbleBob 3.8s ease-in-out infinite;
+  --t3-op: 0.54;
+}
+
+/* 3. GUGUR ALAMI — Autumn Breeze (Terang Senja Kecokelatan) */
+[data-theme="real_autumn"] {
+  --bg-outer: #E5CEB2;
+  --bg-app: #FBF4EB;
+  --dot-color: rgba(194, 65, 12, 0.085);
+  --aura-1: rgba(217, 119, 6, 0.19);
+  --aura-2: rgba(180, 83, 9, 0.15);
+  --bg-card: rgba(255, 251, 246, 0.90);
+  --bg-card-solid: #FFFDF9;
+  --bg-soft: #F5E6D3;
+  --bg-input: #FAF0E2;
+  --bg-badge: #F3DEC4;
+  --sticky-bg: linear-gradient(145deg, #FFFDF8 0%, #F7E8D4 100%);
+  --banner-grad: linear-gradient(145deg, #F3D9B9 0%, #FBF3E8 56%, #FDF8F2 100%);
+  --text-main: #5C2410;
+  --text-strong: #431407;
+  --text-muted: #8C5E45;
+  --accent: #C2410C;
+  --accent-deep: #9A3412;
+  --accent-soft: #D97706;
+  --border-color: #E7C29E;
+  --border-subtle: rgba(194, 65, 12, 0.24);
+  --hero-grad: linear-gradient(135deg, #7C2D12 0%, #C2410C 52%, #D97706 100%);
+  --splash-grad: linear-gradient(180deg, #F2D8B8 0%, #FAF0E2 55%, #FBF4EB 100%);
+  --nav-bg: rgba(255, 250, 243, 0.93);
+  --shadow-accent: rgba(194, 65, 12, 0.26);
+  --polaroid-bg: #FFFDF9;
+  --polaroid-text: #431407;
+  --tape-color: rgba(194, 65, 12, 0.36);
+  --chart-1: #C2410C;
+  --chart-2: #D97706;
+  --chart-3: #B45309;
+  --chart-4: #EA580C;
+  --chart-5: #92400E;
+  --chart-6: #F59E0B;
+
+  --skin-inner-ring: inset 0 0 0 2px rgba(180, 83, 9, 0.15);
+  --t1-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 98' fill='none'%3E %3Cpath d='M138 10 C108 16 80 28 48 44' stroke='%235C2D16' stroke-width='3' stroke-linecap='round'/%3E %3Cpath d='M106 18 C112 36 118 52 126 70' stroke='%235C2D16' stroke-width='2.1' stroke-linecap='round'/%3E %3Cpath d='M22 26 Q52 16 74 26 T116 24' stroke='%23D97706' stroke-opacity='0.38' stroke-width='1.6' stroke-linecap='round'/%3E %3Cg transform='translate(106 24) rotate(20)'%3E %3Cpath d='M0 -15 C7 -12 12 -5 10 3 C8 10 3 14 0 16 C-3 14 -8 10 -10 3 C-12 -5 -7 -12 0 -15 Z' fill='%23C2410C' stroke='%237C2D12' stroke-width='1'/%3E %3Cline x1='0' y1='-13' x2='0' y2='15' stroke='%23FED7AA' stroke-width='1'/%3E %3C/g%3E %3Cg transform='translate(72 34) rotate(-24) scale(0.84)'%3E %3Cpath d='M0 -15 C7 -12 12 -5 10 3 C8 10 3 14 0 16 C-3 14 -8 10 -10 3 C-12 -5 -7 -12 0 -15 Z' fill='%23D97706' stroke='%2392400E' stroke-width='1'/%3E %3Cline x1='0' y1='-13' x2='0' y2='15' stroke='%23FEF3C7' stroke-width='1'/%3E %3C/g%3E %3Cg transform='translate(120 56) rotate(38) scale(0.76)'%3E %3Cpath d='M0 -15 C7 -12 12 -5 10 3 C8 10 3 14 0 16 C-3 14 -8 10 -10 3 C-12 -5 -7 -12 0 -15 Z' fill='%23B45309'/%3E %3C/g%3E %3C/svg%3E");
+  --t1-w: 134px;
+  --t1-h: 94px;
+  --t1-origin: top right;
+  --t1-anim: skinAutumnBoughSway 4.8s ease-in-out infinite;
+  --t1-op: 0.94;
+  --t1-b-top: 16px;
+  --t1-b-left: auto;
+  --t1-b-right: 84px;
+  --t1-b-w: 84px;
+  --t1-b-h: 34px;
+  --t1-b-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 40' fill='none'%3E %3Cpath d='M6 26 Q34 10 62 22 T90 16' stroke='%23C2410C' stroke-opacity='0.38' stroke-width='2' stroke-linecap='round'/%3E %3Cpath d='M20 33 Q48 22 76 30' stroke='%23D97706' stroke-opacity='0.32' stroke-width='1.5' stroke-linecap='round'/%3E %3C/svg%3E");
+  --t1-b-size: contain;
+  --t1-b-anim: skinEdgeGlowGlide 4.6s ease-in-out infinite;
+  --t1-b-op: 0.85;
+
+  --t2-rim-bg: linear-gradient(90deg, transparent, #C2410C, #D97706, #C2410C, transparent);
+  --t2-rim-h: 2.5px;
+  --t2-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 86 68' fill='none'%3E %3Cpath d='M22 62 Q52 54 80 34' stroke='%2378350F' stroke-opacity='0.65' stroke-width='2' stroke-linecap='round'/%3E %3Cg transform='translate(58 44) rotate(28) scale(0.85)'%3E %3Cpath d='M0 -14 C7 -11 11 -4 9 3 C7 9 3 13 0 15 C-3 13 -7 9 -9 3 C-11 -4 -7 -11 0 -14 Z' fill='%23C2410C' fill-opacity='0.78'/%3E %3Cline x1='0' y1='-12' x2='0' y2='14' stroke='%23FED7AA' stroke-width='1'/%3E %3C/g%3E %3Cg transform='translate(36 54) rotate(-20) scale(0.72)'%3E %3Cpath d='M0 -14 C7 -11 11 -4 9 3 C7 9 3 13 0 15 C-3 13 -7 9 -9 3 C-11 -4 -7 -11 0 -14 Z' fill='%23D97706' fill-opacity='0.8'/%3E %3C/g%3E %3C/svg%3E");
+  --t2-w: 76px;
+  --t2-h: 60px;
+  --t2-origin: bottom right;
+  --t2-anim: skinLeafRustle 4.3s ease-in-out infinite;
+  --t2-op: 0.78;
+
+  --t3-rim-bg: linear-gradient(90deg, transparent, #C2410C, #D97706, transparent);
+  --t3-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 86 68' fill='none'%3E %3Cpath d='M22 62 Q52 54 80 34' stroke='%2378350F' stroke-opacity='0.65' stroke-width='2' stroke-linecap='round'/%3E %3Cg transform='translate(58 44) rotate(28) scale(0.85)'%3E %3Cpath d='M0 -14 C7 -11 11 -4 9 3 C7 9 3 13 0 15 C-3 13 -7 9 -9 3 C-11 -4 -7 -11 0 -14 Z' fill='%23C2410C' fill-opacity='0.78'/%3E %3Cline x1='0' y1='-12' x2='0' y2='14' stroke='%23FED7AA' stroke-width='1'/%3E %3C/g%3E %3Cg transform='translate(36 54) rotate(-20) scale(0.72)'%3E %3Cpath d='M0 -14 C7 -11 11 -4 9 3 C7 9 3 13 0 15 C-3 13 -7 9 -9 3 C-11 -4 -7 -11 0 -14 Z' fill='%23D97706' fill-opacity='0.8'/%3E %3C/g%3E %3C/svg%3E");
+  --t3-anim: skinLeafRustle 4.8s ease-in-out infinite;
+  --t3-op: 0.5;
+}
+
+/* 4. BERAWAN ADEM — Soft Cloudy Sky (Terang Langit Biru-Putih + Awan Berjalan) */
+[data-theme="real_cloudy"] {
+  --bg-outer: #CBE3F8;
+  --bg-app: #ECF6FE;
+  --dot-color: rgba(2, 132, 199, 0.075);
+  --aura-1: rgba(96, 165, 250, 0.22);
+  --aura-2: rgba(253, 224, 71, 0.16);
+  --bg-card: rgba(255, 255, 255, 0.92);
+  --bg-card-solid: #FFFFFF;
+  --bg-soft: #DFEFFD;
+  --bg-input: #F0F8FF;
+  --bg-badge: #D2E9FC;
+  --sticky-bg: linear-gradient(145deg, #FFFFFF 0%, #E9F5FE 100%);
+  --banner-grad: linear-gradient(145deg, #CDE7FC 0%, #EAF5FE 55%, #FFFDF4 100%);
+  --text-main: #184873;
+  --text-strong: #0C3559;
+  --text-muted: #5A84A8;
+  --accent: #0284C7;
+  --accent-deep: #0369A1;
+  --accent-soft: #60A5FA;
+  --border-color: #BAE6FD;
+  --border-subtle: rgba(2, 132, 199, 0.2);
+  --hero-grad: linear-gradient(135deg, #0369A1 0%, #0284C7 52%, #60A5FA 100%);
+  --splash-grad: linear-gradient(180deg, #CBE5FB 0%, #E7F4FE 55%, #F5FAFF 100%);
+  --nav-bg: rgba(255, 255, 255, 0.93);
+  --shadow-accent: rgba(2, 132, 199, 0.22);
+  --polaroid-bg: #FFFFFF;
+  --polaroid-text: #0C3559;
+  --tape-color: rgba(96, 165, 250, 0.42);
+  --chart-1: #0284C7;
+  --chart-2: #60A5FA;
+  --chart-3: #38BDF8;
+  --chart-4: #FBBF24;
+  --chart-5: #93C5FD;
+  --chart-6: #0369A1;
+
+  --skin-inner-ring: inset 0 0 0 2.5px rgba(147, 197, 253, 0.25);
+  --t1-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 146 98' fill='none'%3E %3Ccircle cx='116' cy='24' r='18' fill='%23FDE047' fill-opacity='0.85'/%3E %3Ccircle cx='116' cy='24' r='26' fill='%23FEF08A' fill-opacity='0.35'/%3E %3Cg fill='%23FFFFFF' fill-opacity='0.95'%3E %3Ccircle cx='76' cy='34' r='16'/%3E%3Ccircle cx='96' cy='28' r='21'/%3E%3Ccircle cx='118' cy='34' r='17'/%3E %3Crect x='64' y='30' width='66' height='22' rx='11'/%3E %3C/g%3E %3Cg fill='%23E0F2FE' fill-opacity='0.88'%3E %3Ccircle cx='48' cy='48' r='11'/%3E%3Ccircle cx='62' cy='44' r='14'/%3E%3Ccircle cx='76' cy='49' r='11'/%3E %3Crect x='40' y='46' width='44' height='15' rx='7.5'/%3E %3C/g%3E %3C/svg%3E");
+  --t1-w: 140px;
+  --t1-h: 94px;
+  --t1-top: -2px;
+  --t1-right: -2px;
+  --t1-origin: center center;
+  --t1-anim: skinCloudDriftBob 6.2s ease-in-out infinite;
+  --t1-op: 0.96;
+  --t1-b-top: auto;
+  --t1-b-bot: 0px;
+  --t1-b-left: 0px;
+  --t1-b-right: auto;
+  --t1-b-w: calc(100% + 180px);
+  --t1-b-h: 22px;
+  --t1-b-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 26' preserveAspectRatio='none'%3E %3Cg fill='%2393C5FD' fill-opacity='0.26'%3E %3Ccircle cx='22' cy='20' r='14'/%3E%3Ccircle cx='46' cy='16' r='17'/%3E%3Ccircle cx='72' cy='20' r='13'/%3E %3Ccircle cx='112' cy='19' r='15'/%3E%3Ccircle cx='138' cy='15' r='18'/%3E%3Ccircle cx='164' cy='20' r='14'/%3E %3Crect x='0' y='18' width='180' height='10'/%3E %3C/g%3E %3C/svg%3E");
+  --t1-b-rep: repeat-x;
+  --t1-b-size: 180px 22px;
+  --t1-b-rad: 0px;
+  --t1-b-anim: skinCloudRibbonWalk 11s linear infinite;
+  --t1-b-op: 0.95;
+
+  --t2-rim-top: auto;
+  --t2-rim-bot: 0px;
+  --t2-rim-left: 0px;
+  --t2-rim-right: auto;
+  --t2-rim-w: calc(100% + 180px);
+  --t2-rim-h: 18px;
+  --t2-rim-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 26' preserveAspectRatio='none'%3E %3Cg fill='%2393C5FD' fill-opacity='0.26'%3E %3Ccircle cx='22' cy='20' r='14'/%3E%3Ccircle cx='46' cy='16' r='17'/%3E%3Ccircle cx='72' cy='20' r='13'/%3E %3Ccircle cx='112' cy='19' r='15'/%3E%3Ccircle cx='138' cy='15' r='18'/%3E%3Ccircle cx='164' cy='20' r='14'/%3E %3Crect x='0' y='18' width='180' height='10'/%3E %3C/g%3E %3C/svg%3E");
+  --t2-rim-rep: repeat-x;
+  --t2-rim-size: 180px 18px;
+  --t2-rim-rad: 0px;
+  --t2-rim-anim: skinCloudRibbonWalk 13s linear infinite;
+  --t2-rim-z: -1;
+  --t2-rim-op: 0.92;
+  --t2-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 68' fill='none'%3E %3Cg fill='%23BAE6FD' fill-opacity='0.65'%3E %3Ccircle cx='40' cy='48' r='13'/%3E%3Ccircle cx='56' cy='43' r='17'/%3E%3Ccircle cx='73' cy='49' r='13'/%3E %3Crect x='30' y='45' width='52' height='17' rx='8.5'/%3E %3C/g%3E %3Cg fill='%23FFFFFF' fill-opacity='0.92'%3E %3Ccircle cx='46' cy='52' r='11'/%3E%3Ccircle cx='60' cy='48' r='14'/%3E%3Ccircle cx='74' cy='53' r='11'/%3E %3Crect x='38' y='50' width='44' height='14' rx='7'/%3E %3C/g%3E %3C/svg%3E");
+  --t2-w: 84px;
+  --t2-h: 62px;
+  --t2-bot: 2px;
+  --t2-right: 4px;
+  --t2-anim: skinCloudDriftBob 5.8s ease-in-out infinite;
+  --t2-op: 0.85;
+
+  --t3-rim-bg: linear-gradient(90deg, transparent, #60A5FA, #BAE6FD, transparent);
+  --t3-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none'%3E %3Cg fill='%237DD3FC' fill-opacity='0.82'%3E %3Ccircle cx='13' cy='22' r='6'/%3E%3Ccircle cx='20' cy='19' r='8'/%3E%3Ccircle cx='27' cy='23' r='5.5'/%3E %3Crect x='10' y='21' width='20' height='7.5' rx='3.75'/%3E %3C/g%3E %3C/svg%3E");
+  --t3-anim: skinCloudDriftBob 5.4s ease-in-out infinite;
+  --t3-op: 0.6;
+}
+
+/* 5. MENDUNG PETIR — Stormy Thunder (Gelap Dramatis Sinematik + Petir Terpancar) */
+[data-theme="real_storm"] {
+  --bg-outer: #070A11;
+  --bg-app: #0E131F;
+  --dot-color: rgba(129, 140, 248, 0.1);
+  --aura-1: rgba(99, 102, 241, 0.2);
+  --aura-2: rgba(56, 189, 248, 0.15);
+  --bg-card: rgba(21, 28, 46, 0.89);
+  --bg-card-solid: #151C2E;
+  --bg-soft: #1D263E;
+  --bg-input: #192136;
+  --bg-badge: #243050;
+  --sticky-bg: linear-gradient(145deg, #1B233B 0%, #222C4A 100%);
+  --banner-grad: linear-gradient(150deg, #1E2642 0%, #151C30 54%, #101524 100%);
+  --text-main: #DCE4F7;
+  --text-strong: #F4F7FF;
+  --text-muted: #8A99BE;
+  --accent: #818CF8;
+  --accent-deep: #4F46E5;
+  --accent-soft: #38BDF8;
+  --border-color: #313E63;
+  --border-subtle: rgba(129, 140, 248, 0.28);
+  --hero-grad: linear-gradient(135deg, #312E81 0%, #4F46E5 52%, #0284C7 100%);
+  --splash-grad: linear-gradient(180deg, #141B2E 0%, #1B243E 55%, #0E131F 100%);
+  --nav-bg: rgba(19, 25, 42, 0.93);
+  --shadow-accent: rgba(129, 140, 248, 0.3);
+  --polaroid-bg: #F5F7FF;
+  --polaroid-text: #141B2E;
+  --tape-color: rgba(129, 140, 248, 0.45);
+  --chart-1: #818CF8;
+  --chart-2: #38BDF8;
+  --chart-3: #A78BFA;
+  --chart-4: #60A5FA;
+  --chart-5: #C084FC;
+  --chart-6: #FBBF24;
+
+  --skin-inner-ring: inset 0 0 0 1.5px rgba(129, 140, 248, 0.22);
+  --t1-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 146 104' fill='none'%3E %3Cg fill='%23312E81' fill-opacity='0.68'%3E %3Ccircle cx='74' cy='20' r='18'/%3E%3Ccircle cx='98' cy='16' r='23'/%3E%3Ccircle cx='124' cy='22' r='20'/%3E %3Crect x='60' y='16' width='76' height='24' rx='12'/%3E %3C/g%3E %3Cg fill='%231E293B' fill-opacity='0.88'%3E %3Ccircle cx='86' cy='26' r='16'/%3E%3Ccircle cx='108' cy='22' r='20'/%3E%3Ccircle cx='130' cy='28' r='17'/%3E %3Crect x='74' y='24' width='66' height='20' rx='10'/%3E %3C/g%3E %3Cpath d='M108 38 L94 60 L105 60 L90 88 L116 56 L104 56 L118 38 Z' fill='%23E0E7FF' stroke='%2338BDF8' stroke-width='1.2' stroke-linejoin='round'/%3E %3Cpath d='M97 62 L84 76 M106 66 L116 80' stroke='%23A5B4FC' stroke-width='1.4' stroke-linecap='round'/%3E %3Cline x1='74' y1='48' x2='66' y2='70' stroke='%237DD3FC' stroke-opacity='0.55' stroke-width='1.4' stroke-linecap='round'/%3E %3Cline x1='128' y1='50' x2='120' y2='74' stroke='%237DD3FC' stroke-opacity='0.55' stroke-width='1.4' stroke-linecap='round'/%3E %3C/svg%3E");
+  --t1-w: 138px;
+  --t1-h: 98px;
+  --t1-top: -4px;
+  --t1-right: -4px;
+  --t1-origin: top right;
+  --t1-anim: skinStormBoltFlash 5.8s linear infinite;
+  --t1-op: 0.95;
+  --t1-b-left: 6%;
+  --t1-b-right: 6%;
+  --t1-b-h: 3px;
+  --t1-b-bg: linear-gradient(90deg, transparent, #38BDF8, #C7D2FE, #818CF8, transparent);
+  --t1-b-anim: skinElectricRimSurge 5.8s linear infinite;
+  --t1-b-op: 0.95;
+
+  --t2-rim-left: 8%;
+  --t2-rim-right: 8%;
+  --t2-rim-h: 2.5px;
+  --t2-rim-bg: linear-gradient(90deg, transparent, #818CF8, #E0E7FF, #38BDF8, transparent);
+  --t2-rim-anim: skinElectricRimSurge 6.4s linear infinite;
+  --t2-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 68' fill='none'%3E %3Cg fill='%23334155' fill-opacity='0.72'%3E %3Ccircle cx='48' cy='26' r='11'/%3E%3Ccircle cx='62' cy='22' r='14'/%3E%3Ccircle cx='75' cy='27' r='11'/%3E %3Crect x='40' y='24' width='42' height='14' rx='7'/%3E %3C/g%3E %3Cpath d='M62 34 L52 50 L60 50 L50 66 L70 46 L61 46 L70 34 Z' fill='%23C7D2FE' stroke='%2338BDF8' stroke-width='1' stroke-linejoin='round'/%3E %3Cpath d='M54 52 L44 61' stroke='%23818CF8' stroke-width='1.2' stroke-linecap='round'/%3E %3C/svg%3E");
+  --t2-w: 78px;
+  --t2-h: 62px;
+  --t2-origin: bottom right;
+  --t2-anim: skinStormBoltFlash 6.4s linear infinite;
+  --t2-op: 0.82;
+
+  --t3-rim-bg: linear-gradient(90deg, transparent, #818CF8, #38BDF8, transparent);
+  --t3-rim-anim: skinElectricRimSurge 6.8s linear infinite;
+  --t3-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none'%3E %3Cpath d='M21 5 L11 19 L18 19 L14 31 L26 16 L19 16 Z' fill='%23C7D2FE' stroke='%2338BDF8' stroke-width='1' stroke-linejoin='round'/%3E %3C/svg%3E");
+  --t3-anim: skinStormBoltFlash 6.8s linear infinite;
+  --t3-op: 0.6;
+}
+
+/* Couple Dream Vault Card Variants for 5 Real Weather Themes */
+[data-theme="real_snow"] .couple-vault-card {
+  background:
+    radial-gradient(circle at 85% 18%, rgba(224, 242, 254, 0.35) 0%, transparent 48%),
+    linear-gradient(135deg, #0F2942 0%, #0369A1 50%, #38BDF8 100%);
+}
+[data-theme="real_rain"] .couple-vault-card {
+  background:
+    radial-gradient(circle at 85% 18%, rgba(125, 211, 252, 0.26) 0%, transparent 48%),
+    linear-gradient(135deg, #0D1824 0%, #1E3A5F 52%, #0284C7 100%);
+}
+[data-theme="real_autumn"] .couple-vault-card {
+  background:
+    radial-gradient(circle at 85% 18%, rgba(254, 215, 170, 0.3) 0%, transparent 48%),
+    linear-gradient(135deg, #3B1306 0%, #9A3412 52%, #D97706 100%);
+}
+[data-theme="real_cloudy"] .couple-vault-card {
+  background:
+    radial-gradient(circle at 85% 18%, rgba(254, 240, 138, 0.3) 0%, transparent 48%),
+    linear-gradient(135deg, #0C3559 0%, #0284C7 52%, #60A5FA 100%);
+}
+[data-theme="real_storm"] .couple-vault-card {
+  background:
+    radial-gradient(circle at 85% 18%, rgba(165, 180, 252, 0.32) 0%, transparent 48%),
+    linear-gradient(135deg, #0B0F1D 0%, #312E81 52%, #4F46E5 100%);
+}
+
+/* ============================================================================
+   LOCKSCREEN LIVE ATMOSPHERE LAYER (SEMUA 18 TEMA — AMAN DI ATAS WALLPAPER)
+   ============================================================================ */
+
+.pin-atmosphere-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+}
+
+.pin-theme-ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Ornamen Sudut Kanan Atas di Lockscreen (Berlaku untuk Semua 18 Tema) */
+.pin-theme-corner {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 148px;
+  height: 148px;
+  pointer-events: none;
+  transform-origin: top right;
+  animation: cornerWindSway 5.8s ease-in-out infinite;
+  will-change: transform;
+  opacity: 0.88;
+}
+
+.pin-theme-corner svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+/* Saat ada wallpaper foto unggahan pasangan, buat ornamen sudut & awan lebih lembut & transparan agar wajah di tengah foto 100% jernih */
+.pin-screen-shell.has-wallpaper .pin-theme-corner {
+  opacity: 0.72;
+  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.32));
+}
+
+.pin-screen-shell.has-wallpaper .pin-theme-ambient {
+  opacity: 0.86;
+}
+
+/* Bingkai Cahaya Tepi Tipis Lockscreen Sesuai Peran Tema (Tidak Menyentuh Tengah Foto) */
+.pin-theme-rim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 26px -10px var(--shadow-accent);
+}
+
+[data-theme="real_storm"] .pin-theme-rim {
+  box-shadow: inset 0 0 34px -6px rgba(129, 140, 248, 0.45);
+  animation: lightningSkyFlash 6.4s linear infinite;
+}
+
+[data-theme="real_snow"] .pin-theme-rim,
+[data-theme="winter_aurora"] .pin-theme-rim {
+  box-shadow: inset 0 0 30px -6px rgba(186, 230, 253, 0.42);
+}
+
+/* Lencana Anniversary di Lockscreen Ikut Memakai Hiasan Lapis-3 Tema Aktif */
+.pin-days-pill {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.pin-days-pill::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 14%;
+  right: 14%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), var(--accent-soft), transparent);
+  animation: skinEdgeGlowGlide 5.2s ease-in-out infinite;
+  opacity: 0.85;
+  pointer-events: none;
+}

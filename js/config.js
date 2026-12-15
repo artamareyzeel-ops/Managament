@@ -128,6 +128,13 @@ window.state = {
 };
 
 window.THEMES = [
+  // === 5 TEMA MUSIM & CUACA NYATA / REAL WEATHER (v24 — HIDUP DI APP & LOCKSCREEN) ===
+  { id: 'real_snow', name: 'Salju Nyata', seasonTag: 'Musim Salju', emoji: '🌨️', dark: false, realWeather: true, seasonal: false, physics: 'real_snowfall', colors: ['#EEF5FB', '#0284C7', '#93C5FD'], particles: ['❄️', '❅', '❆', '🤍', '❄️'] },
+  { id: 'real_rain', name: 'Hujan Rintik', seasonTag: 'Hujan Syahdu', emoji: '🌧️', dark: true, realWeather: true, seasonal: false, physics: 'real_rain', colors: ['#131E29', '#38BDF8', '#94A3B8'], particles: ['💧', '🌧️', '🫧', '💧', '✨'] },
+  { id: 'real_autumn', name: 'Gugur Alami', seasonTag: 'Angin Gugur', emoji: '🍂', dark: false, realWeather: true, seasonal: false, physics: 'real_autumn', colors: ['#FBF4EB', '#C2410C', '#D97706'], particles: ['🍂', '🍁', '🍃', '🍂', '✨'] },
+  { id: 'real_cloudy', name: 'Berawan Adem', seasonTag: 'Awan Berjalan', emoji: '☁️', dark: false, realWeather: true, seasonal: false, physics: 'real_cloudy', colors: ['#ECF6FE', '#0284C7', '#93C5FD'], particles: ['☁️', '🌤️', '🤍', '☁️', '✨'] },
+  { id: 'real_storm', name: 'Mendung Petir', seasonTag: 'Badai & Kilat', emoji: '⛈️', dark: true, realWeather: true, seasonal: false, physics: 'real_storm', colors: ['#0E131F', '#818CF8', '#38BDF8'], particles: ['⚡', '⛈️', '💧', '⚡', '✨'] },
+
   // === 5 TEMA MUSIM FANTASY ROMANTIS & LUCU (v22 — TERSIMPAN LOKAL PER HP) ===
   { id: 'spring_fairy', name: 'Fairy Sakura', seasonTag: 'Musim Semi', emoji: '🌸', dark: false, seasonal: true, physics: 'breeze_petals', colors: ['#FFF6FA', '#EC4899', '#86EFAC'], particles: ['🌸', '🦋', '🌷', '✨', '🌸'] },
   { id: 'summer_mermaid', name: 'Mermaid Lagoon', seasonTag: 'Panas Pastel', emoji: '🫧', dark: false, seasonal: true, physics: 'mermaid_bubbles', colors: ['#F1FCFD', '#0284C7', '#FB7185'], particles: ['🫧', '🐚', '✨', '🫧', '🤍'] },
@@ -409,6 +416,9 @@ function applyTheme(themeId) {
   }
   if (typeof initAmbientParticles === 'function') {
     initAmbientParticles(valid);
+  }
+  if (typeof renderPinScreenThemeAtmosphere === 'function') {
+    renderPinScreenThemeAtmosphere(valid);
   }
   if (typeof updatePlacesMapTiles === 'function') {
     updatePlacesMapTiles(valid);

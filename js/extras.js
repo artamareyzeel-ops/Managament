@@ -2880,6 +2880,9 @@ function getShareCardPalette() {
 
   const themeId = document.documentElement.getAttribute('data-theme') || 'sakura';
   const lightSeasonMap = {
+    real_snow:      { bg1: '#DCEBFA', bg2: '#EEF5FB', bg3: '#F7FBFF', dot: 'rgba(2,132,199,0.10)', paper: '#FFFFFF', paperSoft: '#E7F2FC', paperSoft2: '#F1F8FE', border: '#BAE6FD', text: '#0F2942', muted: '#5B7A99', accent: '#0284C7', accent2: '#38BDF8', grad1: '#0369A1', grad2: '#38BDF8', tape: 'rgba(125,211,252,0.52)' },
+    real_autumn:    { bg1: '#F2DEC6', bg2: '#FBF4EB', bg3: '#FFF9F2', dot: 'rgba(194,65,12,0.10)', paper: '#FFFDF9', paperSoft: '#F8EADF', paperSoft2: '#FDF2E4', border: '#E7C29E', text: '#431407', muted: '#8C5E45', accent: '#C2410C', accent2: '#D97706', grad1: '#9A3412', grad2: '#D97706', tape: 'rgba(194,65,12,0.44)' },
+    real_cloudy:    { bg1: '#D6ECFD', bg2: '#ECF6FE', bg3: '#F8FCFF', dot: 'rgba(2,132,199,0.09)', paper: '#FFFFFF', paperSoft: '#E6F3FE', paperSoft2: '#F0F8FF', border: '#BAE6FD', text: '#0C3559', muted: '#5A84A8', accent: '#0284C7', accent2: '#60A5FA', grad1: '#0284C7', grad2: '#60A5FA', tape: 'rgba(96,165,250,0.46)' },
     spring_fairy:   { bg1: '#FFE3F0', bg2: '#FFF6FA', bg3: '#ECFCF2', dot: 'rgba(236,72,153,0.10)', paper: '#FFFFFF', paperSoft: '#FFF1F7', paperSoft2: '#EFFDF4', border: '#FBCFE8', text: '#521B38', muted: '#9A637E', accent: '#EC4899', accent2: '#34D399', grad1: '#BE185D', grad2: '#EC4899', tape: 'rgba(244,114,182,0.48)' },
     summer_mermaid: { bg1: '#D2F4FA', bg2: '#F1FCFD', bg3: '#FFEAE6', dot: 'rgba(2,132,199,0.10)', paper: '#FFFFFF', paperSoft: '#E4F7FB', paperSoft2: '#FFF1EE', border: '#BAE6FD', text: '#134054', muted: '#4D7E92', accent: '#0284C7', accent2: '#FB7185', grad1: '#0369A1', grad2: '#0EA5E9', tape: 'rgba(251,113,133,0.46)' },
     autumn_maple:   { bg1: '#FCE4C0', bg2: '#FFF9F0', bg3: '#EFF8E0', dot: 'rgba(217,119,6,0.10)', paper: '#FFFFFF', paperSoft: '#FDF0DC', paperSoft2: '#F3FAE6', border: '#F5CE9E', text: '#522814', muted: '#986547', accent: '#D97706', accent2: '#65A30D', grad1: '#9A3412', grad2: '#D97706', tape: 'rgba(217,119,6,0.46)' }
@@ -2889,6 +2892,8 @@ function getShareCardPalette() {
   }
 
   const darkMap = {
+    real_rain:      { bg1: '#0F1822', bg2: '#1A2938', bg3: '#131E29', paper: '#192735', paperSoft: '#213345', paperSoft2: '#25394D', border: '#36506B', text: '#F1F7FC', muted: '#8CA5BC', accent: '#38BDF8', accent2: '#94A3B8', grad1: '#0369A1', grad2: '#0284C7', tape: 'rgba(56,189,248,0.46)' },
+    real_storm:     { bg1: '#0A0E18', bg2: '#192238', bg3: '#0E131F', paper: '#151C2E', paperSoft: '#1E2740', paperSoft2: '#242E4C', border: '#3B4A75', text: '#F4F7FF', muted: '#8A99BE', accent: '#818CF8', accent2: '#38BDF8', grad1: '#312E81', grad2: '#4F46E5', tape: 'rgba(129,140,248,0.48)' },
     summer_firefly: { bg1: '#121936', bg2: '#1F2952', bg3: '#10162B', paper: '#18203C', paperSoft: '#222D54', paperSoft2: '#2A3461', border: '#3B4C84', text: '#FFFBEB', muted: '#A9B6DC', accent: '#FBBF24', accent2: '#F472B6', grad1: '#312E81', grad2: '#B45309', tape: 'rgba(251,191,36,0.50)' },
     winter_aurora:  { bg1: '#0D1E38', bg2: '#172E54', bg3: '#0B172A', paper: '#13233D', paperSoft: '#1B3154', paperSoft2: '#23325C', border: '#2E5182', text: '#F5FAFF', muted: '#9BBEDB', accent: '#38BDF8', accent2: '#C084FC', grad1: '#0369A1', grad2: '#7E22CE', tape: 'rgba(125,211,252,0.48)' },
     velvet:   { bg1: '#1B1126', bg2: '#2B1838', bg3: '#160F1D', paper: '#24192E', paperSoft: '#312140', paperSoft2: '#392446', border: '#543869', text: '#FFF1F7', muted: '#C8B0D4', accent: '#EC6D9A', accent2: '#F3B89A', grad1: '#6D214F', grad2: '#C84B7E', tape: 'rgba(243,184,154,0.48)' },
