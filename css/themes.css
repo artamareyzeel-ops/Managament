@@ -3803,3 +3803,642 @@ body {
   border-color: var(--accent);
   background: var(--bg-badge);
 }
+
+
+/* ============================================================================
+   OUR FUTURE v23 — SISTEM HIASAN KOTAK BERGERAK 3 LAPIS (13 TEMA HIDUP)
+   - Lapis 1 (Hero & Tab Banners): Ornamen utama pojok kanan atas + pendamping bergerak
+   - Lapis 2 (Kartu Konten, Tabungan, Boarding Pass, Peta): Tepi khas + motif pojok bawah berbeda
+   - Lapis 3 (Quick Dock, Mini Vinyl, Bottom Nav, Mini Widget): Kilau tepi & ikon mikro bergerak
+   100% CSS + Vektor SVG Mikro • GPU Composited • Pointer-Events: None • 0 Byte Kuota Supabase
+   ============================================================================ */
+
+/* --- BASE LAYER 1: HERO & TAB BANNERS --- */
+.couple-hero-banner,
+.wishlist-banner,
+.passport-banner,
+.photobook-banner,
+.settings-unified-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: var(--skin-inner-ring, 0 0 0 0 transparent), 0 14px 32px -16px var(--shadow-accent);
+}
+
+.couple-hero-banner::after,
+.wishlist-banner::after,
+.passport-banner::after,
+.photobook-banner::after,
+.settings-unified-card::after {
+  content: '';
+  position: absolute;
+  top: var(--t1-top, -4px);
+  right: var(--t1-right, -4px);
+  width: var(--t1-w, 122px);
+  height: var(--t1-h, 88px);
+  background-image: var(--t1-svg, none);
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-position: top right;
+  transform-origin: var(--t1-origin, top right);
+  animation: var(--t1-anim, none);
+  opacity: var(--t1-op, 0.9);
+  pointer-events: none;
+  z-index: -1;
+  will-change: transform, opacity;
+}
+
+.couple-hero-banner::before,
+.wishlist-banner::before,
+.passport-banner::before,
+.photobook-banner::before,
+.settings-unified-card::before {
+  content: '';
+  position: absolute;
+  top: var(--t1-b-top, 0px);
+  bottom: var(--t1-b-bot, auto);
+  left: var(--t1-b-left, 10%);
+  right: var(--t1-b-right, 10%);
+  width: var(--t1-b-w, auto);
+  height: var(--t1-b-h, 3px);
+  background: var(--t1-b-bg, linear-gradient(90deg, transparent, var(--accent), var(--accent-soft), transparent));
+  background-repeat: var(--t1-b-rep, no-repeat);
+  background-size: var(--t1-b-size, 100% 100%);
+  border-radius: var(--t1-b-rad, 999px);
+  animation: var(--t1-b-anim, skinEdgeGlowGlide 5.2s ease-in-out infinite);
+  opacity: var(--t1-b-op, 0.85);
+  pointer-events: none;
+  z-index: -1;
+  will-change: transform, opacity;
+}
+
+/* --- BASE LAYER 2: KARTU KONTEN, TABUNGAN, BOARDING PASS & PETA --- */
+div.theme-card.rounded-3xl,
+div.theme-card.rounded-\[2rem\],
+form.theme-card.rounded-3xl,
+.dream-target-card,
+.boarding-card,
+.map-frame-shell,
+.settings-menu-group {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: var(--skin-inner-ring, 0 0 0 0 transparent), 0 12px 26px -16px var(--shadow-accent);
+}
+
+div.theme-card.rounded-3xl::before,
+div.theme-card.rounded-\[2rem\]::before,
+form.theme-card.rounded-3xl::before,
+.dream-target-card::before,
+.boarding-card::before,
+.map-frame-shell::before,
+.settings-menu-group::before {
+  content: '';
+  position: absolute;
+  top: var(--t2-rim-top, 0px);
+  bottom: var(--t2-rim-bot, auto);
+  left: var(--t2-rim-left, 12%);
+  right: var(--t2-rim-right, 12%);
+  width: var(--t2-rim-w, auto);
+  height: var(--t2-rim-h, 3px);
+  background: var(--t2-rim-bg, linear-gradient(90deg, transparent, var(--accent), var(--accent-soft), transparent));
+  background-repeat: var(--t2-rim-rep, no-repeat);
+  background-size: var(--t2-rim-size, 100% 100%);
+  border-radius: var(--t2-rim-rad, 999px);
+  animation: var(--t2-rim-anim, skinEdgeGlowGlide 5.6s ease-in-out infinite);
+  opacity: var(--t2-rim-op, 0.85);
+  pointer-events: none;
+  z-index: var(--t2-rim-z, 2);
+  will-change: transform, opacity;
+}
+
+div.theme-card.rounded-3xl::after,
+div.theme-card.rounded-\[2rem\]::after,
+form.theme-card.rounded-3xl::after,
+.dream-target-card::after,
+.boarding-card::after,
+.map-frame-shell::after,
+.settings-menu-group::after {
+  content: '';
+  position: absolute;
+  bottom: var(--t2-bot, 2px);
+  right: var(--t2-right, 4px);
+  width: var(--t2-w, 72px);
+  height: var(--t2-h, 58px);
+  background-image: var(--t2-svg, none);
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-position: bottom right;
+  transform-origin: var(--t2-origin, bottom right);
+  animation: var(--t2-anim, none);
+  opacity: var(--t2-op, 0.65);
+  pointer-events: none;
+  z-index: -1;
+  will-change: transform, opacity;
+}
+
+/* --- BASE LAYER 3: MINI WIDGET, QUICK DOCK, MINI VINYL & BOTTOM NAV --- */
+.quick-dock-btn,
+.vinyl-pill-card,
+.floating-nav,
+.settings-quick-tile,
+.settings-accordion,
+div.theme-card.rounded-2xl {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.quick-dock-btn::before,
+.vinyl-pill-card::before,
+.floating-nav::before,
+.settings-quick-tile::before,
+.settings-accordion::before,
+div.theme-card.rounded-2xl::before {
+  content: '';
+  position: absolute;
+  top: var(--t3-rim-top, 0px);
+  bottom: var(--t3-rim-bot, auto);
+  left: var(--t3-rim-left, 16%);
+  right: var(--t3-rim-right, 16%);
+  width: var(--t3-rim-w, auto);
+  height: var(--t3-rim-h, 2.5px);
+  background: var(--t3-rim-bg, linear-gradient(90deg, transparent, var(--accent), var(--accent-soft), transparent));
+  background-repeat: var(--t3-rim-rep, no-repeat);
+  background-size: var(--t3-rim-size, 100% 100%);
+  border-radius: 999px;
+  animation: var(--t3-rim-anim, skinEdgeGlowGlide 6s ease-in-out infinite);
+  opacity: var(--t3-rim-op, 0.82);
+  pointer-events: none;
+  z-index: 2;
+  will-change: transform, opacity;
+}
+
+.quick-dock-btn::after,
+.settings-quick-tile::after,
+.settings-accordion::after,
+div.theme-card.rounded-2xl::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  right: 3px;
+  width: 24px;
+  height: 24px;
+  background-image: var(--t3-svg, none);
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-position: bottom right;
+  transform-origin: center center;
+  animation: var(--t3-anim, none);
+  opacity: var(--t3-op, 0.44);
+  pointer-events: none;
+  z-index: -1;
+  will-change: transform, opacity;
+}
+
+/* ============================================================================
+   PER-THEME CONFIGURATION & UNIQUE ROLE MOTION (ALL 13 THEMES)
+   ============================================================================ */
+
+/* 1. MUSIM SEMI — FAIRY SAKURA GARDEN (Ranting Sakura Bergoyang + Kupu-Kupu Mengepak) */
+[data-theme="spring_fairy"] {
+  --skin-inner-ring: inset 0 0 0 2.5px rgba(244, 114, 182, 0.14);
+  --t1-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 136 98' fill='none'%3E %3Cpath d='M134 8 C108 14 82 24 54 39 C40 46 28 49 16 50' stroke='%238C4E57' stroke-width='3' stroke-linecap='round'/%3E %3Cpath d='M108 15 C112 35 118 55 124 76' stroke='%238C4E57' stroke-width='2.2' stroke-linecap='round'/%3E %3Cellipse cx='82' cy='19' rx='9' ry='4.4' transform='rotate(-24 82 19)' fill='%2386EFAC' stroke='%2334D399' stroke-width='0.9'/%3E %3Cellipse cx='120' cy='49' rx='8.2' ry='4' transform='rotate(52 120 49)' fill='%23A7F3D0' stroke='%2334D399' stroke-width='0.9'/%3E %3Cellipse cx='46' cy='42' rx='7' ry='3.4' transform='rotate(18 46 42)' fill='%2386EFAC'/%3E %3Cg transform='translate(110 18)'%3E %3Ccircle cx='0' cy='-9' r='7.4' fill='%23FBCFE8' stroke='%23F472B6' stroke-width='0.8'/%3E %3Ccircle cx='8.4' cy='-2.7' r='7.4' fill='%23F9A8D4' stroke='%23EC4899' stroke-width='0.8'/%3E %3Ccircle cx='5.2' cy='7.1' r='7.4' fill='%23FBCFE8' stroke='%23F472B6' stroke-width='0.8'/%3E %3Ccircle cx='-5.2' cy='7.1' r='7.4' fill='%23F9A8D4' stroke='%23EC4899' stroke-width='0.8'/%3E %3Ccircle cx='-8.4' cy='-2.7' r='7.4' fill='%23FBCFE8' stroke='%23F472B6' stroke-width='0.8'/%3E %3Ccircle cx='0' cy='0' r='4' fill='%23FDE047'/%3E %3C/g%3E %3Cg transform='translate(68 31) scale(0.76)'%3E %3Ccircle cx='0' cy='-9' r='7.4' fill='%23F9A8D4'/%3E%3Ccircle cx='8.4' cy='-2.7' r='7.4' fill='%23FBCFE8'/%3E %3Ccircle cx='5.2' cy='7.1' r='7.4' fill='%23F9A8D4'/%3E%3Ccircle cx='-5.2' cy='7.1' r='7.4' fill='%23FBCFE8'/%3E %3Ccircle cx='-8.4' cy='-2.7' r='7.4' fill='%23F9A8D4'/%3E%3Ccircle cx='0' cy='0' r='4' fill='%23FEF08A'/%3E %3C/g%3E %3Cg transform='translate(119 64) scale(0.66)'%3E %3Ccircle cx='0' cy='-9' r='7.4' fill='%23FBCFE8'/%3E%3Ccircle cx='8.4' cy='-2.7' r='7.4' fill='%23F9A8D4'/%3E %3Ccircle cx='5.2' cy='7.1' r='7.4' fill='%23FBCFE8'/%3E%3Ccircle cx='-5.2' cy='7.1' r='7.4' fill='%23F9A8D4'/%3E %3Ccircle cx='-8.4' cy='-2.7' r='7.4' fill='%23FBCFE8'/%3E%3Ccircle cx='0' cy='0' r='4' fill='%23FDE047'/%3E %3C/g%3E %3C/svg%3E");
+  --t1-w: 128px;
+  --t1-h: 92px;
+  --t1-top: -5px;
+  --t1-right: -5px;
+  --t1-origin: top right;
+  --t1-anim: skinSpringBranchSway 5.2s ease-in-out infinite;
+  --t1-op: 0.94;
+  --t1-b-top: 14px;
+  --t1-b-left: auto;
+  --t1-b-right: 92px;
+  --t1-b-w: 58px;
+  --t1-b-h: 46px;
+  --t1-b-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 68' fill='none'%3E %3Cg transform='translate(46 34) rotate(-16)'%3E %3Cellipse cx='-8' cy='-5' rx='9.5' ry='6.2' fill='%23F472B6' fill-opacity='0.82'/%3E %3Cellipse cx='8' cy='-5' rx='9.5' ry='6.2' fill='%23F9A8D4' fill-opacity='0.85'/%3E %3Cellipse cx='-6.5' cy='5' rx='6.8' ry='4.6' fill='%23FBCFE8' fill-opacity='0.88'/%3E %3Cellipse cx='6.5' cy='5' rx='6.8' ry='4.6' fill='%23FBCFE8' fill-opacity='0.88'/%3E %3Cline x1='0' y1='-8' x2='0' y2='8' stroke='%239D174D' stroke-width='1.6' stroke-linecap='round'/%3E %3C/g%3E %3Cellipse cx='18' cy='50' rx='6.5' ry='3.5' transform='rotate(28 18 50)' fill='%23F9A8D4' fill-opacity='0.72'/%3E %3Cellipse cx='66' cy='56' rx='5.5' ry='3' transform='rotate(-24 66 56)' fill='%2386EFAC' fill-opacity='0.78'/%3E %3C/svg%3E");
+  --t1-b-size: contain;
+  --t1-b-anim: skinButterflyFlutter 4.3s ease-in-out infinite;
+  --t1-b-op: 0.84;
+
+  --t2-rim-bg: linear-gradient(90deg, transparent, #F472B6, #86EFAC, #F472B6, transparent);
+  --t2-rim-h: 3px;
+  --t2-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 68' fill='none'%3E %3Cg transform='translate(46 34) rotate(-16)'%3E %3Cellipse cx='-8' cy='-5' rx='9.5' ry='6.2' fill='%23F472B6' fill-opacity='0.82'/%3E %3Cellipse cx='8' cy='-5' rx='9.5' ry='6.2' fill='%23F9A8D4' fill-opacity='0.85'/%3E %3Cellipse cx='-6.5' cy='5' rx='6.8' ry='4.6' fill='%23FBCFE8' fill-opacity='0.88'/%3E %3Cellipse cx='6.5' cy='5' rx='6.8' ry='4.6' fill='%23FBCFE8' fill-opacity='0.88'/%3E %3Cline x1='0' y1='-8' x2='0' y2='8' stroke='%239D174D' stroke-width='1.6' stroke-linecap='round'/%3E %3C/g%3E %3Cellipse cx='18' cy='50' rx='6.5' ry='3.5' transform='rotate(28 18 50)' fill='%23F9A8D4' fill-opacity='0.72'/%3E %3Cellipse cx='66' cy='56' rx='5.5' ry='3' transform='rotate(-24 66 56)' fill='%2386EFAC' fill-opacity='0.78'/%3E %3C/svg%3E");
+  --t2-w: 74px;
+  --t2-h: 58px;
+  --t2-anim: skinButterflyFlutter 4.6s ease-in-out infinite;
+  --t2-op: 0.72;
+
+  --t3-rim-bg: linear-gradient(90deg, transparent, #F472B6, #86EFAC, transparent);
+  --t3-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none'%3E %3Cg transform='translate(18 18)'%3E %3Ccircle cx='0' cy='-6' r='5' fill='%23F9A8D4'/%3E%3Ccircle cx='5.7' cy='-1.8' r='5' fill='%23FBCFE8'/%3E %3Ccircle cx='3.5' cy='4.8' r='5' fill='%23F9A8D4'/%3E%3Ccircle cx='-3.5' cy='4.8' r='5' fill='%23FBCFE8'/%3E %3Ccircle cx='-5.7' cy='-1.8' r='5' fill='%23F9A8D4'/%3E%3Ccircle cx='0' cy='0' r='2.6' fill='%23FDE047'/%3E %3C/g%3E %3C/svg%3E");
+  --t3-anim: skinFullSlowSpin 16s linear infinite;
+  --t3-op: 0.5;
+}
+
+/* 2. MUSIM PANAS TERANG — MERMAID PASTEL LAGOON (Bintang Laut Melambai + Ombak Bergulung + Gelembung Mengapung) */
+[data-theme="summer_mermaid"] {
+  --skin-inner-ring: inset 0 0 0 2.5px rgba(56, 189, 248, 0.16);
+  --t1-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 136 98' fill='none'%3E %3Cpath d='M38 6 Q80 28 128 46' stroke='%237DD3FC' stroke-width='1.5' stroke-dasharray='2 5'/%3E %3Ccircle cx='48' cy='11' r='3.6' fill='%23FFFFFF' stroke='%2338BDF8' stroke-width='1.1'/%3E %3Ccircle cx='64' cy='18' r='4' fill='%23FFF1F2' stroke='%23FB7185' stroke-width='1.1'/%3E %3Ccircle cx='80' cy='26' r='4' fill='%23FFFFFF' stroke='%2338BDF8' stroke-width='1.1'/%3E %3Ccircle cx='97' cy='34' r='3.8' fill='%23FFF1F2' stroke='%23FB7185' stroke-width='1.1'/%3E %3Cpath d='M118 34 C112 52 122 64 116 82' stroke='%2338BDF8' stroke-width='2.6' stroke-linecap='round' opacity='0.72'/%3E %3Cpath d='M126 40 C120 56 129 68 123 86' stroke='%23FB7185' stroke-width='2.2' stroke-linecap='round' opacity='0.65'/%3E %3Cg transform='translate(78 14) rotate(-14)'%3E %3Cpath d='M-13 6 C-15 -8 15 -8 13 6 L5 11 L-5 11 Z' fill='%23BAE6FD' stroke='%230284C7' stroke-width='1.3'/%3E %3Cline x1='0' y1='-4' x2='0' y2='10' stroke='%230284C7' stroke-width='1'/%3E %3Cline x1='-6' y1='-2' x2='-3' y2='10' stroke='%230284C7' stroke-width='1'/%3E %3Cline x1='6' y1='-2' x2='3' y2='10' stroke='%230284C7' stroke-width='1'/%3E %3C/g%3E %3Cg transform='translate(111 22) rotate(14)'%3E %3Cpolygon points='0,-18 5,-6 18,-5 8,3 11,16 0,9 -11,16 -8,3 -18,-5 -5,-6' fill='%23FDA4AF' stroke='%23FB7185' stroke-width='1.5' stroke-linejoin='round'/%3E %3Ccircle cx='0' cy='1' r='2.6' fill='%23FFF1F2'/%3E %3C/g%3E %3C/svg%3E");
+  --t1-w: 126px;
+  --t1-h: 90px;
+  --t1-origin: top right;
+  --t1-anim: skinSeaweedTide 4.8s ease-in-out infinite;
+  --t1-op: 0.94;
+  --t1-b-top: auto;
+  --t1-b-bot: 0px;
+  --t1-b-left: 0px;
+  --t1-b-right: auto;
+  --t1-b-w: calc(100% + 140px);
+  --t1-b-h: 22px;
+  --t1-b-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 24' preserveAspectRatio='none'%3E %3Cpath d='M0 12 Q35 2 70 12 T140 12 L140 24 L0 24 Z' fill='%2338BDF8' fill-opacity='0.22'/%3E %3Cpath d='M0 16 Q35 24 70 16 T140 16 L140 24 L0 24 Z' fill='%23FB7185' fill-opacity='0.16'/%3E %3C/svg%3E");
+  --t1-b-rep: repeat-x;
+  --t1-b-size: 140px 22px;
+  --t1-b-rad: 0px;
+  --t1-b-anim: skinOceanWaveSlide 6.5s linear infinite;
+  --t1-b-op: 0.95;
+
+  --t2-rim-top: auto;
+  --t2-rim-bot: 0px;
+  --t2-rim-left: 0px;
+  --t2-rim-right: auto;
+  --t2-rim-w: calc(100% + 140px);
+  --t2-rim-h: 18px;
+  --t2-rim-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 24' preserveAspectRatio='none'%3E %3Cpath d='M0 12 Q35 2 70 12 T140 12 L140 24 L0 24 Z' fill='%2338BDF8' fill-opacity='0.22'/%3E %3Cpath d='M0 16 Q35 24 70 16 T140 16 L140 24 L0 24 Z' fill='%23FB7185' fill-opacity='0.16'/%3E %3C/svg%3E");
+  --t2-rim-rep: repeat-x;
+  --t2-rim-size: 140px 18px;
+  --t2-rim-rad: 0px;
+  --t2-rim-anim: skinOceanWaveSlide 7.2s linear infinite;
+  --t2-rim-z: -1;
+  --t2-rim-op: 0.92;
+  --t2-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 76 68' fill='none'%3E %3Ccircle cx='52' cy='44' r='12' fill='%23E0F2FE' fill-opacity='0.7' stroke='%2338BDF8' stroke-width='1.4'/%3E %3Ccircle cx='48' cy='40' r='3' fill='%23FFFFFF'/%3E %3Ccircle cx='28' cy='54' r='7' fill='%23FFE4E6' fill-opacity='0.72' stroke='%23FB7185' stroke-width='1.2'/%3E %3Ccircle cx='26' cy='52' r='1.8' fill='%23FFFFFF'/%3E %3Ccircle cx='62' cy='20' r='5.2' fill='%23E0F2FE' fill-opacity='0.75' stroke='%230284C7' stroke-width='1.2'/%3E %3C/svg%3E");
+  --t2-w: 68px;
+  --t2-h: 58px;
+  --t2-bot: 4px;
+  --t2-anim: skinBubbleBob 3.8s ease-in-out infinite;
+  --t2-op: 0.78;
+
+  --t3-rim-top: auto;
+  --t3-rim-bot: 0px;
+  --t3-rim-left: 0px;
+  --t3-rim-right: auto;
+  --t3-rim-w: calc(100% + 140px);
+  --t3-rim-h: 10px;
+  --t3-rim-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 24' preserveAspectRatio='none'%3E %3Cpath d='M0 12 Q35 2 70 12 T140 12 L140 24 L0 24 Z' fill='%2338BDF8' fill-opacity='0.22'/%3E %3Cpath d='M0 16 Q35 24 70 16 T140 16 L140 24 L0 24 Z' fill='%23FB7185' fill-opacity='0.16'/%3E %3C/svg%3E");
+  --t3-rim-rep: repeat-x;
+  --t3-rim-size: 140px 10px;
+  --t3-rim-anim: skinOceanWaveSlide 8s linear infinite;
+  --t3-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none'%3E %3Ccircle cx='22' cy='20' r='8' fill='%23BAE6FD' fill-opacity='0.75' stroke='%230284C7' stroke-width='1.2'/%3E %3Ccircle cx='19' cy='17' r='2' fill='%23FFFFFF'/%3E %3Ccircle cx='11' cy='26' r='4.5' fill='%23FFE4E6' stroke='%23FB7185' stroke-width='1'/%3E %3C/svg%3E");
+  --t3-anim: skinBubbleBob 4.1s ease-in-out infinite;
+  --t3-op: 0.54;
+}
+
+/* 3. MUSIM PANAS GELAP — FIREFLY STARLIGHT (Lentera Bintang Berayun + Kunang-Kunang Berpendar) */
+[data-theme="summer_firefly"] {
+  --skin-inner-ring: inset 0 0 0 1.5px rgba(251, 191, 36, 0.16);
+  --t1-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 136 98' fill='none'%3E %3Cpath d='M28 6 Q80 24 128 12' stroke='%23FDE68A' stroke-opacity='0.55' stroke-width='1.3' stroke-dasharray='2 4'/%3E %3Cline x1='62' y1='14' x2='62' y2='44' stroke='%23FDE68A' stroke-opacity='0.7' stroke-width='1.2'/%3E %3Cline x1='88' y1='17' x2='88' y2='58' stroke='%23F9A8D4' stroke-opacity='0.7' stroke-width='1.2'/%3E %3Cg transform='translate(111 24)'%3E %3Ccircle cx='0' cy='0' r='20' fill='%23FBBF24' fill-opacity='0.16'/%3E %3Cpath d='M7 -17 A17 17 0 1 0 17 11 A12.8 12.8 0 1 1 7 -17 Z' fill='%23FDE047' stroke='%23F59E0B' stroke-width='0.9'/%3E %3C/g%3E %3Cg transform='translate(62 46)'%3E %3Ccircle cx='0' cy='0' r='10' fill='%23FBBF24' fill-opacity='0.24'/%3E %3Cpolygon points='0,-8 2.4,-2.4 8,-2 3.6,1.8 5,7.6 0,4.5 -5,7.6 -3.6,1.8 -8,-2 -2.4,-2.4' fill='%23FBBF24'/%3E %3C/g%3E %3Cg transform='translate(88 60)'%3E %3Ccircle cx='0' cy='0' r='9' fill='%23F472B6' fill-opacity='0.24'/%3E %3Cpolygon points='0,-7 2.1,-2.1 7,-1.7 3.1,1.6 4.4,6.6 0,3.9 -4.4,6.6 -3.1,1.6 -7,-1.7 -2.1,-2.1' fill='%23F9A8D4'/%3E %3C/g%3E %3C/svg%3E");
+  --t1-w: 128px;
+  --t1-h: 92px;
+  --t1-origin: 72% 0%;
+  --t1-anim: skinLanternPendulum 4.6s ease-in-out infinite;
+  --t1-op: 0.95;
+  --t1-b-bg: linear-gradient(90deg, transparent, #FBBF24, #F472B6, #FBBF24, transparent);
+  --t1-b-h: 3px;
+
+  --t2-rim-bg: linear-gradient(90deg, transparent, #FBBF24, #F472B6, #FBBF24, transparent);
+  --t2-rim-h: 2.5px;
+  --t2-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 86 68' fill='none'%3E %3Cpath d='M16 28 Q38 18 56 10' stroke='%23FDE68A' stroke-opacity='0.45' stroke-width='1.5' stroke-linecap='round'/%3E %3Cpolygon points='58,9 60,13 64,14 61,17 62,21 58,19 54,21 55,17 52,14 56,13' fill='%23FDE047'/%3E %3Cg transform='translate(64 46)'%3E %3Ccircle cx='0' cy='0' r='14' fill='%23FBBF24' fill-opacity='0.22'/%3E %3Crect x='-6' y='-8' width='12' height='16' rx='4' fill='%23F59E0B' fill-opacity='0.82' stroke='%23FEF08A' stroke-width='1.2'/%3E %3Ccircle cx='0' cy='0' r='3.2' fill='%23FEF9C3'/%3E %3C/g%3E %3Ccircle cx='34' cy='50' r='6' fill='%23FBBF24' fill-opacity='0.25'/%3E%3Ccircle cx='34' cy='50' r='2.4' fill='%23FEF08A'/%3E %3Ccircle cx='46' cy='34' r='5' fill='%23F472B6' fill-opacity='0.25'/%3E%3Ccircle cx='46' cy='34' r='2' fill='%23FBCFE8'/%3E %3C/svg%3E");
+  --t2-w: 78px;
+  --t2-h: 62px;
+  --t2-anim: skinFireflyPulse 3.6s ease-in-out infinite;
+  --t2-op: 0.82;
+
+  --t3-rim-bg: linear-gradient(90deg, transparent, #FBBF24, #F472B6, transparent);
+  --t3-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none'%3E %3Ccircle cx='22' cy='22' r='8' fill='%23FBBF24' fill-opacity='0.25'/%3E %3Cpolygon points='22,13 24.2,19 30,19.5 25.5,23.2 27,29 22,25.6 17,29 18.5,23.2 14,19.5 19.8,19' fill='%23FDE047'/%3E %3Ccircle cx='10' cy='14' r='2' fill='%23F9A8D4'/%3E %3C/svg%3E");
+  --t3-anim: skinStarTwinkle 3.2s ease-in-out infinite;
+  --t3-op: 0.58;
+}
+
+/* 4. MUSIM GUGUR — HONEY MAPLE & CLOVER (Dahan Maple & Biji Ek Bergoyang + Semanggi Berputar + Bingkai Cozy) */
+[data-theme="autumn_maple"] {
+  --skin-inner-ring: inset 0 0 0 3px rgba(217, 119, 6, 0.13);
+  --t1-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 136 98' fill='none'%3E %3Cpath d='M134 8 C104 15 78 26 48 39' stroke='%2378350F' stroke-width='3' stroke-linecap='round'/%3E %3Cpath d='M110 15 C114 35 118 55 122 74' stroke='%2378350F' stroke-width='2.2' stroke-linecap='round'/%3E %3Cg transform='translate(110 20) rotate(16)'%3E %3Cpath d='M0 -16 L4 -6 L15 -9 L9 1 L17 7 L6 9 L8 18 L0 12 L-8 18 L-6 9 L-17 7 L-9 1 L-15 -9 L-4 -6 Z' fill='%23EA580C' stroke='%239A3412' stroke-width='1.1'/%3E %3C/g%3E %3Cg transform='translate(64 32) rotate(-22) scale(0.74)'%3E %3Cpath d='M0 -16 L4 -6 L15 -9 L9 1 L17 7 L6 9 L8 18 L0 12 L-8 18 L-6 9 L-17 7 L-9 1 L-15 -9 L-4 -6 Z' fill='%23F59E0B' stroke='%23B45309' stroke-width='1.1'/%3E %3C/g%3E %3Cg transform='translate(86 18) rotate(-10)'%3E %3Ccircle cx='0' cy='-5' r='4.8' fill='%2384CC16'/%3E%3Ccircle cx='5' cy='0' r='4.8' fill='%2365A30D'/%3E %3Ccircle cx='0' cy='5' r='4.8' fill='%2384CC16'/%3E%3Ccircle cx='-5' cy='0' r='4.8' fill='%2365A30D'/%3E %3Ccircle cx='0' cy='0' r='2' fill='%23ECFCCB'/%3E %3C/g%3E %3Cg transform='translate(97 46) rotate(14)'%3E %3Cellipse cx='0' cy='4' rx='5.2' ry='6.2' fill='%23B45309'/%3E %3Cpath d='M-6.8 1 Q0 -6 6.8 1 Z' fill='%2378350F'/%3E %3C/g%3E %3C/svg%3E");
+  --t1-w: 128px;
+  --t1-h: 92px;
+  --t1-origin: top right;
+  --t1-anim: skinAutumnBoughSway 5.3s ease-in-out infinite;
+  --t1-op: 0.94;
+  --t1-b-top: 22px;
+  --t1-b-left: auto;
+  --t1-b-right: 98px;
+  --t1-b-w: 32px;
+  --t1-b-h: 32px;
+  --t1-b-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none'%3E %3Cg transform='translate(20 20)'%3E %3Ccircle cx='0' cy='-5.5' r='5.4' fill='%2384CC16' fill-opacity='0.82'/%3E %3Ccircle cx='5.5' cy='0' r='5.4' fill='%2365A30D' fill-opacity='0.82'/%3E %3Ccircle cx='0' cy='5.5' r='5.4' fill='%2384CC16' fill-opacity='0.82'/%3E %3Ccircle cx='-5.5' cy='0' r='5.4' fill='%2365A30D' fill-opacity='0.82'/%3E %3Ccircle cx='0' cy='0' r='2' fill='%23FEF08A'/%3E %3C/g%3E %3C/svg%3E");
+  --t1-b-size: contain;
+  --t1-b-anim: skinGentleSpinFloat 4.8s ease-in-out infinite;
+  --t1-b-op: 0.85;
+
+  --t2-rim-bg: repeating-linear-gradient(90deg, rgba(180, 83, 9, 0.36) 0 8px, transparent 8px 14px);
+  --t2-rim-left: 16px;
+  --t2-rim-right: 16px;
+  --t2-rim-top: 6px;
+  --t2-rim-h: 1.8px;
+  --t2-rim-anim: none;
+  --t2-rim-op: 0.85;
+  --t2-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 82 68' fill='none'%3E %3Cg transform='translate(58 44) rotate(14) scale(0.86)'%3E %3Cpath d='M0 -16 L4 -6 L15 -9 L9 1 L17 7 L6 9 L8 18 L0 12 L-8 18 L-6 9 L-17 7 L-9 1 L-15 -9 L-4 -6 Z' fill='%23EA580C' fill-opacity='0.76'/%3E %3C/g%3E %3Cg transform='translate(28 52) rotate(-18) scale(0.88)'%3E %3Ccircle cx='0' cy='-5' r='4.8' fill='%2384CC16' fill-opacity='0.82'/%3E %3Ccircle cx='5' cy='0' r='4.8' fill='%2365A30D' fill-opacity='0.82'/%3E %3Ccircle cx='0' cy='5' r='4.8' fill='%2384CC16' fill-opacity='0.82'/%3E %3Ccircle cx='-5' cy='0' r='4.8' fill='%2365A30D' fill-opacity='0.82'/%3E %3Ccircle cx='0' cy='0' r='2' fill='%23ECFCCB'/%3E %3C/g%3E %3C/svg%3E");
+  --t2-w: 74px;
+  --t2-h: 60px;
+  --t2-anim: skinLeafRustle 4.5s ease-in-out infinite;
+  --t2-op: 0.78;
+
+  --t3-rim-bg: linear-gradient(90deg, transparent, #D97706, #65A30D, transparent);
+  --t3-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none'%3E %3Cg transform='translate(20 20)'%3E %3Ccircle cx='0' cy='-5.5' r='5.4' fill='%2384CC16' fill-opacity='0.82'/%3E %3Ccircle cx='5.5' cy='0' r='5.4' fill='%2365A30D' fill-opacity='0.82'/%3E %3Ccircle cx='0' cy='5.5' r='5.4' fill='%2384CC16' fill-opacity='0.82'/%3E %3Ccircle cx='-5.5' cy='0' r='5.4' fill='%2365A30D' fill-opacity='0.82'/%3E %3Ccircle cx='0' cy='0' r='2' fill='%23FEF08A'/%3E %3C/g%3E %3C/svg%3E");
+  --t3-anim: skinGentleSpinFloat 5.2s ease-in-out infinite;
+  --t3-op: 0.52;
+}
+
+/* 5. MUSIM DINGIN — CRYSTAL FROST AURORA (Tirai Aurora Mengalir + Pinus Es Berayun + Embun Salju & Kristal Berputar) */
+[data-theme="winter_aurora"] {
+  --skin-inner-ring: inset 0 0 0 1.5px rgba(125, 211, 252, 0.18);
+  --t1-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 136 98' fill='none'%3E %3Cpath d='M52 8 Q74 16 94 10 Q110 17 128 12 L128 22 Q114 18 100 22 Q84 16 70 20 Q58 15 52 8 Z' fill='%23E0F2FE' fill-opacity='0.85'/%3E %3Cpath d='M132 8 C108 17 86 25 60 34' stroke='%23BAE6FD' stroke-width='2.6' stroke-linecap='round'/%3E %3Cpath d='M108 17 L96 9 M108 17 L102 28 M88 24 L76 17 M88 24 L82 34' stroke='%23E0F2FE' stroke-width='2' stroke-linecap='round'/%3E %3Cline x1='90' y1='24' x2='90' y2='54' stroke='%23BAE6FD' stroke-opacity='0.72' stroke-width='1.2'/%3E %3Cline x1='116' y1='19' x2='116' y2='64' stroke='%23E9D5FF' stroke-opacity='0.72' stroke-width='1.2'/%3E %3Cg transform='translate(90 57)' stroke='%23E0F2FE' stroke-width='1.8' stroke-linecap='round'%3E %3Cline x1='-8' y1='0' x2='8' y2='0'/%3E%3Cline x1='0' y1='-8' x2='0' y2='8'/%3E %3Cline x1='-5.6' y1='-5.6' x2='5.6' y2='5.6'/%3E%3Cline x1='-5.6' y1='5.6' x2='5.6' y2='-5.6'/%3E %3C/g%3E %3Cpolygon points='116,58 122,68 116,78 110,68' fill='%237DD3FC' fill-opacity='0.88' stroke='%23FFFFFF' stroke-width='1.2'/%3E %3Ccircle cx='66' cy='45' r='2.2' fill='%23FFFFFF'/%3E %3C/svg%3E");
+  --t1-w: 128px;
+  --t1-h: 92px;
+  --t1-origin: top right;
+  --t1-anim: skinFrostCrystalChime 4.8s ease-in-out infinite;
+  --t1-op: 0.95;
+  --t1-b-top: -12px;
+  --t1-b-left: auto;
+  --t1-b-right: -10px;
+  --t1-b-w: 195px;
+  --t1-b-h: 68px;
+  --t1-b-bg: radial-gradient(ellipse at 70% 25%, rgba(192, 132, 252, 0.38) 0%, rgba(56, 189, 248, 0.28) 48%, transparent 76%);
+  --t1-b-anim: skinAuroraCurtain 5.6s ease-in-out infinite;
+  --t1-b-op: 0.95;
+
+  --t2-rim-top: 0px;
+  --t2-rim-left: 0px;
+  --t2-rim-right: 0px;
+  --t2-rim-h: 11px;
+  --t2-rim-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 14' preserveAspectRatio='none'%3E %3Cpath d='M0 0 L180 0 L180 5 Q158 13 135 5 Q112 13 90 5 Q68 13 45 5 Q22 13 0 5 Z' fill='%23E0F2FE' fill-opacity='0.34'/%3E %3C/svg%3E");
+  --t2-rim-size: 100% 11px;
+  --t2-rim-rad: 0px;
+  --t2-rim-anim: none;
+  --t2-rim-op: 0.92;
+  --t2-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56' fill='none'%3E %3Cg transform='translate(28 28)' stroke='%237DD3FC' stroke-opacity='0.75' stroke-width='2' stroke-linecap='round'%3E %3Cline x1='-16' y1='0' x2='16' y2='0'/%3E%3Cline x1='0' y1='-16' x2='0' y2='16'/%3E %3Cline x1='-11.3' y1='-11.3' x2='11.3' y2='11.3'/%3E%3Cline x1='-11.3' y1='11.3' x2='11.3' y2='-11.3'/%3E %3Ccircle cx='0' cy='0' r='4' fill='%23C084FC' fill-opacity='0.55'/%3E %3C/g%3E %3C/svg%3E");
+  --t2-w: 52px;
+  --t2-h: 52px;
+  --t2-bot: 5px;
+  --t2-right: 6px;
+  --t2-origin: center center;
+  --t2-anim: skinFullSlowSpin 15s linear infinite;
+  --t2-op: 0.68;
+
+  --t3-rim-bg: linear-gradient(90deg, transparent, #38BDF8, #C084FC, #38BDF8, transparent);
+  --t3-rim-h: 3px;
+  --t3-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56' fill='none'%3E %3Cg transform='translate(28 28)' stroke='%237DD3FC' stroke-opacity='0.75' stroke-width='2' stroke-linecap='round'%3E %3Cline x1='-16' y1='0' x2='16' y2='0'/%3E%3Cline x1='0' y1='-16' x2='0' y2='16'/%3E %3Cline x1='-11.3' y1='-11.3' x2='11.3' y2='11.3'/%3E%3Cline x1='-11.3' y1='11.3' x2='11.3' y2='-11.3'/%3E %3Ccircle cx='0' cy='0' r='4' fill='%23C084FC' fill-opacity='0.55'/%3E %3C/g%3E %3C/svg%3E");
+  --t3-anim: skinFullSlowSpin 16s linear infinite;
+  --t3-op: 0.52;
+}
+
+/* 6. KLASIK 1 — BLUSH SAKURA (Hati Pastel Berdetak Lembut) */
+[data-theme="sakura"] {
+  --skin-inner-ring: inset 0 0 0 2px rgba(244, 114, 182, 0.13);
+  --t1-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 68' fill='none'%3E %3Cpath d='M54 54 S36 43 36 30 C36 23 41 19 46 19 C50 19 52.5 21.5 54 24 C55.5 21.5 58 19 62 19 C67 19 72 23 72 30 C72 43 54 54 54 54 Z' fill='%23F472B6' fill-opacity='0.45'/%3E %3Cpath d='M26 58 S16 51 16 44 C16 40 19 37.5 22 37.5 C24 37.5 25.2 39 26 40.5 C26.8 39 28 37.5 30 37.5 C33 37.5 36 40 36 44 C36 51 26 58 26 58 Z' fill='%23F9A8D4' fill-opacity='0.55'/%3E %3C/svg%3E");
+  --t1-w: 96px;
+  --t1-h: 80px;
+  --t1-top: 2px;
+  --t1-right: 4px;
+  --t1-origin: center center;
+  --t1-anim: skinHeartGentleBeat 3.4s ease-in-out infinite;
+  --t1-op: 0.72;
+
+  --t2-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 68' fill='none'%3E %3Cpath d='M54 54 S36 43 36 30 C36 23 41 19 46 19 C50 19 52.5 21.5 54 24 C55.5 21.5 58 19 62 19 C67 19 72 23 72 30 C72 43 54 54 54 54 Z' fill='%23F472B6' fill-opacity='0.45'/%3E %3Cpath d='M26 58 S16 51 16 44 C16 40 19 37.5 22 37.5 C24 37.5 25.2 39 26 40.5 C26.8 39 28 37.5 30 37.5 C33 37.5 36 40 36 44 C36 51 26 58 26 58 Z' fill='%23F9A8D4' fill-opacity='0.55'/%3E %3C/svg%3E");
+  --t2-w: 66px;
+  --t2-h: 54px;
+  --t2-origin: center center;
+  --t2-anim: skinHeartGentleBeat 3.8s ease-in-out infinite;
+  --t2-op: 0.56;
+
+  --t3-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 68' fill='none'%3E %3Cpath d='M54 54 S36 43 36 30 C36 23 41 19 46 19 C50 19 52.5 21.5 54 24 C55.5 21.5 58 19 62 19 C67 19 72 23 72 30 C72 43 54 54 54 54 Z' fill='%23F472B6' fill-opacity='0.45'/%3E %3Cpath d='M26 58 S16 51 16 44 C16 40 19 37.5 22 37.5 C24 37.5 25.2 39 26 40.5 C26.8 39 28 37.5 30 37.5 C33 37.5 36 40 36 44 C36 51 26 58 26 58 Z' fill='%23F9A8D4' fill-opacity='0.55'/%3E %3C/svg%3E");
+  --t3-anim: skinHeartGentleBeat 4s ease-in-out infinite;
+  --t3-op: 0.42;
+}
+
+/* 7. KLASIK 2 — VELVET NIGHT (Bulan Sabit Rose-Gold Mengayun & Permata Berpendar) */
+[data-theme="velvet"] {
+  --skin-inner-ring: inset 0 0 0 1.5px rgba(243, 184, 154, 0.16);
+  --t1-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 68' fill='none'%3E %3Cpath d='M48 16 A18 18 0 1 0 64 46 A13.5 13.5 0 1 1 48 16 Z' fill='%23F3B89A' fill-opacity='0.52'/%3E %3Cpolygon points='26,44 30,52 26,60 22,52' fill='%23EC6D9A' fill-opacity='0.62'/%3E %3Ccircle cx='38' cy='28' r='2.2' fill='%23F3B89A' fill-opacity='0.75'/%3E %3C/svg%3E");
+  --t1-w: 96px;
+  --t1-h: 80px;
+  --t1-top: 2px;
+  --t1-right: 4px;
+  --t1-origin: center center;
+  --t1-anim: skinCrescentRock 4.8s ease-in-out infinite;
+  --t1-op: 0.78;
+
+  --t2-rim-bg: linear-gradient(90deg, transparent, #F3B89A, #EC6D9A, transparent);
+  --t2-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 68' fill='none'%3E %3Cpath d='M48 16 A18 18 0 1 0 64 46 A13.5 13.5 0 1 1 48 16 Z' fill='%23F3B89A' fill-opacity='0.52'/%3E %3Cpolygon points='26,44 30,52 26,60 22,52' fill='%23EC6D9A' fill-opacity='0.62'/%3E %3Ccircle cx='38' cy='28' r='2.2' fill='%23F3B89A' fill-opacity='0.75'/%3E %3C/svg%3E");
+  --t2-w: 64px;
+  --t2-h: 54px;
+  --t2-origin: center center;
+  --t2-anim: skinCrescentRock 5.2s ease-in-out infinite;
+  --t2-op: 0.58;
+
+  --t3-rim-bg: linear-gradient(90deg, transparent, #F3B89A, #EC6D9A, transparent);
+  --t3-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 68' fill='none'%3E %3Cpath d='M48 16 A18 18 0 1 0 64 46 A13.5 13.5 0 1 1 48 16 Z' fill='%23F3B89A' fill-opacity='0.52'/%3E %3Cpolygon points='26,44 30,52 26,60 22,52' fill='%23EC6D9A' fill-opacity='0.62'/%3E %3Ccircle cx='38' cy='28' r='2.2' fill='%23F3B89A' fill-opacity='0.75'/%3E %3C/svg%3E");
+  --t3-anim: skinStarTwinkle 4s ease-in-out infinite;
+  --t3-op: 0.45;
+}
+
+/* 8. KLASIK 3 — KUROMI BLUSH (Renda Scalloped Mengalir & Pita Lucu Bergoyang) */
+[data-theme="kuromi"] {
+  --skin-inner-ring: inset 0 0 0 1.5px rgba(255, 126, 182, 0.2);
+  --t1-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 68' fill='none'%3E %3Cg transform='translate(48 38) rotate(-8)'%3E %3Cpath d='M0 0 L-20 -13 C-25 -5 -25 7 -20 14 Z M0 0 L20 -13 C25 -5 25 7 20 14 Z' fill='%23FF7EB6' fill-opacity='0.55'/%3E %3Cpath d='M-4 4 L-12 22 L-3 18 Z M4 4 L12 22 L3 18 Z' fill='%23F472B6' fill-opacity='0.48'/%3E %3Ccircle cx='0' cy='0' r='6' fill='%23FFC2DC' fill-opacity='0.8'/%3E %3C/g%3E %3C/svg%3E");
+  --t1-w: 96px;
+  --t1-h: 78px;
+  --t1-top: 2px;
+  --t1-right: 4px;
+  --t1-origin: center center;
+  --t1-anim: skinBowWiggle 3.8s ease-in-out infinite;
+  --t1-op: 0.85;
+  --t1-b-top: 0px;
+  --t1-b-left: 0px;
+  --t1-b-right: auto;
+  --t1-b-w: calc(100% + 84px);
+  --t1-b-h: 10px;
+  --t1-b-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 12' preserveAspectRatio='none'%3E %3Cpath d='M0 0 L84 0 L84 4 Q73.5 12 63 4 Q52.5 12 42 4 Q31.5 12 21 4 Q10.5 12 0 4 Z' fill='%23FF7EB6' fill-opacity='0.38'/%3E %3C/svg%3E");
+  --t1-b-rep: repeat-x;
+  --t1-b-size: 84px 10px;
+  --t1-b-rad: 0px;
+  --t1-b-anim: skinLaceSlide 6s linear infinite;
+  --t1-b-op: 0.92;
+
+  --t2-rim-top: 0px;
+  --t2-rim-left: 0px;
+  --t2-rim-right: auto;
+  --t2-rim-w: calc(100% + 84px);
+  --t2-rim-h: 9px;
+  --t2-rim-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 12' preserveAspectRatio='none'%3E %3Cpath d='M0 0 L84 0 L84 4 Q73.5 12 63 4 Q52.5 12 42 4 Q31.5 12 21 4 Q10.5 12 0 4 Z' fill='%23FF7EB6' fill-opacity='0.38'/%3E %3C/svg%3E");
+  --t2-rim-rep: repeat-x;
+  --t2-rim-size: 84px 9px;
+  --t2-rim-rad: 0px;
+  --t2-rim-anim: skinLaceSlide 7s linear infinite;
+  --t2-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 68' fill='none'%3E %3Cg transform='translate(48 38) rotate(-8)'%3E %3Cpath d='M0 0 L-20 -13 C-25 -5 -25 7 -20 14 Z M0 0 L20 -13 C25 -5 25 7 20 14 Z' fill='%23FF7EB6' fill-opacity='0.55'/%3E %3Cpath d='M-4 4 L-12 22 L-3 18 Z M4 4 L12 22 L3 18 Z' fill='%23F472B6' fill-opacity='0.48'/%3E %3Ccircle cx='0' cy='0' r='6' fill='%23FFC2DC' fill-opacity='0.8'/%3E %3C/g%3E %3C/svg%3E");
+  --t2-w: 64px;
+  --t2-h: 52px;
+  --t2-origin: center center;
+  --t2-anim: skinBowWiggle 4.2s ease-in-out infinite;
+  --t2-op: 0.65;
+
+  --t3-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 68' fill='none'%3E %3Cg transform='translate(48 38) rotate(-8)'%3E %3Cpath d='M0 0 L-20 -13 C-25 -5 -25 7 -20 14 Z M0 0 L20 -13 C25 -5 25 7 20 14 Z' fill='%23FF7EB6' fill-opacity='0.55'/%3E %3Cpath d='M-4 4 L-12 22 L-3 18 Z M4 4 L12 22 L3 18 Z' fill='%23F472B6' fill-opacity='0.48'/%3E %3Ccircle cx='0' cy='0' r='6' fill='%23FFC2DC' fill-opacity='0.8'/%3E %3C/g%3E %3C/svg%3E");
+  --t3-anim: skinBowWiggle 4.4s ease-in-out infinite;
+  --t3-op: 0.48;
+}
+
+/* 9. KLASIK 4 — BERRY MILKSHAKE (Lelehan Krim Stroberi Mengalun & Stroberi Mengapung) */
+[data-theme="berry"] {
+  --skin-inner-ring: inset 0 0 0 1.5px rgba(255, 209, 227, 0.18);
+  --t1-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 68' fill='none'%3E %3Cg transform='translate(52 40) rotate(12)'%3E %3Cpath d='M-12 -4 C-12 -13 12 -13 12 -4 C12 7 5 16 0 18 C-5 16 -12 7 -12 -4 Z' fill='%23FF6B9D' fill-opacity='0.58'/%3E %3Cpath d='M-7 -11 L0 -6 L7 -11 L3 -15 L-3 -15 Z' fill='%236EE7B7' fill-opacity='0.72'/%3E %3Ccircle cx='-4' cy='-1' r='1.2' fill='%23FFF5F9'/%3E%3Ccircle cx='4' cy='1' r='1.2' fill='%23FFF5F9'/%3E%3Ccircle cx='0' cy='7' r='1.2' fill='%23FFF5F9'/%3E %3C/g%3E %3Ccircle cx='26' cy='52' r='5.5' fill='%23FFD1E3' fill-opacity='0.45'/%3E %3C/svg%3E");
+  --t1-w: 92px;
+  --t1-h: 76px;
+  --t1-top: 4px;
+  --t1-right: 4px;
+  --t1-origin: center center;
+  --t1-anim: skinBubbleBob 3.8s ease-in-out infinite;
+  --t1-op: 0.85;
+  --t1-b-top: 0px;
+  --t1-b-left: 0px;
+  --t1-b-right: auto;
+  --t1-b-w: calc(100% + 120px);
+  --t1-b-h: 11px;
+  --t1-b-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E %3Cpath d='M0 0 L120 0 L120 6 C105 14 95 3 80 8 C65 13 52 4 38 9 C24 14 12 4 0 8 Z' fill='%23FFD1E3' fill-opacity='0.34'/%3E %3C/svg%3E");
+  --t1-b-rep: repeat-x;
+  --t1-b-size: 120px 11px;
+  --t1-b-rad: 0px;
+  --t1-b-anim: skinCreamSlide 8s linear infinite;
+  --t1-b-op: 0.92;
+
+  --t2-rim-top: 0px;
+  --t2-rim-left: 0px;
+  --t2-rim-right: auto;
+  --t2-rim-w: calc(100% + 120px);
+  --t2-rim-h: 10px;
+  --t2-rim-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E %3Cpath d='M0 0 L120 0 L120 6 C105 14 95 3 80 8 C65 13 52 4 38 9 C24 14 12 4 0 8 Z' fill='%23FFD1E3' fill-opacity='0.34'/%3E %3C/svg%3E");
+  --t2-rim-rep: repeat-x;
+  --t2-rim-size: 120px 10px;
+  --t2-rim-rad: 0px;
+  --t2-rim-anim: skinCreamSlide 9s linear infinite;
+  --t2-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 68' fill='none'%3E %3Cg transform='translate(52 40) rotate(12)'%3E %3Cpath d='M-12 -4 C-12 -13 12 -13 12 -4 C12 7 5 16 0 18 C-5 16 -12 7 -12 -4 Z' fill='%23FF6B9D' fill-opacity='0.58'/%3E %3Cpath d='M-7 -11 L0 -6 L7 -11 L3 -15 L-3 -15 Z' fill='%236EE7B7' fill-opacity='0.72'/%3E %3Ccircle cx='-4' cy='-1' r='1.2' fill='%23FFF5F9'/%3E%3Ccircle cx='4' cy='1' r='1.2' fill='%23FFF5F9'/%3E%3Ccircle cx='0' cy='7' r='1.2' fill='%23FFF5F9'/%3E %3C/g%3E %3Ccircle cx='26' cy='52' r='5.5' fill='%23FFD1E3' fill-opacity='0.45'/%3E %3C/svg%3E");
+  --t2-w: 64px;
+  --t2-h: 54px;
+  --t2-origin: center center;
+  --t2-anim: skinBubbleBob 4.2s ease-in-out infinite;
+  --t2-op: 0.65;
+
+  --t3-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 68' fill='none'%3E %3Cg transform='translate(52 40) rotate(12)'%3E %3Cpath d='M-12 -4 C-12 -13 12 -13 12 -4 C12 7 5 16 0 18 C-5 16 -12 7 -12 -4 Z' fill='%23FF6B9D' fill-opacity='0.58'/%3E %3Cpath d='M-7 -11 L0 -6 L7 -11 L3 -15 L-3 -15 Z' fill='%236EE7B7' fill-opacity='0.72'/%3E %3Ccircle cx='-4' cy='-1' r='1.2' fill='%23FFF5F9'/%3E%3Ccircle cx='4' cy='1' r='1.2' fill='%23FFF5F9'/%3E%3Ccircle cx='0' cy='7' r='1.2' fill='%23FFF5F9'/%3E %3C/g%3E %3Ccircle cx='26' cy='52' r='5.5' fill='%23FFD1E3' fill-opacity='0.45'/%3E %3C/svg%3E");
+  --t3-anim: skinBubbleBob 4.4s ease-in-out infinite;
+  --t3-op: 0.48;
+}
+
+/* 10. KLASIK 5 — MIDNIGHT STAR (Rasi Bintang Berkelip Lembut) */
+[data-theme="midnight"] {
+  --skin-inner-ring: inset 0 0 0 1.5px rgba(125, 211, 252, 0.16);
+  --t1-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 70' fill='none'%3E %3Cpolyline points='14,56 34,40 54,48 72,20' stroke='%237DD3FC' stroke-opacity='0.52' stroke-width='1.4'/%3E %3Ccircle cx='14' cy='56' r='3' fill='%23818CF8'/%3E %3Ccircle cx='34' cy='40' r='3.6' fill='%23FFFFFF' fill-opacity='0.9'/%3E %3Ccircle cx='54' cy='48' r='2.8' fill='%237DD3FC'/%3E %3Cpolygon points='72,11 74.2,17.5 81,18 75.8,22 77.4,28.5 72,24.8 66.6,28.5 68.2,22 63,18 69.8,17.5' fill='%23FDE68A' fill-opacity='0.88'/%3E %3C/svg%3E");
+  --t1-w: 108px;
+  --t1-h: 82px;
+  --t1-top: 2px;
+  --t1-right: 4px;
+  --t1-origin: center center;
+  --t1-anim: skinStarTwinkle 3.4s ease-in-out infinite;
+  --t1-op: 0.88;
+
+  --t2-rim-bg: linear-gradient(90deg, transparent, #7DD3FC, #818CF8, transparent);
+  --t2-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 70' fill='none'%3E %3Cpolyline points='14,56 34,40 54,48 72,20' stroke='%237DD3FC' stroke-opacity='0.52' stroke-width='1.4'/%3E %3Ccircle cx='14' cy='56' r='3' fill='%23818CF8'/%3E %3Ccircle cx='34' cy='40' r='3.6' fill='%23FFFFFF' fill-opacity='0.9'/%3E %3Ccircle cx='54' cy='48' r='2.8' fill='%237DD3FC'/%3E %3Cpolygon points='72,11 74.2,17.5 81,18 75.8,22 77.4,28.5 72,24.8 66.6,28.5 68.2,22 63,18 69.8,17.5' fill='%23FDE68A' fill-opacity='0.88'/%3E %3C/svg%3E");
+  --t2-w: 76px;
+  --t2-h: 58px;
+  --t2-origin: center center;
+  --t2-anim: skinStarTwinkle 3.9s ease-in-out infinite;
+  --t2-op: 0.66;
+
+  --t3-rim-bg: linear-gradient(90deg, transparent, #7DD3FC, #818CF8, transparent);
+  --t3-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 70' fill='none'%3E %3Cpolyline points='14,56 34,40 54,48 72,20' stroke='%237DD3FC' stroke-opacity='0.52' stroke-width='1.4'/%3E %3Ccircle cx='14' cy='56' r='3' fill='%23818CF8'/%3E %3Ccircle cx='34' cy='40' r='3.6' fill='%23FFFFFF' fill-opacity='0.9'/%3E %3Ccircle cx='54' cy='48' r='2.8' fill='%237DD3FC'/%3E %3Cpolygon points='72,11 74.2,17.5 81,18 75.8,22 77.4,28.5 72,24.8 66.6,28.5 68.2,22 63,18 69.8,17.5' fill='%23FDE68A' fill-opacity='0.88'/%3E %3C/svg%3E");
+  --t3-anim: skinStarTwinkle 4.2s ease-in-out infinite;
+  --t3-op: 0.48;
+}
+
+/* 11. KLASIK 6 — CRIMSON NOIR (Mawar Beludru Mekar Bernapas & Kilau Champagne) */
+[data-theme="crimson"] {
+  --skin-inner-ring: inset 0 0 0 1.5px rgba(245, 203, 167, 0.2);
+  --t1-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 70' fill='none'%3E %3Cpath d='M24 58 Q46 54 66 26' stroke='%23F5CBA7' stroke-opacity='0.55' stroke-width='1.6'/%3E %3Cg transform='translate(52 40)'%3E %3Ccircle cx='0' cy='0' r='13' fill='%23FB7185' fill-opacity='0.52'/%3E %3Ccircle cx='2' cy='-1' r='8.5' fill='%23E11D48' fill-opacity='0.58'/%3E %3Ccircle cx='1' cy='0' r='4.2' fill='%23F5CBA7' fill-opacity='0.72'/%3E %3C/g%3E %3C/svg%3E");
+  --t1-w: 100px;
+  --t1-h: 82px;
+  --t1-top: 2px;
+  --t1-right: 4px;
+  --t1-origin: center center;
+  --t1-anim: skinRoseBreathe 4.6s ease-in-out infinite;
+  --t1-op: 0.85;
+
+  --t2-rim-bg: linear-gradient(90deg, transparent, #F5CBA7, #FB7185, transparent);
+  --t2-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 70' fill='none'%3E %3Cpath d='M24 58 Q46 54 66 26' stroke='%23F5CBA7' stroke-opacity='0.55' stroke-width='1.6'/%3E %3Cg transform='translate(52 40)'%3E %3Ccircle cx='0' cy='0' r='13' fill='%23FB7185' fill-opacity='0.52'/%3E %3Ccircle cx='2' cy='-1' r='8.5' fill='%23E11D48' fill-opacity='0.58'/%3E %3Ccircle cx='1' cy='0' r='4.2' fill='%23F5CBA7' fill-opacity='0.72'/%3E %3C/g%3E %3C/svg%3E");
+  --t2-w: 68px;
+  --t2-h: 56px;
+  --t2-origin: bottom right;
+  --t2-anim: skinRoseBreathe 5s ease-in-out infinite;
+  --t2-op: 0.64;
+
+  --t3-rim-bg: linear-gradient(90deg, transparent, #F5CBA7, #FB7185, transparent);
+  --t3-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 70' fill='none'%3E %3Cpath d='M24 58 Q46 54 66 26' stroke='%23F5CBA7' stroke-opacity='0.55' stroke-width='1.6'/%3E %3Cg transform='translate(52 40)'%3E %3Ccircle cx='0' cy='0' r='13' fill='%23FB7185' fill-opacity='0.52'/%3E %3Ccircle cx='2' cy='-1' r='8.5' fill='%23E11D48' fill-opacity='0.58'/%3E %3Ccircle cx='1' cy='0' r='4.2' fill='%23F5CBA7' fill-opacity='0.72'/%3E %3C/g%3E %3C/svg%3E");
+  --t3-anim: skinRoseBreathe 5.2s ease-in-out infinite;
+  --t3-op: 0.46;
+}
+
+/* 12. KLASIK 7 — EMERALD DUSK (Sulur Pakis Hutan Melambai & Embun Emas) */
+[data-theme="emerald"] {
+  --skin-inner-ring: inset 0 0 0 1.5px rgba(52, 211, 153, 0.18);
+  --t1-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 70' fill='none'%3E %3Cpath d='M18 62 Q48 48 70 16' stroke='%2334D399' stroke-opacity='0.62' stroke-width='2' stroke-linecap='round'/%3E %3Cellipse cx='34' cy='51' rx='8' ry='3.6' transform='rotate(-20 34 51)' fill='%2334D399' fill-opacity='0.55'/%3E %3Cellipse cx='48' cy='40' rx='8' ry='3.6' transform='rotate(-35 48 40)' fill='%236EE7B7' fill-opacity='0.55'/%3E %3Cellipse cx='60' cy='27' rx='7' ry='3.2' transform='rotate(-48 60 27)' fill='%23FDE68A' fill-opacity='0.65'/%3E %3Ccircle cx='24' cy='36' r='2.4' fill='%23FDE68A' fill-opacity='0.8'/%3E %3C/svg%3E");
+  --t1-w: 104px;
+  --t1-h: 82px;
+  --t1-top: 2px;
+  --t1-right: 4px;
+  --t1-origin: top right;
+  --t1-anim: skinSpringBranchSway 5s ease-in-out infinite;
+  --t1-op: 0.86;
+
+  --t2-rim-bg: linear-gradient(90deg, transparent, #34D399, #FDE68A, transparent);
+  --t2-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 70' fill='none'%3E %3Cpath d='M18 62 Q48 48 70 16' stroke='%2334D399' stroke-opacity='0.62' stroke-width='2' stroke-linecap='round'/%3E %3Cellipse cx='34' cy='51' rx='8' ry='3.6' transform='rotate(-20 34 51)' fill='%2334D399' fill-opacity='0.55'/%3E %3Cellipse cx='48' cy='40' rx='8' ry='3.6' transform='rotate(-35 48 40)' fill='%236EE7B7' fill-opacity='0.55'/%3E %3Cellipse cx='60' cy='27' rx='7' ry='3.2' transform='rotate(-48 60 27)' fill='%23FDE68A' fill-opacity='0.65'/%3E %3Ccircle cx='24' cy='36' r='2.4' fill='%23FDE68A' fill-opacity='0.8'/%3E %3C/svg%3E");
+  --t2-w: 72px;
+  --t2-h: 58px;
+  --t2-origin: bottom right;
+  --t2-anim: skinLeafRustle 4.8s ease-in-out infinite;
+  --t2-op: 0.66;
+
+  --t3-rim-bg: linear-gradient(90deg, transparent, #34D399, #FDE68A, transparent);
+  --t3-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 70' fill='none'%3E %3Cpath d='M18 62 Q48 48 70 16' stroke='%2334D399' stroke-opacity='0.62' stroke-width='2' stroke-linecap='round'/%3E %3Cellipse cx='34' cy='51' rx='8' ry='3.6' transform='rotate(-20 34 51)' fill='%2334D399' fill-opacity='0.55'/%3E %3Cellipse cx='48' cy='40' rx='8' ry='3.6' transform='rotate(-35 48 40)' fill='%236EE7B7' fill-opacity='0.55'/%3E %3Cellipse cx='60' cy='27' rx='7' ry='3.2' transform='rotate(-48 60 27)' fill='%23FDE68A' fill-opacity='0.65'/%3E %3Ccircle cx='24' cy='36' r='2.4' fill='%23FDE68A' fill-opacity='0.8'/%3E %3C/svg%3E");
+  --t3-anim: skinLeafRustle 5.2s ease-in-out infinite;
+  --t3-op: 0.48;
+}
+
+/* 13. KLASIK 8 — OBSIDIAN GOLD (Siku Foil Emas Art-Deco & Berlian Berkilau Mewah) */
+[data-theme="obsidian"] {
+  --skin-inner-ring: inset 0 0 0 1.5px rgba(240, 195, 109, 0.25);
+  --t1-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 70' fill='none'%3E %3Cpolyline points='62,10 76,10 76,24' stroke='%23F0C36D' stroke-opacity='0.75' stroke-width='2'/%3E %3Cpolygon points='52,22 66,40 52,58 38,40' stroke='%23F0C36D' stroke-opacity='0.65' stroke-width='1.8'/%3E %3Cpolygon points='52,30 59,40 52,50 45,40' fill='%23F0C36D' fill-opacity='0.52'/%3E %3Ccircle cx='26' cy='52' r='2.4' fill='%23F9A8D4' fill-opacity='0.75'/%3E %3C/svg%3E");
+  --t1-w: 100px;
+  --t1-h: 82px;
+  --t1-top: 2px;
+  --t1-right: 4px;
+  --t1-origin: center center;
+  --t1-anim: skinGoldDiamondGleam 4s ease-in-out infinite;
+  --t1-op: 0.88;
+
+  --t2-rim-bg: linear-gradient(90deg, transparent, #F0C36D, #FFFBEB, #F0C36D, transparent);
+  --t2-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 70' fill='none'%3E %3Cpolyline points='62,10 76,10 76,24' stroke='%23F0C36D' stroke-opacity='0.75' stroke-width='2'/%3E %3Cpolygon points='52,22 66,40 52,58 38,40' stroke='%23F0C36D' stroke-opacity='0.65' stroke-width='1.8'/%3E %3Cpolygon points='52,30 59,40 52,50 45,40' fill='%23F0C36D' fill-opacity='0.52'/%3E %3Ccircle cx='26' cy='52' r='2.4' fill='%23F9A8D4' fill-opacity='0.75'/%3E %3C/svg%3E");
+  --t2-w: 68px;
+  --t2-h: 56px;
+  --t2-origin: center center;
+  --t2-anim: skinGoldDiamondGleam 4.4s ease-in-out infinite;
+  --t2-op: 0.66;
+
+  --t3-rim-bg: linear-gradient(90deg, transparent, #F0C36D, #F9A8D4, transparent);
+  --t3-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 70' fill='none'%3E %3Cpolyline points='62,10 76,10 76,24' stroke='%23F0C36D' stroke-opacity='0.75' stroke-width='2'/%3E %3Cpolygon points='52,22 66,40 52,58 38,40' stroke='%23F0C36D' stroke-opacity='0.65' stroke-width='1.8'/%3E %3Cpolygon points='52,30 59,40 52,50 45,40' fill='%23F0C36D' fill-opacity='0.52'/%3E %3Ccircle cx='26' cy='52' r='2.4' fill='%23F9A8D4' fill-opacity='0.75'/%3E %3C/svg%3E");
+  --t3-anim: skinGoldDiamondGleam 4.6s ease-in-out infinite;
+  --t3-op: 0.5;
+}
