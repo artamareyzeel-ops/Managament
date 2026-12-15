@@ -431,6 +431,7 @@ async function openCapsuleLetter(id) {
   activeCapsuleId = id;
   if (!cap.opened) {
     cap.opened = true;
+    if (typeof playAppSound === 'function') playAppSound('success');
     triggerHeartBurst(['💌', '🎉', '💖', '✨', '🌸']);
     try {
       await upsertSettingsKeys({ TimeCapsules: JSON.stringify(capsules) });
@@ -734,16 +735,46 @@ function renderCalendarModal() {
   });
 
   (info?.places || []).forEach(p => {
+    const outfitInfo = typeof getPlaceOutfitData === 'function' ? getPlaceOutfitData(p.id) : null;
+    const palMeta = (outfitInfo && typeof getDresscodePaletteMeta === 'function')
+      ? getDresscodePaletteMeta(outfitInfo.palette)
+      : null;
+    const s = window.state.settings || {};
+    const p1Name = s.Partner1 || 'Aku';
+    const p2Name = s.Partner2 || 'Kamu';
+    const hasOutfitDetails = Boolean(
+      outfitInfo && (
+        (palMeta && palMeta.id !== 'none') ||
+        outfitInfo.outfit1 ||
+        outfitInfo.outfit2 ||
+        (Array.isArray(outfitInfo.items) && outfitInfo.items.length)
+      )
+    );
+
+    const dotsHtml = (palMeta && palMeta.colors?.length)
+      ? `<span class="dresscode-dots ml-1">${palMeta.colors.map(c => `<span class="dresscode-dot" style="background:${c};width:10px;height:10px;"></span>`).join('')}</span>`
+      : '';
+
     itemsHtml.push(`
-      <div onclick="closeCalendarModal(); switchTab('places'); focusPlaceOnMap('${escapeHtml(p.id)}', true);" class="theme-soft p-2.5 rounded-2xl flex items-center justify-between gap-2 cursor-pointer active:scale-[0.98] transition">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span class="text-lg">🗺️</span>
-          <div class="min-w-0">
-            <p class="text-xs font-bold text-strong truncate">${escapeHtml(p.nama)}</p>
-            <p class="text-[10px] text-muted">${p.status === 'visited' ? '✓ Sudah Dikunjungi' : '✨ Rencana Jalan-Jalan'}${p.lokasi ? ' • ' + escapeHtml(p.lokasi) : ''}</p>
+      <div onclick="closeCalendarModal(); switchTab('places'); focusPlaceOnMap('${escapeHtml(p.id)}', true);" class="theme-soft p-2.5 rounded-2xl space-y-1.5 cursor-pointer active:scale-[0.98] transition">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-lg">🗺️</span>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-strong truncate">${escapeHtml(p.nama)}</p>
+              <p class="text-[10px] text-muted">${p.status === 'visited' ? '✓ Sudah Dikunjungi' : '✨ Rencana Jalan-Jalan'}${p.lokasi ? ' • ' + escapeHtml(p.lokasi) : ''}</p>
+            </div>
           </div>
+          <span class="text-[10px] font-bold text-accent shrink-0">Peta →</span>
         </div>
-        <span class="text-[10px] font-bold text-accent shrink-0">Peta →</span>
+        ${hasOutfitDetails ? `
+          <div class="theme-card px-2.5 py-1.5 rounded-xl space-y-1 text-[10px]">
+            ${palMeta && palMeta.id !== 'none' ? `<div class="flex items-center gap-1 font-bold text-accent"><span>👗 Dresscode: ${palMeta.icon} ${escapeHtml(palMeta.label)}</span>${dotsHtml}</div>` : ''}
+            ${outfitInfo.outfit1 ? `<p class="text-strong truncate"><b>${escapeHtml(p1Name)}:</b> ${escapeHtml(outfitInfo.outfit1)}</p>` : ''}
+            ${outfitInfo.outfit2 ? `<p class="text-strong truncate"><b>${escapeHtml(p2Name)}:</b> ${escapeHtml(outfitInfo.outfit2)}</p>` : ''}
+            ${Array.isArray(outfitInfo.items) && outfitInfo.items.length ? `<p class="text-muted truncate">🎒 Bawa: ${outfitInfo.items.map(x => escapeHtml(x)).join(' • ')}</p>` : ''}
+          </div>
+        ` : ''}
       </div>`);
   });
 
@@ -1156,9 +1187,94 @@ const QUICK_WISHLIST_IDEAS = [
   { title: 'Coba kafe dessert viral', cat: 'try', prio: 'medium' }
 ];
 
+const WISHLIST_REACTIONS = [
+  '😍 Gas!',
+  '💖 Setuju',
+  '🔥 Pengen Juga',
+  '💸 Nabung Dulu',
+  '😂 Lucu'
+];
+
 let wlStatusFilter = 'all'; // 'all' | 'pending' | 'done'
 let wlCatFilter = 'all';
 let wlPickedRandomId = null;
+let openReactionPickerWlId = null;
+
+function buildWishlistReactionChipsHTML(item, compact = false) {
+  const rx = (item && item.reactions && typeof item.reactions === 'object') ? item.reactions : {};
+  const mySlot = getCurrentActorSlot();
+  const chips = [];
+  ['1', '2'].forEach(slot => {
+    const val = String(rx[slot] || '').trim();
+    if (!val) return;
+    const av = getPartnerAvatarUrl(slot);
+    const pName = getPartnerNameBySlot(slot);
+    chips.push(`
+      <span onclick="event.stopPropagation(); toggleWishlistReactionPicker('${escapeHtml(item.id)}')"
+        class="wl-reaction-badge ${slot === mySlot ? 'mine' : ''}"
+        title="Reaksi ${escapeHtml(pName)}: ${escapeHtml(val)}">
+        <img src="${escapeHtml(av)}" alt="${escapeHtml(pName)}" onerror="this.src='./assets/chibi/chibi-0.png'">
+        <span>${escapeHtml(val)}</span>
+      </span>`);
+  });
+  if (!compact) {
+    const myRx = String(rx[mySlot] || '').trim();
+    chips.push(`
+      <button type="button" onclick="toggleWishlistReactionPicker('${escapeHtml(item.id)}')"
+        class="wl-react-trigger" title="Beri reaksi ke pasangan">
+        ${myRx ? '😊 Ubah' : '😊+ Reaksi'}
+      </button>`);
+  }
+  return chips.length ? `<div class="flex flex-wrap items-center gap-1 pt-0.5">${chips.join('')}</div>` : '';
+}
+
+function toggleWishlistReactionPicker(itemId) {
+  openReactionPickerWlId = (openReactionPickerWlId === itemId) ? null : itemId;
+  renderWishlistPage();
+}
+
+async function setWishlistReaction(itemId, reactionText) {
+  const mySlot = getCurrentActorSlot();
+  let targetTitle = '';
+  let finalReaction = '';
+
+  try {
+    await safeMutateJsonSetting('CoupleWishlist', (latest) => {
+      const list = Array.isArray(latest) ? [...latest] : [];
+      const found = list.find(x => x && x.id === itemId);
+      if (!found) return list;
+      targetTitle = found.title || 'wishlist';
+      if (!found.reactions || typeof found.reactions !== 'object') {
+        found.reactions = {};
+      }
+      if (found.reactions[mySlot] === reactionText) {
+        delete found.reactions[mySlot];
+        finalReaction = '';
+      } else {
+        found.reactions[mySlot] = reactionText;
+        finalReaction = reactionText;
+      }
+      return list;
+    }, []);
+
+    openReactionPickerWlId = null;
+    renderWishlistPage();
+
+    if (finalReaction) {
+      if (typeof playAppSound === 'function') playAppSound('react');
+      const leadEmoji = finalReaction.split(' ')[0] || '💖';
+      triggerHeartBurst([leadEmoji, '💖', '✨']);
+      showToast(`Reaksi "${finalReaction}" dikirim! ✨`);
+      if (typeof recordCoupleActivity === 'function') {
+        await recordCoupleActivity('wishlist', `bereaksi ${finalReaction} di wishlist "${targetTitle}"`);
+      }
+    } else {
+      showToast('Reaksi dihapus');
+    }
+  } catch (err) {
+    showToast('Gagal menyimpan reaksi: ' + (err.message || 'Cek koneksi'));
+  }
+}
 
 function parseCoupleWishlist() {
   try {
@@ -1280,6 +1396,7 @@ function renderHomePriorityWishlist() {
           </div>
           <p class="diary-item-title truncate">${escapeHtml(item.title)}</p>
           ${item.price > 0 ? `<p class="text-[10px] font-bold" style="color:#C2410C;">💰 ${formatRp(item.price)}</p>` : (item.note ? `<p class="text-[10px] italic truncate" style="color:#8C5A70;">"${escapeHtml(item.note)}"</p>` : '')}
+          ${buildWishlistReactionChipsHTML(item, true)}
         </div>
         <button type="button" onclick="switchTab('wishlist')" class="text-xs font-bold shrink-0 px-1" style="color:#DB2777;">→</button>
       </div>`;
@@ -1435,6 +1552,19 @@ function renderWishlistPage() {
                 </div>
 
                 ${item.note ? `<p class="text-[11px] italic leading-snug break-words" style="color:#8C5A70;">"${escapeHtml(item.note)}"</p>` : ''}
+
+                ${buildWishlistReactionChipsHTML(item, false)}
+
+                ${openReactionPickerWlId === item.id ? (() => {
+                  const myRx = String(item.reactions?.[getCurrentActorSlot()] || '');
+                  return `
+                    <div class="wl-reaction-tray">
+                      ${WISHLIST_REACTIONS.map(r => `
+                        <button type="button" onclick="setWishlistReaction('${safeId}', '${escapeHtml(r)}')"
+                          class="wl-reaction-choice ${myRx === r ? 'active' : ''}">${escapeHtml(r)}</button>
+                      `).join('')}
+                    </div>`;
+                })() : ''}
 
                 <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1">
                   <span class="text-[9.5px]" style="color:#A77A8D;">
@@ -1598,6 +1728,7 @@ async function toggleWishlistDone(id) {
     renderWishlistModal();
     renderWishlistHomeSummary();
     if (item.done) {
+      if (typeof playAppSound === 'function') playAppSound('success');
       triggerHeartBurst(['🎉', '✅', '💖', '✨']);
       showToast(`Yeay! "${item.title}" terwujud! 🎉`);
     } else {
@@ -2521,4 +2652,503 @@ async function testPushOnThisDevice() {
   } finally {
     if (btn) { btn.disabled = false; btn.innerText = '🔔 Tes Push'; }
   }
+}
+
+
+
+// ============================================================================
+// 10. NADA KHAS DI DALAM APLIKASI (IN-APP SOUND ENGINE v21 — 0 KB MP3)
+// ============================================================================
+
+const LOCAL_SOUND_THEME_KEY = 'ourFutureSoundTheme';
+let appAudioCtx = null;
+
+function getCurrentSoundTheme() {
+  const local = localStorage.getItem(LOCAL_SOUND_THEME_KEY);
+  if (local && ['musicbox', 'crystal', 'cute', 'off'].includes(local)) return local;
+  const fromSet = window.state?.settings?.SoundTheme;
+  if (fromSet && ['musicbox', 'crystal', 'cute', 'off'].includes(fromSet)) return fromSet;
+  return 'musicbox';
+}
+
+function setSoundTheme(themeId, playPreview = false) {
+  const valid = ['musicbox', 'crystal', 'cute', 'off'].includes(themeId) ? themeId : 'musicbox';
+  localStorage.setItem(LOCAL_SOUND_THEME_KEY, valid);
+  if (window.state?.settings) window.state.settings.SoundTheme = valid;
+  const sel = document.getElementById('setSoundTheme');
+  if (sel && sel.value !== valid) sel.value = valid;
+  if (playPreview && valid !== 'off') {
+    playAppSound('notif', valid);
+  }
+}
+
+function previewSelectedSoundTheme() {
+  const sel = document.getElementById('setSoundTheme');
+  const chosen = sel?.value || getCurrentSoundTheme();
+  setSoundTheme(chosen, false);
+  if (chosen === 'off') {
+    showToast('🔇 Nada aplikasi disetel ke Senyap');
+  } else {
+    playAppSound('notif', chosen);
+    const names = {
+      musicbox: '🎶 Kotak Musik Romantis',
+      crystal: '🔔 Lonceng Kristal',
+      cute: '🧸 Pop Chibi Lucu'
+    };
+    showToast(`Nada aktif: ${names[chosen] || chosen}`);
+  }
+}
+
+function ensureAppAudioContext() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return null;
+  if (!appAudioCtx) {
+    try {
+      appAudioCtx = new AudioCtx();
+    } catch (_) {
+      return null;
+    }
+  }
+  if (appAudioCtx.state === 'suspended') {
+    appAudioCtx.resume().catch(() => {});
+  }
+  return appAudioCtx;
+}
+
+['pointerdown', 'touchstart', 'keydown'].forEach(evtName => {
+  document.addEventListener(evtName, function unlockOnce() {
+    ensureAppAudioContext();
+    document.removeEventListener(evtName, unlockOnce);
+  }, { passive: true, once: true });
+});
+
+function playAppSound(kind = 'notif', forceTheme = '') {
+  try {
+    const theme = forceTheme || getCurrentSoundTheme();
+    if (theme === 'off') return;
+    const ctx = ensureAppAudioContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime + 0.015;
+    let notes = [];
+
+    if (kind === 'success') {
+      notes = [
+        { f: 523.25, t: 0.00, d: 0.24 },
+        { f: 659.25, t: 0.09, d: 0.24 },
+        { f: 783.99, t: 0.18, d: 0.28 },
+        { f: 1046.50, t: 0.28, d: 0.48 }
+      ];
+    } else if (kind === 'react' || kind === 'hug') {
+      notes = [
+        { f: 659.25, t: 0.00, d: 0.19 },
+        { f: 880.00, t: 0.09, d: 0.34 }
+      ];
+    } else {
+      notes = [
+        { f: 587.33, t: 0.00, d: 0.24 },
+        { f: 739.99, t: 0.10, d: 0.26 },
+        { f: 880.00, t: 0.20, d: 0.30 },
+        { f: 1174.66, t: 0.31, d: 0.46 }
+      ];
+    }
+
+    notes.forEach(n => {
+      const start = now + n.t;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      if (theme === 'crystal') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(n.f * 1.25, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.11, start + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + n.d + 0.18);
+
+        const osc2 = ctx.createOscillator();
+        const gain2 = ctx.createGain();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(n.f * 2.5, start);
+        gain2.gain.setValueAtTime(0.0001, start);
+        gain2.gain.exponentialRampToValueAtTime(0.035, start + 0.01);
+        gain2.gain.exponentialRampToValueAtTime(0.0001, start + n.d * 0.8);
+        osc2.connect(gain2);
+        gain2.connect(ctx.destination);
+        osc2.start(start);
+        osc2.stop(start + n.d + 0.05);
+      } else if (theme === 'cute') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(n.f * 0.96, start);
+        osc.frequency.exponentialRampToValueAtTime(n.f * 1.03, start + 0.045);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.15, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + n.d * 0.78);
+      } else {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(n.f, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.13, start + 0.014);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + n.d + 0.12);
+
+        const chime = ctx.createOscillator();
+        const cGain = ctx.createGain();
+        chime.type = 'triangle';
+        chime.frequency.setValueAtTime(n.f * 2, start);
+        cGain.gain.setValueAtTime(0.0001, start);
+        cGain.gain.exponentialRampToValueAtTime(0.03, start + 0.008);
+        cGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.11);
+        chime.connect(cGain);
+        cGain.connect(ctx.destination);
+        chime.start(start);
+        chime.stop(start + 0.14);
+      }
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + n.d + 0.22);
+    });
+  } catch (_) {}
+}
+
+
+// ============================================================================
+// 11. MESIN KARTU GAMBAR WA LUCU & ESTETIK (SIMULASI & UNDANGAN KENCAN v21)
+// ============================================================================
+
+const shareCardState = {
+  mode: 'pastel',
+  rendererFn: null,
+  filename: 'OurFuture_Card.png',
+  shareTitle: 'Our Future ♥',
+  shareCaption: '',
+  readyFile: null,
+  readyBlobUrl: ''
+};
+
+function getShareCardPalette() {
+  if (shareCardState.mode === 'pastel') {
+    return {
+      isDark: false,
+      bg1: '#FFE4EE',
+      bg2: '#FFF6FA',
+      bg3: '#FFF7EA',
+      dot: 'rgba(219, 39, 119, 0.10)',
+      paper: '#FFFFFF',
+      paperSoft: '#FFF3F8',
+      paperSoft2: '#FFF8ED',
+      border: '#F9C6DC',
+      text: '#541B35',
+      muted: '#9D647E',
+      accent: '#DB2777',
+      accent2: '#F472B6',
+      grad1: '#BE185D',
+      grad2: '#EC4899',
+      tape: 'rgba(244, 114, 182, 0.48)'
+    };
+  }
+
+  const themeId = document.documentElement.getAttribute('data-theme') || 'sakura';
+  const darkMap = {
+    velvet:   { bg1: '#1B1126', bg2: '#2B1838', bg3: '#160F1D', paper: '#24192E', paperSoft: '#312140', paperSoft2: '#392446', border: '#543869', text: '#FFF1F7', muted: '#C8B0D4', accent: '#EC6D9A', accent2: '#F3B89A', grad1: '#6D214F', grad2: '#C84B7E', tape: 'rgba(243,184,154,0.48)' },
+    kuromi:   { bg1: '#1B1024', bg2: '#341944', bg3: '#150E1C', paper: '#281833', paperSoft: '#372047', paperSoft2: '#412452', border: '#663B7D', text: '#FFF6FB', muted: '#D9AED0', accent: '#FF7EB6', accent2: '#FFC2DC', grad1: '#7B1A4D', grad2: '#E63E8D', tape: 'rgba(255,126,182,0.48)' },
+    berry:    { bg1: '#220E18', bg2: '#3E182B', bg3: '#1B0D14', paper: '#301522', paperSoft: '#411C2E', paperSoft2: '#4B2035', border: '#753354', text: '#FFF5F9', muted: '#DFA9BE', accent: '#FF6B9D', accent2: '#FFD1E3', grad1: '#7C163E', grad2: '#E33573', tape: 'rgba(255,182,213,0.48)' },
+    midnight: { bg1: '#0D1426', bg2: '#1C2A52', bg3: '#0E1528', paper: '#17213A', paperSoft: '#213054', paperSoft2: '#263761', border: '#3A528A', text: '#F4F8FF', muted: '#A5BBE3', accent: '#818CF8', accent2: '#7DD3FC', grad1: '#2B3B8A', grad2: '#5A67E8', tape: 'rgba(125,211,252,0.46)' },
+    crimson:  { bg1: '#1E0D14', bg2: '#3A1826', bg3: '#1A0D13', paper: '#2D161F', paperSoft: '#3D1E2A', paperSoft2: '#472331', border: '#6E364B', text: '#FFF5F7', muted: '#D6ABB8', accent: '#FB7185', accent2: '#F5CBA7', grad1: '#7A1632', grad2: '#CC2956', tape: 'rgba(245,203,167,0.46)' },
+    emerald:  { bg1: '#0C1815', bg2: '#18352D', bg3: '#0D1916', paper: '#152923', paperSoft: '#1E3A31', paperSoft2: '#234339', border: '#356657', text: '#F2FCF8', muted: '#A2CBBF', accent: '#34D399', accent2: '#FDE68A', grad1: '#125944', grad2: '#259673', tape: 'rgba(253,230,138,0.46)' },
+    obsidian: { bg1: '#14111A', bg2: '#292334', bg3: '#131118', paper: '#1F1C26', paperSoft: '#2C2736', paperSoft2: '#332C3E', border: '#544963', text: '#FFFBF4', muted: '#C4BACB', accent: '#F0C36D', accent2: '#F9A8D4', grad1: '#594124', grad2: '#B5853C', tape: 'rgba(240,195,109,0.50)' }
+  };
+
+  if (darkMap[themeId]) {
+    return { isDark: true, dot: 'rgba(255, 255, 255, 0.07)', ...darkMap[themeId] };
+  }
+  return {
+    isDark: false,
+    bg1: '#FFE4EE', bg2: '#FFF6FA', bg3: '#FFF7EA', dot: 'rgba(219, 39, 119, 0.10)',
+    paper: '#FFFFFF', paperSoft: '#FFF3F8', paperSoft2: '#FFF8ED', border: '#F9C6DC',
+    text: '#541B35', muted: '#9D647E', accent: '#DB2777', accent2: '#F472B6',
+    grad1: '#BE185D', grad2: '#EC4899', tape: 'rgba(244, 114, 182, 0.48)'
+  };
+}
+
+async function loadCanvasSafeImage(url) {
+  if (!url) return null;
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    const objUrl = URL.createObjectURL(blob);
+    return await new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve({ img, objUrl });
+      img.onerror = () => { URL.revokeObjectURL(objUrl); resolve(null); };
+      img.src = objUrl;
+    });
+  } catch (_) {
+    return null;
+  }
+}
+
+function drawBoutiqueRoundedRect(ctx, x, y, w, h, r) {
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rad);
+  ctx.arcTo(x + w, y + h, x, y + h, rad);
+  ctx.arcTo(x, y + h, x, y, rad);
+  ctx.arcTo(x, y, x + w, y, rad);
+  ctx.closePath();
+}
+
+function drawBoutiqueCardBase(ctx, W, H, pal) {
+  const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+  bgGrad.addColorStop(0, pal.bg1);
+  bgGrad.addColorStop(0.52, pal.bg2);
+  bgGrad.addColorStop(1, pal.bg3);
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = pal.dot;
+  for (let gx = 28; gx < W; gx += 32) {
+    for (let gy = 28; gy < H; gy += 32) {
+      ctx.beginPath();
+      ctx.arc(gx, gy, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  const orb1 = ctx.createRadialGradient(160, 130, 10, 160, 130, 360);
+  orb1.addColorStop(0, pal.accent + '28');
+  orb1.addColorStop(1, 'transparent');
+  ctx.fillStyle = orb1;
+  ctx.fillRect(0, 0, W, H);
+
+  const orb2 = ctx.createRadialGradient(W - 140, H - 140, 10, W - 140, H - 140, 360);
+  orb2.addColorStop(0, pal.accent2 + '26');
+  orb2.addColorStop(1, 'transparent');
+  ctx.fillStyle = orb2;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  ctx.font = '700 30px sans-serif';
+  ctx.fillStyle = pal.accent + '55';
+  ctx.fillText('✦', 42, 62);
+  ctx.fillText('♥', W - 64, 66);
+  ctx.fillText('✿', 46, H - 38);
+  ctx.fillText('✦', W - 62, H - 38);
+  ctx.restore();
+
+  const cardX = 60, cardY = 76, cardW = W - 120, cardH = H - 152;
+  ctx.save();
+  ctx.shadowColor = pal.isDark ? 'rgba(0,0,0,0.48)' : 'rgba(157, 23, 77, 0.16)';
+  ctx.shadowBlur = 44;
+  ctx.shadowOffsetY = 18;
+  ctx.fillStyle = pal.paper;
+  drawBoutiqueRoundedRect(ctx, cardX, cardY, cardW, cardH, 48);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.strokeStyle = pal.border;
+  ctx.lineWidth = 2.5;
+  drawBoutiqueRoundedRect(ctx, cardX, cardY, cardW, cardH, 48);
+  ctx.stroke();
+
+  ctx.save();
+  ctx.setLineDash([9, 9]);
+  ctx.strokeStyle = pal.border;
+  ctx.lineWidth = 1.6;
+  drawBoutiqueRoundedRect(ctx, cardX + 18, cardY + 18, cardW - 36, cardH - 36, 36);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(W / 2, cardY - 2);
+  ctx.rotate((-2.2 * Math.PI) / 180);
+  ctx.fillStyle = pal.tape;
+  drawBoutiqueRoundedRect(ctx, -118, -21, 236, 42, 8);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+  for (let tx = -98; tx <= 98; tx += 24) {
+    for (let ty = -9; ty <= 9; ty += 18) {
+      ctx.beginPath();
+      ctx.arc(tx + (ty > 0 ? 8 : 0), ty, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+
+  return { cardX, cardY, cardW, cardH };
+}
+
+function drawCanvasAvatarCircle(ctx, imgObj, cx, cy, radius, pal) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius + 4, 0, Math.PI * 2);
+  ctx.fillStyle = pal.accent + '30';
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.fillStyle = pal.paper;
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = pal.accent;
+  ctx.stroke();
+  ctx.clip();
+
+  if (imgObj?.img) {
+    const im = imgObj.img;
+    const scale = Math.max((radius * 2) / im.naturalWidth, (radius * 2) / im.naturalHeight);
+    const dw = im.naturalWidth * scale;
+    const dh = im.naturalHeight * scale;
+    ctx.drawImage(im, cx - dw / 2, cy - radius + 2, dw, dh);
+  } else {
+    ctx.fillStyle = pal.accent;
+    ctx.font = `700 ${Math.round(radius * 0.9)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('♥', cx, cy);
+  }
+  ctx.restore();
+}
+
+function wrapCanvasText(ctx, text, maxWidth, maxLines = 2) {
+  const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const lines = [];
+  let current = words[0];
+
+  for (let i = 1; i < words.length; i++) {
+    const test = current + ' ' + words[i];
+    if (ctx.measureText(test).width <= maxWidth) {
+      current = test;
+    } else {
+      lines.push(current);
+      current = words[i];
+      if (lines.length >= maxLines - 1) break;
+    }
+  }
+  const consumedWords = lines.join(' ').split(/\s+/).filter(Boolean).length;
+  const remaining = words.slice(consumedWords).join(' ');
+  if (remaining) {
+    let last = remaining;
+    while (ctx.measureText(last).width > maxWidth && last.length > 3) {
+      last = last.slice(0, -2);
+    }
+    if (last !== remaining) last = last.trim() + '…';
+    lines.push(last);
+  }
+  return lines.slice(0, maxLines);
+}
+
+async function openShareCardPreviewModal({ title, filename, shareCaption, rendererFn }) {
+  shareCardState.rendererFn = rendererFn;
+  shareCardState.filename = filename || `OurFuture_${Date.now()}.png`;
+  shareCardState.shareTitle = title || 'Our Future ♥';
+  shareCardState.shareCaption = shareCaption || '';
+  shareCardState.readyFile = null;
+
+  const titleEl = document.getElementById('shareCardModalTitle');
+  if (titleEl) titleEl.innerText = title || '✨ Kartu Gambar WhatsApp';
+
+  ['pastel', 'theme'].forEach(m => {
+    document.getElementById('btnShareCardMode_' + m)?.classList.toggle('active', shareCardState.mode === m);
+  });
+
+  const modal = document.getElementById('shareCardPreviewModal');
+  if (!modal) return;
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+
+  await refreshShareCardCanvas();
+}
+
+function closeShareCardPreviewModal() {
+  const modal = document.getElementById('shareCardPreviewModal');
+  if (!modal) return;
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+  if (shareCardState.readyBlobUrl) {
+    URL.revokeObjectURL(shareCardState.readyBlobUrl);
+    shareCardState.readyBlobUrl = '';
+  }
+  shareCardState.readyFile = null;
+}
+
+async function setShareCardColorMode(mode) {
+  shareCardState.mode = mode === 'theme' ? 'theme' : 'pastel';
+  ['pastel', 'theme'].forEach(m => {
+    document.getElementById('btnShareCardMode_' + m)?.classList.toggle('active', shareCardState.mode === m);
+  });
+  await refreshShareCardCanvas();
+}
+
+async function refreshShareCardCanvas() {
+  const canvas = document.getElementById('shareCardCanvas');
+  const loading = document.getElementById('shareCardLoading');
+  const sendBtn = document.getElementById('btnSendShareCardWA');
+  if (!canvas || typeof shareCardState.rendererFn !== 'function') return;
+
+  if (loading) loading.classList.remove('hidden');
+  if (sendBtn) sendBtn.disabled = true;
+
+  try {
+    canvas.width = 1080;
+    canvas.height = 1350;
+    await shareCardState.rendererFn(canvas, getShareCardPalette());
+
+    const blob = await new Promise((resolve) => canvas.toBlob(b => resolve(b), 'image/png', 1.0));
+    if (blob) {
+      if (shareCardState.readyBlobUrl) URL.revokeObjectURL(shareCardState.readyBlobUrl);
+      shareCardState.readyBlobUrl = URL.createObjectURL(blob);
+      try {
+        shareCardState.readyFile = new File([blob], shareCardState.filename, { type: 'image/png' });
+      } catch (_) {
+        shareCardState.readyFile = null;
+      }
+    }
+  } catch (err) {
+    console.error('Gagal merakit kartu gambar WA:', err);
+    showToast('Gagal merakit pratinjau kartu gambar');
+  } finally {
+    if (loading) loading.classList.add('hidden');
+    if (sendBtn) sendBtn.disabled = false;
+  }
+}
+
+async function sendReadyCardToWA() {
+  const file = shareCardState.readyFile;
+  if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({
+        files: [file],
+        title: shareCardState.shareTitle,
+        text: shareCardState.shareCaption
+      });
+      if (typeof playAppSound === 'function') playAppSound('success');
+      triggerHeartBurst(['📸', '💖', '✨']);
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  downloadReadyCardPNG(true);
+}
+
+function downloadReadyCardPNG(fromFallback = false) {
+  if (!shareCardState.readyBlobUrl) {
+    return showToast('Tunggu sebentar, gambar sedang disiapkan...');
+  }
+  const a = document.createElement('a');
+  a.href = shareCardState.readyBlobUrl;
+  a.download = shareCardState.filename;
+  a.click();
+  if (typeof playAppSound === 'function') playAppSound('success');
+  triggerHeartBurst(['📥', '💖', '✨']);
+  showToast(
+    fromFallback
+      ? '📸 Gambar HD diunduh! Tinggal lampirkan ke chat WhatsApp pasangan 💖'
+      : '📥 Kartu gambar HD tersimpan ke galeri/perangkatmu!',
+    3600
+  );
 }

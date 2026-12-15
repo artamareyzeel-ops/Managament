@@ -609,6 +609,7 @@ async function sendCoupleHug() {
   ];
   const chosen = hugs[Math.floor(Math.random() * hugs.length)] + ` • ${hh}:${mm}`;
 
+  if (typeof playAppSound === 'function') playAppSound('hug');
   triggerHeartBurst(['🤗', '💖', '💌', '✨', '💕']);
   try {
     await upsertSettingsKeys({ LastPoke: chosen });
@@ -691,6 +692,14 @@ function collectAllMediaPaths(settingsObj = window.state.settings || {}) {
     capsulePaths = (Array.isArray(parsedCaps) ? parsedCaps : []).map(c => c.photoPath).filter(Boolean);
   } catch (_) {}
 
+  let outfitPaths = [];
+  try {
+    const parsedOutfits = JSON.parse(settingsObj.PlaceOutfits || '{}');
+    if (parsedOutfits && typeof parsedOutfits === 'object') {
+      outfitPaths = Object.values(parsedOutfits).map(o => o?.photoPath).filter(Boolean);
+    }
+  } catch (_) {}
+
   return [
     settingsObj.CouplePhoto,
     settingsObj.LockBgPhoto,
@@ -698,6 +707,7 @@ function collectAllMediaPaths(settingsObj = window.state.settings || {}) {
     settingsObj.Partner2Avatar,
     ...chibiPaths,
     ...capsulePaths,
+    ...outfitPaths,
     ...(window.state.places || []).map(p => p.foto_url),
     ...(window.state.memories || []).map(m => m.foto_url)
   ].filter(Boolean);
@@ -860,18 +870,26 @@ function setupRealtime() {
 
       const nextLog = typeof parseActivityLog === 'function' ? parseActivityLog() : [];
       const me = getCurrentActorName();
+      let partnerNotified = false;
       if (nextLog[0] && nextLog[0].id !== prevTopId && nextLog[0].actor !== me) {
         const act = nextLog[0];
         showToast(`🔔 ${act.actor} ${act.text}`, 3400);
+        partnerNotified = true;
       } else if (payloadsCopy.transaksi?.new?.oleh && payloadsCopy.transaksi.new.oleh !== me) {
         const tx = payloadsCopy.transaksi.new;
         showToast(`💖 ${tx.oleh} baru saja mencatat ${tx.kategori} (${formatRp(tx.nominal)})`, 3400);
+        partnerNotified = true;
       } else if (payloadsCopy.memories?.new?.oleh && payloadsCopy.memories.new.oleh !== me) {
         const mm = payloadsCopy.memories.new;
         showToast(`📸 ${mm.oleh} mengunggah kenangan "${mm.judul || 'baru'}"`, 3400);
+        partnerNotified = true;
       } else if (payloadsCopy.places?.new?.oleh && payloadsCopy.places.new.oleh !== me) {
         const pl = payloadsCopy.places.new;
         showToast(`🗺️ ${pl.oleh} menambah tempat "${pl.nama || 'baru'}"`, 3400);
+        partnerNotified = true;
+      }
+      if (partnerNotified && typeof playAppSound === 'function') {
+        playAppSound('notif');
       }
     }, 320);
   };
@@ -1320,7 +1338,7 @@ function exportFullBackupJSON() {
     delete s.EmailSecretToken;
     const backup = {
       app: 'Our Future',
-      version: 'v20',
+      version: 'v21',
       exportedAt: new Date().toISOString(),
       couple: `${s.Partner1 || 'Aku'} & ${s.Partner2 || 'Kamu'}`,
       data: {
@@ -1461,6 +1479,10 @@ function toggleSettingsModal(show, initialPage = 'home') {
     const chibiToggle = document.getElementById('setUsePinChibi');
     if (chibiToggle) chibiToggle.checked = s.UsePinChibi !== 'false';
 
+    const soundSel = document.getElementById('setSoundTheme');
+    if (soundSel && typeof getCurrentSoundTheme === 'function') {
+      soundSel.value = getCurrentSoundTheme();
+    }
     const pushOn = document.getElementById('setPushEnabled');
     if (pushOn) pushOn.checked = s.PushEnabled === 'true';
     const pushPub = document.getElementById('setPushVapidPublicKey');
@@ -2151,6 +2173,11 @@ async function saveSettings(e) {
       RequirePIN: String(requirePin),
       PIN: /^\d{6}$/.test(pin) ? pin : (window.state.settings.PIN || '123456'),
       ShowAmbient: String(document.getElementById('setShowAmbient').checked),
+      SoundTheme: (() => {
+        const v = document.getElementById('setSoundTheme')?.value || 'musicbox';
+        localStorage.setItem('ourFutureSoundTheme', v);
+        return v;
+      })(),
       PushEnabled: String(Boolean(document.getElementById('setPushEnabled')?.checked)),
       PushVapidPublicKey: (document.getElementById('setPushVapidPublicKey')?.value || '').trim(),
       PushTriggers: JSON.stringify({

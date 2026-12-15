@@ -30,11 +30,130 @@ const QUICK_DATE_IDEAS = [
   { nama: 'Nonton & Jalan-Jalan Mall', kategori: 'Hiburan & Event', icon: '🎬' }
 ];
 
+const PLACE_SORT_MODES = [
+  { id: 'date_smart', label: '📅 Tanggal Terdekat' },
+  { id: 'date_desc', label: '🗓️ Tanggal Terbaru' },
+  { id: 'created', label: '✨ Baru Dibuat' }
+];
+
+const DRESSCODE_PALETTES = [
+  { id: 'none', label: 'Bebas', icon: '✨', colors: [] },
+  { id: 'earth', label: 'Earth Tone', icon: '🍂', colors: ['#C69C72', '#7F5539', '#F5EBE0'] },
+  { id: 'dustypink', label: 'Dusty Pink', icon: '🌸', colors: ['#F497B6', '#FBCFE8', '#FFF8F0'] },
+  { id: 'sage', label: 'Sage & Cream', icon: '🌿', colors: ['#84A98C', '#CAD2C5', '#FAF6F0'] },
+  { id: 'monochrome', label: 'Monokrom', icon: '🖤', colors: ['#27272A', '#A1A1AA', '#F4F4F5'] },
+  { id: 'denim', label: 'Sky & Denim', icon: '👖', colors: ['#60A5FA', '#1E3A8A', '#EFF6FF'] },
+  { id: 'mocha', label: 'Mocha & Oat', icon: '☕', colors: ['#9C6644', '#DDB892', '#FDF8F5'] },
+  { id: 'lilac', label: 'Lilac Pastel', icon: '🪻', colors: ['#C084FC', '#E9D5FF', '#FFF5FB'] }
+];
+
+const DATE_BRING_ITEMS = [
+  '📸 Kamera',
+  '🔋 Powerbank',
+  '☂️ Payung',
+  '🕶️ Kacamata',
+  '💄 Touch-up',
+  '🧥 Jaket',
+  '🎟️ Tiket',
+  '💵 Cash'
+];
+
+let placeSortMode = localStorage.getItem('ourFuturePlaceSort') || 'date_smart';
+if (!PLACE_SORT_MODES.some(m => m.id === placeSortMode)) placeSortMode = 'date_smart';
+
 let tempPlaceFile = null;
 let tempPlaceExistingPath = '';
 let tempPlaceRating = 0;
 let tempPlaceLat = null;
 let tempPlaceLng = null;
+
+let tempOutfitPalette = 'none';
+let tempOutfitBringItems = [];
+let tempOutfitPhotoFile = null;
+let tempOutfitExistingPhotoPath = '';
+let tempOutfitPhotoRemoved = false;
+
+function parsePlaceOutfits() {
+  try {
+    const obj = JSON.parse(window.state.settings.PlaceOutfits || '{}');
+    return obj && typeof obj === 'object' ? obj : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function getPlaceOutfitData(placeId) {
+  if (!placeId) return null;
+  const all = parsePlaceOutfits();
+  const entry = all[placeId];
+  if (!entry || typeof entry !== 'object') return null;
+  return {
+    palette: entry.palette || 'none',
+    outfit1: String(entry.outfit1 || '').trim(),
+    outfit2: String(entry.outfit2 || '').trim(),
+    items: Array.isArray(entry.items) ? entry.items : [],
+    photoPath: String(entry.photoPath || '').trim()
+  };
+}
+
+function getDresscodePaletteMeta(paletteId) {
+  return DRESSCODE_PALETTES.find(p => p.id === paletteId) || DRESSCODE_PALETTES[0];
+}
+
+function hasPlaceOutfitContent(outfit) {
+  if (!outfit) return false;
+  return Boolean(
+    (outfit.palette && outfit.palette !== 'none') ||
+    outfit.outfit1 ||
+    outfit.outfit2 ||
+    outfit.photoPath ||
+    (Array.isArray(outfit.items) && outfit.items.length > 0)
+  );
+}
+
+function sortPlacesByMode(list, mode = placeSortMode) {
+  const arr = [...(list || [])];
+  if (mode === 'created') {
+    return arr.sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+  }
+  if (mode === 'date_desc') {
+    return arr.sort((a, b) => {
+      const da = cleanDate(a.tanggal_kunjungan);
+      const db = cleanDate(b.tanggal_kunjungan);
+      if (da && db && da !== db) return db.localeCompare(da);
+      if (da && !db) return -1;
+      if (!da && db) return 1;
+      return String(b.created_at || '').localeCompare(String(a.created_at || ''));
+    });
+  }
+  return arr.sort((a, b) => {
+    const aVis = a.status === 'visited';
+    const bVis = b.status === 'visited';
+    if (aVis !== bVis) return aVis ? 1 : -1;
+
+    const da = cleanDate(a.tanggal_kunjungan);
+    const db = cleanDate(b.tanggal_kunjungan);
+    if (!aVis) {
+      if (da && db && da !== db) return da.localeCompare(db);
+      if (da && !db) return -1;
+      if (!da && db) return 1;
+    } else {
+      if (da && db && da !== db) return db.localeCompare(da);
+      if (da && !db) return -1;
+      if (!da && db) return 1;
+    }
+    return String(b.created_at || '').localeCompare(String(a.created_at || ''));
+  });
+}
+
+function cyclePlaceSortMode() {
+  const idx = PLACE_SORT_MODES.findIndex(m => m.id === placeSortMode);
+  const next = PLACE_SORT_MODES[(idx + 1) % PLACE_SORT_MODES.length];
+  placeSortMode = next.id;
+  localStorage.setItem('ourFuturePlaceSort', placeSortMode);
+  renderPlaces();
+  showToast(`Urutan destinasi: ${next.label}`);
+}
 
 let selectedMapPlaceId = null; // null = tampilkan SEMUA destinasi sekaligus
 let isPlacesMapExpanded = true;
@@ -802,7 +921,12 @@ function renderPlaces() {
 
   renderPlaceCategoryChips();
 
-  // Render peta multi-pin jika tab places sedang terbuka (atau siapkan datanya)
+  const sortBtn = document.getElementById('btnPlaceSortMode');
+  if (sortBtn) {
+    const activeSort = PLACE_SORT_MODES.find(m => m.id === placeSortMode) || PLACE_SORT_MODES[0];
+    sortBtn.innerText = activeSort.label;
+  }
+
   if (window.state.currentTab === 'places' && isPlacesMapExpanded) {
     setTimeout(() => {
       refreshPlacesMapView();
@@ -813,13 +937,17 @@ function renderPlaces() {
     geocodeMissingPlacesInBackground();
   }
 
-  // Preview Tiket di Beranda
   const homePlaceEl = document.getElementById('homeNextPlace');
   if (homePlaceEl) {
-    const nextWishlist = wishlistList[0] || places[0];
+    const sortedWishlist = sortPlacesByMode(wishlistList, 'date_smart');
+    const nextWishlist = sortedWishlist[0] || sortPlacesByMode(places, 'date_smart')[0];
     if (nextWishlist) {
       const imgUrl = getCachedMediaUrl(nextWishlist.foto_url);
       const catIcon = PLACE_CATEGORY_ICONS[nextWishlist.kategori] || '📍';
+      const nextOutfit = getPlaceOutfitData(nextWishlist.id);
+      const nextPal = nextOutfit ? getDresscodePaletteMeta(nextOutfit.palette) : null;
+      const dateBit = nextWishlist.tanggal_kunjungan ? ` • 📅 ${formatPrettyDate(nextWishlist.tanggal_kunjungan)}` : '';
+      const outfitBit = (nextPal && nextPal.id !== 'none') ? ` • 👗 ${nextPal.label}` : '';
       homePlaceEl.innerHTML = `
         <div onclick="switchTab('places')" class="travel-ticket px-4 py-3.5 rounded-3xl flex items-center gap-3.5 cursor-pointer active:scale-[0.98] transition shadow-sm">
           <div class="w-14 h-14 rounded-2xl overflow-hidden theme-soft flex items-center justify-center text-2xl shrink-0">
@@ -827,10 +955,10 @@ function renderPlaces() {
           </div>
           <div class="flex-1 min-w-0 border-l border-dashed border-theme pl-3">
             <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full ${nextWishlist.status === 'visited' ? 'bg-emerald-500/15 text-emerald-500' : 'theme-badge'} mb-1">
-              ${nextWishlist.status === 'visited' ? '✓ Sudah Dikunjungi' : '🎫 Next Date Wishlist'}
+              ${nextWishlist.status === 'visited' ? '✓ Sudah Dikunjungi' : '🎫 Next Date Terdekat'}
             </span>
             <h4 class="text-sm font-bold text-strong truncate">${escapeHtml(nextWishlist.nama)}</h4>
-            <p class="text-[11px] text-muted truncate">📍 ${escapeHtml(nextWishlist.lokasi || nextWishlist.kategori)}${nextWishlist.estimasi_biaya ? ' • ' + formatRp(nextWishlist.estimasi_biaya) : ''}</p>
+            <p class="text-[11px] text-muted truncate">📍 ${escapeHtml(nextWishlist.lokasi || nextWishlist.kategori)}${dateBit}${outfitBit}</p>
           </div>
           <span class="text-accent text-base font-bold shrink-0">→</span>
         </div>`;
@@ -840,19 +968,21 @@ function renderPlaces() {
           <div class="w-12 h-12 rounded-2xl theme-soft flex items-center justify-center text-2xl shrink-0">✈️</div>
           <div class="flex-1 min-w-0 border-l border-dashed border-theme pl-3">
             <p class="text-xs font-bold text-strong">Mau jalan-jalan ke mana next date?</p>
-            <p class="text-[11px] text-muted mt-0.5">Ketuk untuk catat kafe lucu atau destinasi impian kita!</p>
+            <p class="text-[11px] text-muted mt-0.5">Ketuk untuk catat kafe lucu, jadwal & outfit couple kita!</p>
           </div>
           <span class="text-accent text-lg font-bold">+</span>
         </div>`;
     }
   }
 
-  // Filter daftar destinasi
-  const filtered = places.filter(p => {
-    if (window.state.placeStatusFilter !== 'all' && p.status !== window.state.placeStatusFilter) return false;
-    if (window.state.placeCategoryFilter !== 'all' && p.kategori !== window.state.placeCategoryFilter) return false;
-    return true;
-  });
+  const filtered = sortPlacesByMode(
+    places.filter(p => {
+      if (window.state.placeStatusFilter !== 'all' && p.status !== window.state.placeStatusFilter) return false;
+      if (window.state.placeCategoryFilter !== 'all' && p.kategori !== window.state.placeCategoryFilter) return false;
+      return true;
+    }),
+    placeSortMode
+  );
 
   const listEl = document.getElementById('placesList');
   if (!listEl) return;
@@ -932,6 +1062,63 @@ function renderPlaces() {
             ${p.oleh ? `<span class="text-[10px] text-muted px-1.5 py-0.5">oleh ${escapeHtml(p.oleh)}</span>` : ''}
           </div>
 
+          ${(() => {
+            const outfit = getPlaceOutfitData(p.id);
+            if (!hasPlaceOutfitContent(outfit)) return '';
+            const palMeta = getDresscodePaletteMeta(outfit.palette);
+            const av1 = getPartnerAvatarUrl('1');
+            const av2 = getPartnerAvatarUrl('2');
+            const outfitImgUrl = getCachedMediaUrl(outfit.photoPath);
+            const dotsHtml = palMeta.colors.length
+              ? `<span class="dresscode-dots">${palMeta.colors.map(c => `<span class="dresscode-dot" style="background:${c};"></span>`).join('')}</span>`
+              : '';
+
+            return `
+              <div class="outfit-boutique-box space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10.5px] font-extrabold text-strong flex items-center gap-1">👗 Outfit &amp; Persiapan Kita</span>
+                  ${palMeta.id !== 'none' ? `
+                    <span class="inline-flex items-center gap-1.5 text-[9.5px] font-bold theme-badge px-2.5 py-0.5 rounded-full">
+                      ${dotsHtml}
+                      <span>${palMeta.icon} ${escapeHtml(palMeta.label)}</span>
+                    </span>
+                  ` : ''}
+                </div>
+
+                ${(outfit.outfit1 || outfit.outfit2 || outfitImgUrl) ? `
+                  <div class="flex items-center gap-2">
+                    <div class="flex-1 min-w-0 space-y-1.5">
+                      ${outfit.outfit1 ? `
+                        <div class="outfit-partner-pill">
+                          <div class="partner-chibi-avatar w-6 h-6 shrink-0"><img src="${escapeHtml(av1)}" alt="${escapeHtml(p1)}"></div>
+                          <p class="text-[10.5px] text-strong truncate"><b class="text-accent">${escapeHtml(p1)}:</b> ${escapeHtml(outfit.outfit1)}</p>
+                        </div>
+                      ` : ''}
+                      ${outfit.outfit2 ? `
+                        <div class="outfit-partner-pill">
+                          <div class="partner-chibi-avatar w-6 h-6 shrink-0"><img src="${escapeHtml(av2)}" alt="${escapeHtml(p2)}"></div>
+                          <p class="text-[10.5px] text-strong truncate"><b class="text-accent">${escapeHtml(p2)}:</b> ${escapeHtml(outfit.outfit2)}</p>
+                        </div>
+                      ` : ''}
+                    </div>
+                    ${outfitImgUrl ? `
+                      <button type="button" onclick="openOutfitPhotoZoom('${safeId}')" class="w-14 h-14 rounded-2xl overflow-hidden border-2 border-theme shadow-sm shrink-0 relative group" title="Lihat Inspirasi Outfit">
+                        <img src="${outfitImgUrl}" class="w-full h-full object-cover" alt="Inspo Outfit">
+                        <span class="absolute bottom-0.5 right-0.5 text-[8px] bg-black/55 text-white px-1 rounded">👗</span>
+                      </button>
+                    ` : ''}
+                  </div>
+                ` : ''}
+
+                ${outfit.items.length ? `
+                  <div class="flex flex-wrap items-center gap-1 pt-0.5">
+                    <span class="text-[9.5px] font-bold text-muted mr-0.5">🎒 Bawa:</span>
+                    ${outfit.items.map(it => `<span class="text-[9.5px] font-semibold theme-card text-strong px-2 py-0.5 rounded-full">${escapeHtml(it)}</span>`).join('')}
+                  </div>
+                ` : ''}
+              </div>`;
+          })()}
+
           ${p.catatan ? `
             <div class="theme-soft px-3 py-2 rounded-2xl">
               <p class="font-handwriting text-lg text-strong leading-snug">"${escapeHtml(p.catatan)}"</p>
@@ -942,6 +1129,7 @@ function renderPlaces() {
             <div class="flex flex-wrap gap-1.5">
               <button type="button" onclick="focusPlaceOnMap('${safeId}', true)" class="text-[11px] btn-soft px-2.5 py-1.5 rounded-xl font-bold active:scale-95 transition">📍 Peta</button>
               <a href="${escapeHtml(dirHref)}" target="_blank" rel="noopener" class="text-[11px] btn-soft px-2.5 py-1.5 rounded-xl font-bold active:scale-95 transition">🧭 Rute</a>
+              <button type="button" onclick="openPlaceDateCardPreview('${safeId}')" class="text-[11px] btn-soft px-2.5 py-1.5 rounded-xl font-bold active:scale-95 transition" title="Kirim Kartu Undangan & Outfit ke WA">💌 Kartu WA</button>
               ${p.maps_url ? `<a href="${escapeHtml(mapsHref)}" target="_blank" rel="noopener" class="text-[11px] theme-soft text-muted px-2 py-1.5 rounded-xl font-semibold">🔗</a>` : ''}
               ${!isVisited ? `<button type="button" onclick="quickMarkVisited('${safeId}')" class="text-[11px] bg-emerald-500/15 text-emerald-600 px-2.5 py-1.5 rounded-xl font-bold active:scale-95 transition">✓ Pergi</button>` : ''}
             </div>
@@ -1126,6 +1314,12 @@ function openPlaceModal(editId = '', forceVisited = false) {
   tempPlaceLat = null;
   tempPlaceLng = null;
 
+  tempOutfitPalette = 'none';
+  tempOutfitBringItems = [];
+  tempOutfitPhotoFile = null;
+  tempOutfitExistingPhotoPath = '';
+  tempOutfitPhotoRemoved = false;
+
   document.getElementById('placeForm').reset();
   document.getElementById('editPlaceId').value = editId;
 
@@ -1166,14 +1360,30 @@ function openPlaceModal(editId = '', forceVisited = false) {
     if (imgUrl) {
       previewBox.innerHTML = `<img src="${imgUrl}" class="w-full h-full object-cover rounded-xl">`;
     }
+
+    const existingOutfit = getPlaceOutfitData(p.id);
+    if (existingOutfit) {
+      tempOutfitPalette = existingOutfit.palette || 'none';
+      tempOutfitBringItems = [...(existingOutfit.items || [])];
+      tempOutfitExistingPhotoPath = existingOutfit.photoPath || '';
+      const o1El = document.getElementById('placeOutfit1');
+      const o2El = document.getElementById('placeOutfit2');
+      if (o1El) o1El.value = existingOutfit.outfit1 || '';
+      if (o2El) o2El.value = existingOutfit.outfit2 || '';
+    }
+    const acc = document.getElementById('placeOutfitAccordion');
+    if (acc) acc.open = hasPlaceOutfitContent(existingOutfit);
   } else {
     document.getElementById('placeModalTitle').innerText = 'Tambah Destinasi Jalan-Jalan 🗺️';
     document.getElementById('placeStatus').value = 'wishlist';
+    const acc = document.getElementById('placeOutfitAccordion');
+    if (acc) acc.open = false;
   }
 
   updatePickerCoordBadge();
   togglePlaceRatingVisibility();
   renderPlaceRatingButtons();
+  renderPlaceModalOutfitControls();
 
   const m = document.getElementById('placeModal');
   m.classList.remove('hidden');
@@ -1281,16 +1491,50 @@ async function savePlace(e) {
     }
     if (res.error) throw res.error;
 
-    // Kembali tampilkan SEMUA pin agar langsung terlihat bareng destinasi lain
+    const savedPlaceId = editId || res.data?.id || '';
+    if (savedPlaceId) {
+      let outfitPhotoPath = tempOutfitExistingPhotoPath;
+      if (tempOutfitPhotoRemoved) {
+        if (outfitPhotoPath) await deleteMedia(outfitPhotoPath);
+        outfitPhotoPath = '';
+      } else if (tempOutfitPhotoFile) {
+        const oldOutfitPath = outfitPhotoPath;
+        outfitPhotoPath = await uploadMedia(tempOutfitPhotoFile, 'outfits', { maxDim: 820, quality: 0.78 });
+        if (oldOutfitPath) await deleteMedia(oldOutfitPath);
+      }
+
+      const outfitEntry = {
+        palette: tempOutfitPalette || 'none',
+        outfit1: (document.getElementById('placeOutfit1')?.value || '').trim(),
+        outfit2: (document.getElementById('placeOutfit2')?.value || '').trim(),
+        items: [...tempOutfitBringItems],
+        photoPath: outfitPhotoPath
+      };
+
+      const prevHas = Boolean(getPlaceOutfitData(savedPlaceId));
+      const nowHas = hasPlaceOutfitContent(outfitEntry);
+      if (nowHas || prevHas) {
+        await safeMutateJsonSetting('PlaceOutfits', (latest) => {
+          const map = (latest && typeof latest === 'object' && !Array.isArray(latest)) ? { ...latest } : {};
+          if (nowHas) map[savedPlaceId] = outfitEntry;
+          else delete map[savedPlaceId];
+          return map;
+        }, {});
+      }
+    }
+
     selectedMapPlaceId = null;
 
     if (typeof recordCoupleActivity === 'function' && !editId) {
-      await recordCoupleActivity('place', `menambah destinasi "${basePayload.nama}"`, basePayload.lokasi ? `Lokasi: ${basePayload.lokasi}` : 'Cek pin barunya di peta Jalan-Jalan kita!');
+      await recordCoupleActivity('place', `menambah destinasi "${basePayload.nama}"`, basePayload.lokasi ? `Lokasi: ${basePayload.lokasi}` : 'Cek pin & rencana outfitnya di tab Jalan-Jalan!');
     }
     closePlaceModal();
     await loadAllData(true);
-    showToast(status === 'visited' ? 'Stempel paspor jalan-jalan tersimpan! 🎉' : 'Masuk peta & wishlist jalan-jalan! 🗺️');
-    if (status === 'visited') triggerHeartBurst(['🛂', '✈️', '💖', '✨']);
+    showToast(status === 'visited' ? 'Stempel paspor jalan-jalan tersimpan! 🎉' : 'Masuk peta & jadwal jalan-jalan! 🗺️');
+    if (status === 'visited') {
+      if (typeof playAppSound === 'function') playAppSound('success');
+      triggerHeartBurst(['🛂', '✈️', '💖', '✨']);
+    }
   } catch (err) {
     console.error(err);
     showToast('Gagal menyimpan tempat: ' + err.message);
@@ -1308,10 +1552,408 @@ async function deletePlace(id) {
     const { error } = await window.sb.from('places').delete().eq('id', id);
     if (error) throw error;
     if (place?.foto_url) await deleteMedia(place.foto_url);
+    const oldOutfit = getPlaceOutfitData(id);
+    if (oldOutfit?.photoPath) await deleteMedia(oldOutfit.photoPath);
+    if (oldOutfit) {
+      await safeMutateJsonSetting('PlaceOutfits', (latest) => {
+        const map = (latest && typeof latest === 'object' && !Array.isArray(latest)) ? { ...latest } : {};
+        delete map[id];
+        return map;
+      }, {});
+    }
     if (selectedMapPlaceId === id) selectedMapPlaceId = null;
     showToast('Destinasi dihapus');
     await loadAllData(true);
   } catch (err) {
     showToast('Gagal menghapus: ' + err.message);
+  }
+}
+
+
+// ================= OUTFIT COUPLE, BARANG BAWAAN & KARTU UNDANGAN KENCAN WA (v21) =================
+
+function renderPlaceModalOutfitControls() {
+  const s = window.state.settings || {};
+  const p1 = s.Partner1 || 'Aku';
+  const p2 = s.Partner2 || 'Kamu';
+
+  const av1El = document.getElementById('placeOutfitAvatar1');
+  const av2El = document.getElementById('placeOutfitAvatar2');
+  if (av1El) av1El.src = getPartnerAvatarUrl('1');
+  if (av2El) av2El.src = getPartnerAvatarUrl('2');
+
+  const in1 = document.getElementById('placeOutfit1');
+  const in2 = document.getElementById('placeOutfit2');
+  if (in1) in1.placeholder = `Outfit ${p1} (misal: Kemeja linen krem)`;
+  if (in2) in2.placeholder = `Outfit ${p2} (misal: Gamis dusty pink)`;
+
+  const palWrap = document.getElementById('placeDresscodeChips');
+  if (palWrap) {
+    palWrap.innerHTML = DRESSCODE_PALETTES.map(pm => {
+      const isAct = tempOutfitPalette === pm.id;
+      const dots = pm.colors.length
+        ? `<span class="dresscode-dots">${pm.colors.map(c => `<span class="dresscode-dot" style="background:${c};width:11px;height:11px;"></span>`).join('')}</span>`
+        : '';
+      return `
+        <button type="button" onclick="selectPlaceDresscode('${pm.id}')"
+          class="palette-choice-chip ${isAct ? 'active' : ''}">
+          ${dots}
+          <span>${pm.icon} ${escapeHtml(pm.label)}</span>
+        </button>`;
+    }).join('');
+  }
+
+  const bringWrap = document.getElementById('placeBringItemChips');
+  if (bringWrap) {
+    bringWrap.innerHTML = DATE_BRING_ITEMS.map(item => {
+      const isAct = tempOutfitBringItems.includes(item);
+      return `
+        <button type="button" onclick="togglePlaceBringItem('${escapeHtml(item)}')"
+          class="bring-item-chip ${isAct ? 'active' : ''}">
+          ${escapeHtml(item)}
+        </button>`;
+    }).join('');
+  }
+
+  const prevEl = document.getElementById('placeOutfitPhotoPreview');
+  const rmBtn = document.getElementById('btnRemovePlaceOutfitPhoto');
+  if (prevEl) {
+    let src = '';
+    if (tempOutfitPhotoFile) {
+      src = URL.createObjectURL(tempOutfitPhotoFile);
+    } else if (!tempOutfitPhotoRemoved && tempOutfitExistingPhotoPath) {
+      src = getCachedMediaUrl(tempOutfitExistingPhotoPath);
+    }
+    if (src) {
+      prevEl.innerHTML = `<img src="${src}" class="w-full h-full object-cover rounded-xl" alt="Inspo Outfit">`;
+      rmBtn?.classList.remove('hidden');
+    } else {
+      prevEl.innerHTML = `<span class="text-[10.5px] text-muted">👗 + Foto inspirasi outfit (opsional)</span>`;
+      rmBtn?.classList.add('hidden');
+    }
+  }
+}
+
+function selectPlaceDresscode(paletteId) {
+  tempOutfitPalette = paletteId;
+  renderPlaceModalOutfitControls();
+}
+
+function togglePlaceBringItem(itemLabel) {
+  const idx = tempOutfitBringItems.indexOf(itemLabel);
+  if (idx >= 0) tempOutfitBringItems.splice(idx, 1);
+  else tempOutfitBringItems.push(itemLabel);
+  renderPlaceModalOutfitControls();
+}
+
+function handlePlaceOutfitPhotoChange(e) {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if (!file) return;
+  tempOutfitPhotoFile = file;
+  tempOutfitPhotoRemoved = false;
+  renderPlaceModalOutfitControls();
+}
+
+function removePlaceOutfitPhoto() {
+  tempOutfitPhotoFile = null;
+  tempOutfitPhotoRemoved = true;
+  renderPlaceModalOutfitControls();
+}
+
+function openOutfitPhotoZoom(placeId) {
+  const place = (window.state.places || []).find(p => p.id === placeId);
+  const outfit = getPlaceOutfitData(placeId);
+  const url = getCachedMediaUrl(outfit?.photoPath);
+  if (!url) return;
+
+  const imgEl = document.getElementById('outfitZoomImg');
+  const titleEl = document.getElementById('outfitZoomTitle');
+  const subEl = document.getElementById('outfitZoomSub');
+  if (imgEl) imgEl.src = url;
+  if (titleEl) titleEl.innerText = `👗 Outfit: ${place?.nama || 'Kencan Kita'}`;
+  const palMeta = outfit ? getDresscodePaletteMeta(outfit.palette) : null;
+  if (subEl) {
+    const s = window.state.settings || {};
+    const parts = [];
+    if (palMeta && palMeta.id !== 'none') parts.push(`${palMeta.icon} ${palMeta.label}`);
+    if (outfit?.outfit1) parts.push(`${s.Partner1 || 'Aku'}: ${outfit.outfit1}`);
+    if (outfit?.outfit2) parts.push(`${s.Partner2 || 'Kamu'}: ${outfit.outfit2}`);
+    subEl.innerText = parts.join(' • ') || 'Inspirasi outfit kencan kita ✨';
+  }
+  const m = document.getElementById('outfitZoomModal');
+  if (m) {
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+  }
+}
+
+function closeOutfitPhotoZoom() {
+  const m = document.getElementById('outfitZoomModal');
+  if (!m) return;
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+}
+
+async function openPlaceDateCardPreview(placeId) {
+  const place = (window.state.places || []).find(p => p.id === placeId);
+  if (!place) return;
+  const s = window.state.settings || {};
+  const p1 = s.Partner1 || 'Aku';
+  const p2 = s.Partner2 || 'Kamu';
+  const dateTxt = place.tanggal_kunjungan ? ` (${formatPrettyDate(place.tanggal_kunjungan)})` : '';
+  const caption = `🎫 Undangan Kencan Kita: ${place.nama}${dateTxt} — ${p1} & ${p2} 💖`;
+
+  await openShareCardPreviewModal({
+    title: '💌 Kartu Undangan & Outfit WA',
+    filename: `OurFuture_Kencan_${Date.now()}.png`,
+    shareCaption: caption,
+    rendererFn: (canvas, pal) => drawPlaceDateShareCard(canvas, pal, place)
+  });
+}
+
+async function drawPlaceDateShareCard(canvas, pal, place) {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+  const s = window.state.settings || {};
+  const p1 = s.Partner1 || 'Aku';
+  const p2 = s.Partner2 || 'Kamu';
+  const appTitle = s.AppTitle || 'Our Future';
+
+  const outfit = getPlaceOutfitData(place.id) || { palette: 'none', outfit1: '', outfit2: '', items: [], photoPath: '' };
+  const palMeta = getDresscodePaletteMeta(outfit.palette);
+  const catIcon = PLACE_CATEGORY_ICONS[place.kategori] || '📍';
+  const isVisited = place.status === 'visited';
+
+  const placeImgSrc = getCachedMediaUrl(place.foto_url);
+  const outfitImgSrc = getCachedMediaUrl(outfit.photoPath);
+  const coverSrc = placeImgSrc || outfitImgSrc || '';
+
+  const chibiTopSrc = typeof getChibiUrlForDigit === 'function' ? getChibiUrlForDigit('7') : './assets/chibi/chibi-7.png';
+  const [chibiTop, av1, av2, coverObj, insetOutfitObj] = await Promise.all([
+    loadCanvasSafeImage(chibiTopSrc),
+    loadCanvasSafeImage(getPartnerAvatarUrl('1')),
+    loadCanvasSafeImage(getPartnerAvatarUrl('2')),
+    coverSrc ? loadCanvasSafeImage(coverSrc) : Promise.resolve(null),
+    (placeImgSrc && outfitImgSrc) ? loadCanvasSafeImage(outfitImgSrc) : Promise.resolve(null)
+  ]);
+
+  try {
+    drawBoutiqueCardBase(ctx, W, H, pal);
+
+    if (chibiTop?.img) {
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.20)';
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 8;
+      ctx.drawImage(chibiTop.img, W - 246, 36, 154, 154);
+      ctx.restore();
+    }
+
+    ctx.fillStyle = pal.paperSoft;
+    drawBoutiqueRoundedRect(ctx, W / 2 - 235, 118, 470, 40, 20);
+    ctx.fill();
+    ctx.strokeStyle = pal.border;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = pal.accent;
+    ctx.font = '800 18px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(isVisited ? '🛂  JURNAL JALAN-JALAN KITA  ✨' : '🎫  UNDANGAN KENCAN & OUTFIT KITA  ✨', W / 2, 145);
+
+    ctx.fillStyle = pal.text;
+    ctx.font = '700 48px "Playfair Display", Georgia, serif';
+    ctx.fillText(`${catIcon} ${String(place.nama || 'Destinasi Kita').slice(0, 24)}`, W / 2, 214);
+
+    ctx.fillStyle = pal.muted;
+    ctx.font = '600 23px "Plus Jakarta Sans", sans-serif';
+    const subLoc = `📍 ${place.lokasi || place.kategori || 'Ruang Kita'}${place.lokasi && place.kategori ? '  •  ' + place.kategori : ''}`;
+    ctx.fillText(subLoc.slice(0, 44), W / 2, 250);
+
+    const cX = 114, cY = 274, cW = W - 228, cH = 304;
+    ctx.save();
+    drawBoutiqueRoundedRect(ctx, cX, cY, cW, cH, 32);
+    ctx.clip();
+
+    if (coverObj?.img) {
+      const im = coverObj.img;
+      const sc = Math.max(cW / im.naturalWidth, cH / im.naturalHeight);
+      const dw = im.naturalWidth * sc;
+      const dh = im.naturalHeight * sc;
+      ctx.drawImage(im, cX + (cW - dw) / 2, cY + (cH - dh) * 0.35, dw, dh);
+
+      const darkGrad = ctx.createLinearGradient(0, cY + cH * 0.45, 0, cY + cH);
+      darkGrad.addColorStop(0, 'rgba(0,0,0,0)');
+      darkGrad.addColorStop(1, 'rgba(0,0,0,0.72)');
+      ctx.fillStyle = darkGrad;
+      ctx.fillRect(cX, cY, cW, cH);
+    } else {
+      const illGrad = ctx.createLinearGradient(cX, cY, cX + cW, cY + cH);
+      illGrad.addColorStop(0, pal.grad1);
+      illGrad.addColorStop(1, pal.grad2);
+      ctx.fillStyle = illGrad;
+      ctx.fillRect(cX, cY, cW, cH);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      ctx.font = '700 150px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(catIcon, cX + cW - 24, cY + 185);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 42px "Caveat", cursive';
+      ctx.fillText('Ayo bikin momen manis baru berdua! ✨', W / 2, cY + 140);
+    }
+
+    const dateLabel = place.tanggal_kunjungan ? `📅 ${formatPrettyDate(place.tanggal_kunjungan)}` : '📅 Jadwal Fleksibel';
+    const budgetLabel = place.estimasi_biaya ? `💰 Est. ${formatRp(place.estimasi_biaya)}` : (isVisited && place.rating ? `⭐ ${'★'.repeat(place.rating)}` : '💖 Couple Date');
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+    drawBoutiqueRoundedRect(ctx, cX + 22, cY + cH - 64, cW - 44, 46, 23);
+    ctx.fill();
+
+    ctx.font = '800 20px "Plus Jakarta Sans", sans-serif';
+    ctx.fillStyle = '#831843';
+    ctx.textAlign = 'left';
+    ctx.fillText(dateLabel, cX + 44, cY + cH - 34);
+    ctx.textAlign = 'right';
+    ctx.fillText(budgetLabel, cX + cW - 44, cY + cH - 34);
+    ctx.restore();
+
+    if (insetOutfitObj?.img) {
+      ctx.save();
+      ctx.translate(cX + cW - 92, cY + 86);
+      ctx.rotate((6 * Math.PI) / 180);
+      ctx.shadowColor = 'rgba(0,0,0,0.32)';
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = '#FFFFFF';
+      drawBoutiqueRoundedRect(ctx, -64, -68, 128, 140, 14);
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.save();
+      drawBoutiqueRoundedRect(ctx, -56, -60, 112, 104, 10);
+      ctx.clip();
+      const im = insetOutfitObj.img;
+      const sc = Math.max(112 / im.naturalWidth, 104 / im.naturalHeight);
+      ctx.drawImage(im, -56 + (112 - im.naturalWidth * sc) / 2, -60 + (104 - im.naturalHeight * sc) / 2, im.naturalWidth * sc, im.naturalHeight * sc);
+      ctx.restore();
+      ctx.fillStyle = '#831843';
+      ctx.font = '700 18px "Caveat", cursive';
+      ctx.textAlign = 'center';
+      ctx.fillText('👗 Inspo', 0, 64);
+      ctx.restore();
+    }
+
+    const divY = 604;
+    ctx.save();
+    ctx.setLineDash([10, 10]);
+    ctx.strokeStyle = pal.border;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(100, divY);
+    ctx.lineTo(W - 100, divY);
+    ctx.stroke();
+    ctx.restore();
+
+    const dcY = 630;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = pal.text;
+    ctx.font = '800 24px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('👗 Outfit & Dresscode Kita', cX, dcY + 26);
+
+    const dcText = palMeta.id !== 'none' ? `${palMeta.icon} ${palMeta.label}` : '✨ Bebas & Serasi';
+    ctx.font = '800 20px "Plus Jakarta Sans", sans-serif';
+    const dcTextW = ctx.measureText(dcText).width;
+    const dotsW = palMeta.colors.length ? (palMeta.colors.length * 20 + 14) : 0;
+    const pillW = dcTextW + dotsW + 44;
+    const pillX = cX + cW - pillW;
+
+    ctx.fillStyle = pal.paperSoft;
+    drawBoutiqueRoundedRect(ctx, pillX, dcY - 4, pillW, 44, 22);
+    ctx.fill();
+    ctx.strokeStyle = pal.border;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    let curDotX = pillX + 24;
+    palMeta.colors.forEach(col => {
+      ctx.beginPath();
+      ctx.arc(curDotX, dcY + 18, 11, 0, Math.PI * 2);
+      ctx.fillStyle = col;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.stroke();
+      curDotX += 18;
+    });
+
+    ctx.fillStyle = pal.accent;
+    ctx.textAlign = 'right';
+    ctx.fillText(dcText, cX + cW - 20, dcY + 25);
+
+    const oY = 692, oH = 250, oGap = 24;
+    const oW = Math.round((cW - oGap) / 2);
+
+    const drawOutfitCard = (x, tint, avObj, name, outfitText, fallbackTxt) => {
+      ctx.fillStyle = tint;
+      drawBoutiqueRoundedRect(ctx, x, oY, oW, oH, 28);
+      ctx.fill();
+      ctx.strokeStyle = pal.border;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      drawCanvasAvatarCircle(ctx, avObj, x + oW / 2, oY + 58, 38, pal);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = pal.accent;
+      ctx.font = '800 23px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(name.slice(0, 14), x + oW / 2, oY + 132);
+
+      ctx.fillStyle = pal.text;
+      ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+      const lines = wrapCanvasText(ctx, outfitText || fallbackTxt, oW - 44, 2);
+      lines.forEach((ln, idx) => {
+        ctx.fillText(ln, x + oW / 2, oY + 172 + idx * 32);
+      });
+    };
+
+    drawOutfitCard(cX, pal.paperSoft, av1, p1, outfit.outfit1, 'Outfit ganteng favoritmu ✨');
+    drawOutfitCard(cX + oW + oGap, pal.paperSoft2, av2, p2, outfit.outfit2, 'Outfit manis favoritmu 🌸');
+
+    const bY = 966, bH = 84;
+    ctx.fillStyle = pal.paperSoft;
+    drawBoutiqueRoundedRect(ctx, cX, bY, cW, bH, 24);
+    ctx.fill();
+    ctx.strokeStyle = pal.border;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = pal.muted;
+    ctx.font = '800 17px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('🎒  PENGINGAT BARANG BAWAAN KENCAN', W / 2, bY + 30);
+
+    ctx.fillStyle = pal.text;
+    ctx.font = '700 21px "Plus Jakarta Sans", sans-serif';
+    const bringLine = outfit.items.length
+      ? outfit.items.join('   •   ')
+      : '📸 Siapkan kamera, hati yang senang & senyum termanis! ✨';
+    ctx.fillText(bringLine.slice(0, 56), W / 2, bY + 62);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = pal.text;
+    ctx.font = '700 40px "Caveat", cursive';
+    const quoteLine = place.catatan
+      ? `"${place.catatan.slice(0, 48)}"`
+      : '"Ga sabar jalan & foto lucu bareng kamu! ♥"';
+    ctx.fillText(quoteLine, W / 2, 1126);
+
+    ctx.fillStyle = pal.accent;
+    ctx.font = '800 21px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(`${appTitle.toUpperCase()}   •   ${p1.toUpperCase()} ♥ ${p2.toUpperCase()}`, W / 2, 1192);
+  } finally {
+    [chibiTop, av1, av2, coverObj, insetOutfitObj].forEach(o => { if (o?.objUrl) URL.revokeObjectURL(o.objUrl); });
   }
 }

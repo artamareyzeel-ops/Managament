@@ -740,6 +740,7 @@ async function submitTransaksi(e) {
     await loadAllData(true);
 
     if (tipe === 'NABUNG') {
+      if (typeof playAppSound === 'function') playAppSound('success');
       triggerHeartBurst();
       openAppreciationModal(lastSavedTx);
     } else {
@@ -1371,4 +1372,263 @@ function shareSimulatorWA() {
     `— ${s.AppTitle || 'Our Future'} 💖`
   ];
   window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
+}
+
+
+// ================= KARTU GAMBAR WA SIMULASI IMPIAN LUCU & ESTETIK (v21 — 1080x1350 HD) =================
+
+async function drawSimulatorShareCard(canvas, pal) {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+  const s = window.state.settings || {};
+  const p1 = s.Partner1 || 'Aku';
+  const p2 = s.Partner2 || 'Kamu';
+  const appTitle = s.AppTitle || 'Our Future';
+
+  const etaLabel = document.getElementById('simEtaDate')?.innerText || '-';
+  const etaSub = document.getElementById('simEtaSub')?.innerText || '-';
+  const deadlineTxt = document.getElementById('simDeadlineBadge')?.innerText || '';
+
+  const targetNom = Math.max(0, Number(simState.targetNominal) || 0);
+  const savedNom = Math.max(0, Number(simState.savedNominal) || 0);
+  const pct = targetNom > 0 ? Math.min(100, Math.round((savedNom / targetNom) * 100)) : 0;
+
+  const monthly = Math.max(1, Number(simState.monthlyTotal) || 0);
+  const p1Pct = Number(simState.p1SplitPct) || 50;
+  const p2Pct = 100 - p1Pct;
+  const p1Monthly = Math.round((monthly * p1Pct) / 100);
+  const p2Monthly = monthly - p1Monthly;
+  const perWeekTotal = Math.ceil(monthly / 4);
+  const perDayTotal = Math.ceil(monthly / 30);
+  const perDayP1 = Math.ceil(p1Monthly / 30);
+  const perDayP2 = Math.ceil(p2Monthly / 30);
+
+  const coupleChibiSrc = typeof getChibiUrlForDigit === 'function' ? getChibiUrlForDigit('5') : './assets/chibi/chibi-5.png';
+  const [chibiTop, av1, av2] = await Promise.all([
+    loadCanvasSafeImage(coupleChibiSrc),
+    loadCanvasSafeImage(getPartnerAvatarUrl('1')),
+    loadCanvasSafeImage(getPartnerAvatarUrl('2'))
+  ]);
+
+  try {
+    drawBoutiqueCardBase(ctx, W, H, pal);
+
+    if (chibiTop?.img) {
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.20)';
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 8;
+      ctx.drawImage(chibiTop.img, W - 246, 36, 154, 154);
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.fillStyle = pal.paperSoft;
+    drawBoutiqueRoundedRect(ctx, W / 2 - 230, 122, 460, 42, 21);
+    ctx.fill();
+    ctx.strokeStyle = pal.border;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = pal.accent;
+    ctx.font = '800 19px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('✨  RENCANA CELENGAN IMPIAN KITA  ✨', W / 2, 150);
+    ctx.restore();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = pal.text;
+    ctx.font = '700 50px "Playfair Display", Georgia, serif';
+    ctx.fillText(String(simState.targetName || 'Impian Kita').slice(0, 26), W / 2, 224);
+
+    const pBoxX = 114, pBoxY = 252, pBoxW = W - 228, pBoxH = 98;
+    ctx.fillStyle = pal.paperSoft;
+    drawBoutiqueRoundedRect(ctx, pBoxX, pBoxY, pBoxW, pBoxH, 26);
+    ctx.fill();
+    ctx.strokeStyle = pal.border;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = pal.muted;
+    ctx.fillText(`Terkumpul: ${formatRp(savedNom)}`, pBoxX + 26, pBoxY + 38);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = pal.accent;
+    ctx.fillText(`Target: ${formatRp(targetNom)} (${pct}%)`, pBoxX + pBoxW - 26, pBoxY + 38);
+
+    const barX = pBoxX + 26, barY = pBoxY + 58, barW = pBoxW - 52, barH = 18;
+    ctx.fillStyle = pal.isDark ? 'rgba(255,255,255,0.12)' : '#FCE7F3';
+    drawBoutiqueRoundedRect(ctx, barX, barY, barW, barH, 9);
+    ctx.fill();
+
+    const fillW = Math.max(pct > 0 ? 22 : 0, Math.round((barW * pct) / 100));
+    if (fillW > 0) {
+      const pGrad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+      pGrad.addColorStop(0, pal.grad1);
+      pGrad.addColorStop(1, pal.grad2);
+      ctx.fillStyle = pGrad;
+      drawBoutiqueRoundedRect(ctx, barX, barY, fillW, barH, 9);
+      ctx.fill();
+    }
+
+    const tX = 114, tY = 374, tW = W - 228, tH = 224;
+    const heroG = ctx.createLinearGradient(tX, tY, tX + tW, tY + tH);
+    heroG.addColorStop(0, pal.grad1);
+    heroG.addColorStop(1, pal.grad2);
+    ctx.save();
+    ctx.shadowColor = pal.accent + '38';
+    ctx.shadowBlur = 28;
+    ctx.shadowOffsetY = 12;
+    ctx.fillStyle = heroG;
+    drawBoutiqueRoundedRect(ctx, tX, tY, tW, tH, 34);
+    ctx.fill();
+    ctx.restore();
+
+    [tX, tX + tW].forEach(nx => {
+      ctx.beginPath();
+      ctx.arc(nx, tY + tH / 2, 18, 0, Math.PI * 2);
+      ctx.fillStyle = pal.paper;
+      ctx.fill();
+    });
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.font = '700 19px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('✦  ESTIMASI IMPIAN TERCAPAI  ✦', W / 2, tY + 42);
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '700 60px "Playfair Display", Georgia, serif';
+    ctx.fillText(etaLabel.slice(0, 24), W / 2, tY + 108);
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+    ctx.font = '600 24px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(etaSub.slice(0, 44), W / 2, tY + 148);
+
+    if (deadlineTxt) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.20)';
+      drawBoutiqueRoundedRect(ctx, tX + 54, tY + 166, tW - 108, 40, 20);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(deadlineTxt.slice(0, 48), W / 2, tY + 193);
+    }
+
+    const sY = 626, sH = 266, sGap = 28;
+    const sCardW = Math.round((tW - sGap) / 2);
+    const leftX = tX;
+    const rightX = tX + sCardW + sGap;
+
+    const drawPartnerSplitCard = (x, bgTint, avObj, name, sharePct, monthVal, dayVal, pillCol) => {
+      ctx.fillStyle = bgTint;
+      drawBoutiqueRoundedRect(ctx, x, sY, sCardW, sH, 30);
+      ctx.fill();
+      ctx.strokeStyle = pal.border;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      drawCanvasAvatarCircle(ctx, avObj, x + sCardW / 2, sY + 62, 42, pal);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = pal.text;
+      ctx.font = '800 25px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`${name.slice(0, 12)} (${sharePct}%)`, x + sCardW / 2, sY + 144);
+
+      ctx.fillStyle = pillCol;
+      ctx.font = '800 31px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`${formatRp(monthVal)}`, x + sCardW / 2, sY + 188);
+
+      ctx.fillStyle = pal.muted;
+      ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`per bulan • ~${formatRp(dayVal)}/hr`, x + sCardW / 2, sY + 224);
+    };
+
+    drawPartnerSplitCard(leftX, pal.paperSoft, av1, p1, p1Pct, p1Monthly, perDayP1, pal.accent);
+    drawPartnerSplitCard(rightX, pal.paperSoft2, av2, p2, p2Pct, p2Monthly, perDayP2, pal.isDark ? '#FBBF24' : '#D97706');
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(W / 2, sY + sH / 2, 25, 0, Math.PI * 2);
+    ctx.fillStyle = pal.paper;
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = pal.accent;
+    ctx.stroke();
+    ctx.fillStyle = pal.accent;
+    ctx.font = '700 24px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('♥', W / 2, sY + sH / 2 + 1);
+    ctx.restore();
+
+    const sbY = sY + sH + 18;
+    ctx.fillStyle = pal.isDark ? 'rgba(255,255,255,0.12)' : '#F5E1EC';
+    drawBoutiqueRoundedRect(ctx, tX, sbY, tW, 14, 7);
+    ctx.fill();
+    const p1BarW = Math.round((tW * p1Pct) / 100);
+    if (p1BarW > 0) {
+      ctx.fillStyle = pal.accent;
+      drawBoutiqueRoundedRect(ctx, tX, sbY, p1BarW, 14, 7);
+      ctx.fill();
+    }
+    if (p2Pct > 0) {
+      ctx.fillStyle = '#F59E0B';
+      drawBoutiqueRoundedRect(ctx, tX + p1BarW, sbY, tW - p1BarW, 14, 7);
+      ctx.fill();
+    }
+
+    const rY = sbY + 34, rH = 112, rGap = 18;
+    const rW = Math.round((tW - rGap * 2) / 3);
+    const rhythmItems = [
+      { lbl: '💖 TOTAL / BULAN', val: formatRp(monthly) },
+      { lbl: '📅 PER MINGGU', val: formatRp(perWeekTotal) },
+      { lbl: '☀️ PER HARI BERDUA', val: formatRp(perDayTotal) }
+    ];
+
+    rhythmItems.forEach((ri, idx) => {
+      const rx = tX + idx * (rW + rGap);
+      ctx.fillStyle = pal.paperSoft;
+      drawBoutiqueRoundedRect(ctx, rx, rY, rW, rH, 24);
+      ctx.fill();
+      ctx.strokeStyle = pal.border;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = pal.muted;
+      ctx.font = '800 17px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(ri.lbl, rx + rW / 2, rY + 42);
+
+      ctx.fillStyle = idx === 0 ? pal.accent : pal.text;
+      ctx.font = '800 26px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(ri.val, rx + rW / 2, rY + 82);
+    });
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = pal.text;
+    ctx.font = '700 40px "Caveat", cursive';
+    ctx.fillText('"Pelan-pelan bareng kamu, semua impian pasti terwujud ♥"', W / 2, 1142);
+
+    ctx.fillStyle = pal.accent;
+    ctx.font = '800 21px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(`${appTitle.toUpperCase()}   •   ${p1.toUpperCase()} ♥ ${p2.toUpperCase()}`, W / 2, 1196);
+  } finally {
+    [chibiTop, av1, av2].forEach(o => { if (o?.objUrl) URL.revokeObjectURL(o.objUrl); });
+  }
+}
+
+async function shareSimulatorImageWA() {
+  const s = window.state.settings || {};
+  const p1 = s.Partner1 || 'Aku';
+  const p2 = s.Partner2 || 'Kamu';
+  const eta = document.getElementById('simEtaDate')?.innerText || '-';
+  const caption = `💖 Rencana Nabung Kita: ${simState.targetName} (${formatRp(simState.monthlyTotal)}/bln • Estimasi tercapai ${eta}) — ${p1} & ${p2} ✨`;
+
+  await openShareCardPreviewModal({
+    title: '📸 Kartu Rencana Nabung WA',
+    filename: `OurFuture_Simulasi_${Date.now()}.png`,
+    shareCaption: caption,
+    rendererFn: drawSimulatorShareCard
+  });
 }
