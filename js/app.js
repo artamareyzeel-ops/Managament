@@ -183,10 +183,23 @@ const SEASON_CORNER_SVGS = {
 
 let lastRenderedCornerTheme = '';
 
+function updateHeroThemeSparkles(themeId) {
+  const tObj = window.THEMES?.find(t => t.id === themeId) || window.THEMES?.[0];
+  const pts = tObj?.particles || ['✨', '💕', '🌸'];
+  const sp1 = document.getElementById('heroSparkle1');
+  const sp2 = document.getElementById('heroSparkle2');
+  const sp3 = document.getElementById('heroSparkle3');
+  if (sp1) sp1.innerText = pts[0] || '✨';
+  if (sp2) sp2.innerText = pts[1] || '💕';
+  if (sp3) sp3.innerText = pts[2] || '✨';
+}
+
 function renderSeasonCornerDecor(themeId) {
+  updateHeroThemeSparkles(themeId);
+  const showAmbient = window.state?.settings?.ShowAmbient !== 'false';
+  document.documentElement.setAttribute('data-ambient', showAmbient ? 'on' : 'off');
   const box = document.getElementById('seasonCornerDecor');
   if (!box) return;
-  const showAmbient = window.state?.settings?.ShowAmbient !== 'false';
   const svgHtml = SEASON_CORNER_SVGS[themeId] || '';
 
   if (!svgHtml || !showAmbient) {
@@ -1779,7 +1792,7 @@ function exportFullBackupJSON() {
     delete s.EmailSecretToken;
     const backup = {
       app: 'Our Future',
-      version: 'v22',
+      version: 'v23',
       exportedAt: new Date().toISOString(),
       couple: `${s.Partner1 || 'Aku'} & ${s.Partner2 || 'Kamu'}`,
       data: {
