@@ -1098,9 +1098,19 @@ function lockAppManually() {
   showPinScreen();
 }
 
-function playUnlockTransition(animType, onHideLockscreen) {
-  const mode = animType || window.state.settings.UnlockAnim || 'curtain';
+function playUnlockTransition(animType, onHideLockscreen, isTest = false) {
+  const mode = animType || window.state.settings.UnlockAnim || 'cinematic';
   const screen = document.getElementById('pinScreen');
+
+  if (mode === 'cinematic' && typeof playCinematicUnlockTransition === 'function') {
+    playCinematicUnlockTransition({
+      withPortal: true,
+      speed: document.getElementById('setWelcomeSpeed')?.value || window.state.settings.WelcomeSpeed || 'cinematic',
+      onHideLockscreen,
+      isTest
+    });
+    return;
+  }
 
   if (mode === 'none') {
     if (screen && !screen.classList.contains('hidden')) {
@@ -1205,9 +1215,9 @@ function playUnlockTransition(animType, onHideLockscreen) {
 }
 
 function testUnlockAnimation() {
-  const selected = document.getElementById('setUnlockAnim')?.value || 'curtain';
+  const selected = document.getElementById('setUnlockAnim')?.value || 'cinematic';
   toggleSettingsModal(false);
-  setTimeout(() => playUnlockTransition(selected, null), 120);
+  setTimeout(() => playUnlockTransition(selected, null, true), 120);
 }
 
 function pressPin(num) {
@@ -1794,6 +1804,7 @@ async function loadAllData(silent = false) {
       showPinScreen();
     } else {
       checkIdentityAfterLoad();
+      if (typeof maybePlayLaunchWelcome === 'function') maybePlayLaunchWelcome();
     }
 
     if (!silent) showToast('Tersinkronisasi dengan ruang kita 💖');
@@ -2612,7 +2623,7 @@ function exportFullBackupJSON() {
     delete s.EmailSecretToken;
     const backup = {
       app: 'Our Future',
-      version: 'v26b',
+      version: 'v27',
       exportedAt: new Date().toISOString(),
       couple: `${s.Partner1 || 'Aku'} & ${s.Partner2 || 'Kamu'}`,
       data: {
@@ -2755,7 +2766,17 @@ function toggleSettingsModal(show, initialPage = 'home') {
     const blurSel = document.getElementById('setLockBgBlur');
     if (blurSel) blurSel.value = s.LockBgBlur || 'soft';
     const animSel = document.getElementById('setUnlockAnim');
-    if (animSel) animSel.value = s.UnlockAnim || 'curtain';
+    if (animSel) animSel.value = s.UnlockAnim || 'cinematic';
+    const wLaunchCb = document.getElementById('setWelcomeOnLaunch');
+    if (wLaunchCb) wLaunchCb.checked = s.WelcomeOnLaunch !== 'false';
+    const wSpeedSel = document.getElementById('setWelcomeSpeed');
+    if (wSpeedSel) wSpeedSel.value = s.WelcomeSpeed || 'cinematic';
+    const wWhisperIn = document.getElementById('setWelcomeWhisperInput');
+    if (wWhisperIn && typeof parseWelcomeWhisper === 'function') {
+      const ww = parseWelcomeWhisper();
+      wWhisperIn.value = (ww && ww.fromSlot === getCurrentActorSlot()) ? ww.message : '';
+    }
+    if (typeof renderWelcomeWhisperStatus === 'function') renderWelcomeWhisperStatus('welcomeWhisperStatusText');
     const chibiToggle = document.getElementById('setUsePinChibi');
     if (chibiToggle) chibiToggle.checked = s.UsePinChibi !== 'false';
 
@@ -3477,7 +3498,9 @@ async function saveSettings(e) {
       LockBgBlur: document.getElementById('setLockBgBlur')?.value || 'soft',
       UsePinChibi: String(document.getElementById('setUsePinChibi')?.checked !== false),
       PinChibiPack: JSON.stringify(chibiPack),
-      UnlockAnim: document.getElementById('setUnlockAnim')?.value || 'curtain',
+      UnlockAnim: document.getElementById('setUnlockAnim')?.value || 'cinematic',
+      WelcomeOnLaunch: String(document.getElementById('setWelcomeOnLaunch')?.checked !== false),
+      WelcomeSpeed: document.getElementById('setWelcomeSpeed')?.value || 'cinematic',
       FrameStyle: document.getElementById('setFrameStyle').value,
       TapeStyle: tempSettingsTape || (window.state.settings.TapeStyle || 'polka'),
       NoteSticker: tempSettingsSticker || (window.state.settings.NoteSticker || '💌'),

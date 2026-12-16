@@ -831,8 +831,12 @@ function renderChibiStudioControls() {
           <input type="checkbox" ${chibiStudioState.useCoupleHome ? 'checked' : ''} onchange="chibiStudioState.useCoupleHome=this.checked" class="w-4 h-4 accent-pink-600">
         </label>
       </div>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button type="button" onclick="closeChibiStudioModal(); openWelcomeWhisperModal()" class="btn-soft py-2 px-2.5 rounded-xl text-[10px] font-bold">💌 Titip Bisikan</button>
+        <button type="button" onclick="closeChibiStudioModal(); setTimeout(() => playCinematicUnlockTransition({ withPortal: true, isTest: true }), 140)" class="btn-primary py-2 px-2.5 rounded-xl text-[10px] font-bold">▶ Tes Sambutan</button>
+      </div>
       <p class="text-[9.5px] text-muted px-1 leading-relaxed">
-        💡 Dalam mode <b>✨ Otomatis Pintar</b>: saat kamu mengganti <b>Mood</b>, chibi langsung menampilkan pose mood tersebut; saat kamu mengganti <b>Tema</b>, chibi langsung berganti ke kostum musim tema itu!
+        💡 Dalam mode <b>✨ Otomatis Pintar</b>: saat kamu mengganti <b>Mood</b>, chibi langsung menampilkan pose mood tersebut; saat kamu mengganti <b>Tema</b>, chibi langsung berganti ke kostum musim/anime tema itu!
       </p>
     </div>
   `;
