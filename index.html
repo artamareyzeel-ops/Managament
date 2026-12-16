@@ -20,8 +20,8 @@
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <link rel="stylesheet" href="./css/themes.css?v=25.0">
-  <link rel="stylesheet" href="./css/animations.css?v=25.0">
+  <link rel="stylesheet" href="./css/themes.css?v=26.0a">
+  <link rel="stylesheet" href="./css/animations.css?v=26.0a">
 </head>
 <body class="min-h-screen flex justify-center">
 
@@ -1291,16 +1291,12 @@
     <!-- ================= MODAL PEMILIH TEMA KHUSUS (TOMBOL 🎨 — v22 LOKAL PER HP) ================= -->
     <div id="themeModal" onclick="if(event.target===this) closeThemeModal()" class="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm hidden items-center justify-center p-4">
       <div class="modal-box theme-card-solid w-full max-w-sm max-h-[88vh] overflow-y-auto rounded-[2rem] p-5 shadow-2xl space-y-3.5">
-        <div class="flex justify-between items-center border-b border-theme pb-3">
+        <div class="flex justify-between items-center border-b border-theme pb-2.5">
           <div>
-            <h3 class="font-serif-romantic text-base font-bold text-strong">🎨 Pilih Tema Ruangmu</h3>
-            <p class="text-[10px] text-muted">18 tema hidup • Cuaca nyata, fantasy &amp; klasik (+ aktif di Layar Kunci)</p>
+            <h3 class="font-serif-romantic text-base font-bold text-strong">🎨 Koleksi Tema 3D Ruangmu</h3>
+            <p id="themeModalCountSub" class="text-[10px] text-muted">18 tema 3D hidup • Tersimpan instan 0ms di HP ini</p>
           </div>
-          <button type="button" onclick="closeThemeModal()" class="text-muted text-lg font-bold px-1">✕</button>
-        </div>
-
-        <div class="theme-soft px-3 py-2 rounded-2xl text-[10px] text-muted leading-snug">
-          📱 <b>Tersimpan khusus di HP ini (0ms instan)</b> — kamu &amp; pasangan bebas memakai tema favorit masing-masing tanpa lag!
+          <button type="button" onclick="closeThemeModal()" class="w-7 h-7 rounded-full theme-soft text-muted text-xs font-bold flex items-center justify-center">✕</button>
         </div>
 
         <div id="themeSwatchGrid" class="space-y-3.5"></div>
@@ -1319,7 +1315,7 @@
             <button type="button" id="settingsBackBtn" onclick="handleSettingsTopBack()" class="w-9 h-9 rounded-full theme-soft text-base font-bold text-strong flex items-center justify-center active:scale-90 transition shrink-0" title="Kembali">←</button>
             <h3 id="settingsHeaderTitle" class="font-bold text-base text-strong truncate">Pengaturan</h3>
           </div>
-          <span id="settingsHeaderVerPill" class="text-[10px] font-bold theme-badge px-2.5 py-1 rounded-full shrink-0">Our Future v25</span>
+          <span id="settingsHeaderVerPill" class="text-[10px] font-bold theme-badge px-2.5 py-1 rounded-full shrink-0">Our Future v26a</span>
         </div>
 
         <!-- Scrollable Full-Screen Body -->
@@ -1444,7 +1440,7 @@
               </button>
             </div>
 
-            <p class="text-center text-[10px] text-muted pt-1">Our Future v25 • Ruang Privat Berdua ♥</p>
+            <p class="text-center text-[10px] text-muted pt-1">Our Future v26a • Ruang Privat Berdua ♥</p>
           </div>
 
           <!-- ========== SUBPAGE 1: PROFIL & HARI SPESIAL ========== -->
@@ -2339,8 +2335,8 @@
       <div class="modal-box theme-card-solid w-full max-w-sm max-h-[91vh] flex flex-col rounded-[2rem] p-4 shadow-2xl space-y-3 overflow-hidden">
         <div class="flex items-center justify-between gap-2 shrink-0">
           <div>
-            <h3 class="font-serif-romantic text-base font-bold text-strong leading-tight">🎨 Studio Avatar Chibi Hybrid</h3>
-            <p class="text-[9.5px] text-muted">0 byte kuota Supabase • Hidup ikut Mood &amp; Cuaca</p>
+            <h3 class="font-serif-romantic text-base font-bold text-strong leading-tight">🎨 Studio Chibi Pro HD</h3>
+            <p class="text-[9.5px] text-muted">Ilustrasi Anime Chibi Modern • Cadar Menjuntai Asli &amp; Pose Hidup</p>
           </div>
           <button type="button" onclick="closeChibiStudioModal()" class="w-7 h-7 rounded-full theme-soft text-muted text-xs font-bold flex items-center justify-center">✕</button>
         </div>
@@ -2386,7 +2382,7 @@
 
         <div class="flex gap-2 pt-1 shrink-0 border-t border-theme">
           <button type="button" onclick="closeChibiStudioModal()" class="btn-soft px-3.5 py-2.5 rounded-2xl text-xs font-bold">Batal</button>
-          <button type="button" id="btnSaveChibiStudio" onclick="saveChibiStudioChanges()" class="btn-primary flex-1 py-2.5 rounded-2xl text-xs font-bold">💾 Simpan Avatar Chibi ✨</button>
+          <button type="button" id="btnSaveChibiStudio" onclick="saveChibiStudioChanges()" class="btn-primary flex-1 py-2.5 rounded-2xl text-xs font-bold">💾 Simpan Chibi Pro ✨</button>
         </div>
       </div>
     </div>
@@ -2399,12 +2395,12 @@
   </div>
 
   <!-- App Modules -->
-  <script src="./js/config.js?v=25.0"></script>
-  <script src="./js/chibi-studio.js?v=25.0"></script>
-  <script src="./js/finance.js?v=25.0"></script>
-  <script src="./js/places.js?v=25.0"></script>
-  <script src="./js/memories.js?v=25.0"></script>
-  <script src="./js/extras.js?v=25.0"></script>
-  <script src="./js/app.js?v=25.0"></script>
+  <script src="./js/config.js?v=26.0a"></script>
+  <script src="./js/chibi-studio.js?v=26.0a"></script>
+  <script src="./js/finance.js?v=26.0a"></script>
+  <script src="./js/places.js?v=26.0a"></script>
+  <script src="./js/memories.js?v=26.0a"></script>
+  <script src="./js/extras.js?v=26.0a"></script>
+  <script src="./js/app.js?v=26.0a"></script>
 </body>
 </html>

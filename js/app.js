@@ -2027,8 +2027,55 @@ const SETTINGS_PAGE_TITLES = {
   email: 'Notifikasi Push & Email 🔔'
 };
 
+const FAV_THEMES_STORAGE_KEY = 'ourFutureFavThemes';
+let themeModalCategory = 'auto'; // 'weather' | 'fantasy' | 'classic' | 'anime'
+let themeModalFilter = 'all';    // 'all' | 'light' | 'dark' | 'fav'
+
+function getFavoriteThemeIds() {
+  try {
+    const raw = localStorage.getItem(FAV_THEMES_STORAGE_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function toggleFavoriteTheme(themeId, ev) {
+  if (ev) ev.stopPropagation();
+  const favs = new Set(getFavoriteThemeIds());
+  if (favs.has(themeId)) {
+    favs.delete(themeId);
+  } else {
+    favs.add(themeId);
+  }
+  localStorage.setItem(FAV_THEMES_STORAGE_KEY, JSON.stringify([...favs]));
+  renderThemeSwatches();
+}
+
+function getThemeCategoryKey(t) {
+  if (t.anime3d) return 'anime';
+  if (t.realWeather || t.nature3d) return 'weather';
+  if (t.seasonal) return 'fantasy';
+  return 'classic';
+}
+
+function setThemeModalCategory(catId) {
+  themeModalCategory = catId;
+  if (themeModalFilter === 'fav') themeModalFilter = 'all';
+  renderThemeSwatches();
+}
+
+function setThemeModalFilter(filterId) {
+  themeModalFilter = filterId;
+  renderThemeSwatches();
+}
+
 function openThemeModal() {
   tempSelectedTheme = getActiveThemeId();
+  const activeObj = window.THEMES.find(t => t.id === tempSelectedTheme) || window.THEMES[0];
+  themeModalCategory = getThemeCategoryKey(activeObj);
+  themeModalFilter = 'all';
   renderThemeSwatches();
   const m = document.getElementById('themeModal');
   if (!m) return;
@@ -2043,68 +2090,147 @@ function closeThemeModal() {
   m.classList.remove('flex');
 }
 
-function buildThemeTileHTML(t, activeId) {
+function buildThemeTileHTML(t, activeId, favSet) {
   const isSel = activeId === t.id;
+  const isFav = favSet.has(t.id);
   const subTag = t.seasonTag
-    ? `${t.seasonTag} • ${t.dark ? 'Gelap' : 'Terang'}`
-    : (t.dark ? 'Gelap' : 'Terang');
+    ? `${t.seasonTag} • ${t.dark ? '🌙 Gelap' : '☀️ Terang'}`
+    : (t.dark ? '🌙 Gelap' : '☀️ Terang');
   return `
-    <button type="button" onclick="selectThemeOption('${t.id}')"
-      class="theme-picker-tile ${isSel ? 'selected' : ''}">
-      <div class="flex items-center justify-between w-full">
-        <span class="text-lg leading-none">${t.emoji}</span>
-        <div class="flex -space-x-1">
-          ${t.colors.map(c => `<span class="w-3.5 h-3.5 rounded-full border border-white/60 shadow-sm" style="background:${c}"></span>`).join('')}
+    <div onclick="selectThemeOption('${t.id}')" role="button" tabindex="0"
+      class="theme-picker-tile cursor-pointer ${isSel ? 'selected' : ''}">
+      <div class="flex items-center justify-between w-full gap-1">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="text-lg leading-none">${t.emoji}</span>
+          <div class="flex -space-x-1">
+            ${t.colors.map(c => `<span class="w-3 h-3 rounded-full border border-white/70 shadow-sm" style="background:${c}"></span>`).join('')}
+          </div>
         </div>
+        <button type="button" onclick="toggleFavoriteTheme('${t.id}', event)"
+          class="theme-fav-star ${isFav ? 'active' : ''}" title="${isFav ? 'Hapus dari Favorit' : 'Simpan ke Favorit'}">
+          ${isFav ? '⭐' : '☆'}
+        </button>
       </div>
-      <div class="w-full space-y-0.5">
+      <div class="w-full space-y-0.5 text-left">
         <div class="flex items-center justify-between gap-1 w-full">
           <span class="text-[11px] font-bold text-strong truncate">${escapeHtml(t.name)}</span>
-          ${isSel ? '<span class="text-[9px] font-extrabold text-accent shrink-0">✓ Aktif</span>' : ''}
+          ${isSel ? '<span class="text-[8.5px] font-extrabold text-accent shrink-0">✓ Aktif</span>' : ''}
         </div>
         <p class="text-[9px] font-semibold text-muted truncate">${escapeHtml(subTag)}</p>
       </div>
-    </button>`;
+    </div>`;
 }
 
 function renderThemeSwatches() {
   const container = document.getElementById('themeSwatchGrid');
   if (!container) return;
   const activeId = getActiveThemeId();
-  const realWeatherThemes = window.THEMES.filter(t => t.realWeather);
-  const seasonalThemes = window.THEMES.filter(t => t.seasonal);
-  const classicThemes = window.THEMES.filter(t => !t.realWeather && !t.seasonal);
+  const activeObj = window.THEMES.find(t => t.id === activeId) || window.THEMES[0];
+  const favSet = new Set(getFavoriteThemeIds());
+  const isActiveFav = favSet.has(activeObj.id);
+
+  if (!['weather', 'fantasy', 'classic', 'anime'].includes(themeModalCategory)) {
+    themeModalCategory = getThemeCategoryKey(activeObj);
+  }
+
+  const counts = {
+    weather: window.THEMES.filter(t => getThemeCategoryKey(t) === 'weather').length,
+    fantasy: window.THEMES.filter(t => getThemeCategoryKey(t) === 'fantasy').length,
+    classic: window.THEMES.filter(t => getThemeCategoryKey(t) === 'classic').length,
+    anime: window.THEMES.filter(t => getThemeCategoryKey(t) === 'anime').length
+  };
+
+  const catTabs = [
+    { id: 'weather', label: '🌦️ Cuaca & Alam', cnt: counts.weather },
+    { id: 'fantasy', label: '🧚 Fantasy',       cnt: counts.fantasy },
+    { id: 'classic', label: '🎨 Klasik',        cnt: counts.classic },
+    { id: 'anime',   label: '🎌 Anime 3D',      cnt: counts.anime }
+  ];
+
+  const filters = [
+    { id: 'all',   label: 'Semua' },
+    { id: 'light', label: '☀️ Terang' },
+    { id: 'dark',  label: '🌙 Gelap' },
+    { id: 'fav',   label: `⭐ Favorit (${favSet.size})` }
+  ];
+
+  let list = window.THEMES.filter(t => {
+    if (themeModalFilter === 'fav') return favSet.has(t.id);
+    return getThemeCategoryKey(t) === themeModalCategory;
+  });
+
+  if (themeModalFilter === 'light') list = list.filter(t => !t.dark);
+  else if (themeModalFilter === 'dark') list = list.filter(t => t.dark);
+
+  let gridBodyHTML = '';
+  if (themeModalCategory === 'anime' && counts.anime === 0 && themeModalFilter !== 'fav') {
+    gridBodyHTML = `
+      <div class="theme-soft p-3.5 rounded-2xl text-center space-y-2 border border-dashed border-theme">
+        <p class="text-xs font-extrabold text-strong">🎌 Rak 10 Tema Anime 3D Siap!</p>
+        <p class="text-[10px] text-muted leading-relaxed">
+          Rak kategori ini sudah disiapkan khusus untuk <b>Naruto (Konoha &amp; Akatsuki), Kimetsu no Yaiba, Jujutsu Kaisen (Gojo), Spy x Family, Kimi no Na wa, One Piece, Studio Ghibli, &amp; Frieren</b> di Tahap 2 (<b>v26b</b>)!
+        </p>
+      </div>`;
+  } else if (list.length === 0) {
+    gridBodyHTML = `
+      <div class="theme-soft p-4 rounded-2xl text-center space-y-1">
+        <p class="text-xs font-bold text-strong">${themeModalFilter === 'fav' ? '⭐ Belum ada tema favorit' : 'Tidak ada tema di filter ini'}</p>
+        <p class="text-[10px] text-muted">${themeModalFilter === 'fav' ? 'Ketuk ikon ☆ di pojok kartu tema mana saja untuk menyimpannya ke Favorit!' : 'Coba ganti filter Terang/Gelap di atas ya.'}</p>
+      </div>`;
+  } else {
+    gridBodyHTML = `
+      <div class="grid grid-cols-2 gap-2">
+        ${list.map(t => buildThemeTileHTML(t, activeId, favSet)).join('')}
+      </div>`;
+  }
+
+  const subtitleEl = document.getElementById('themeModalCountSub');
+  if (subtitleEl) {
+    subtitleEl.innerText = `${window.THEMES.length} tema 3D hidup • Tersimpan instan 0ms di HP ini`;
+  }
 
   container.innerHTML = `
-    <div class="space-y-2">
-      <div class="flex items-center justify-between px-0.5">
-        <p class="text-[10.5px] font-extrabold text-accent">🌦️ Musim &amp; Cuaca Nyata</p>
-        <span class="text-[9px] font-bold theme-badge px-2 py-0.5 rounded-full">Baru • 5 Tema</span>
+    <!-- Active Theme Spotlight Banner -->
+    <div class="theme-active-banner p-3 rounded-2xl flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-9 h-9 rounded-2xl theme-card flex items-center justify-center text-lg shrink-0 shadow-sm">${activeObj.emoji}</span>
+        <div class="min-w-0">
+          <p class="text-[9px] font-extrabold uppercase tracking-wider text-accent">Tema Aktif di HP Ini</p>
+          <p class="text-xs font-extrabold text-strong truncate">${escapeHtml(activeObj.name)} <span class="text-[10px] font-semibold text-muted">• ${activeObj.dark ? '🌙 Gelap' : '☀️ Terang'}</span></p>
+        </div>
       </div>
-      <div class="grid grid-cols-2 gap-2">
-        ${realWeatherThemes.map(t => buildThemeTileHTML(t, activeId)).join('')}
-      </div>
+      <button type="button" onclick="toggleFavoriteTheme('${activeObj.id}', event)"
+        class="px-2.5 py-1.5 rounded-xl text-[10px] font-bold theme-card shrink-0 active:scale-90 transition">
+        ${isActiveFav ? '⭐ Favorit' : '☆ Favoritkan'}
+      </button>
     </div>
 
-    <div class="space-y-2 pt-1">
-      <div class="flex items-center justify-between px-0.5">
-        <p class="text-[10.5px] font-extrabold text-strong">✨ Musim Fantasy &amp; Hembusan Angin</p>
-        <span class="text-[9px] font-semibold text-muted">5 Tema</span>
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        ${seasonalThemes.map(t => buildThemeTileHTML(t, activeId)).join('')}
-      </div>
+    <!-- 4 Horizontal Category Tabs -->
+    <div class="grid grid-cols-4 gap-1">
+      ${catTabs.map(ct => {
+        const isCatActive = themeModalFilter !== 'fav' && themeModalCategory === ct.id;
+        return `
+          <button type="button" onclick="setThemeModalCategory('${ct.id}')"
+            class="theme-cat-tab ${isCatActive ? 'active' : ''}">
+            <span class="truncate">${ct.label}</span>
+            <span class="text-[8.5px] opacity-75">${ct.cnt > 0 ? ct.cnt : 'v26b'}</span>
+          </button>`;
+      }).join('')}
     </div>
 
-    <div class="space-y-2 pt-1">
-      <div class="flex items-center justify-between px-0.5">
-        <p class="text-[10.5px] font-extrabold text-muted">🎨 Koleksi Klasik Romantis</p>
-        <span class="text-[9px] font-semibold text-muted">8 Tema</span>
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        ${classicThemes.map(t => buildThemeTileHTML(t, activeId)).join('')}
-      </div>
-    </div>`;
+    <!-- Quick Light / Dark / Favorite Filter Chips -->
+    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+      ${filters.map(fl => `
+        <button type="button" onclick="setThemeModalFilter('${fl.id}')"
+          class="theme-filter-chip ${themeModalFilter === fl.id ? 'active' : ''}">
+          ${fl.label}
+        </button>
+      `).join('')}
+    </div>
+
+    <!-- Filtered 2-Column Theme Grid -->
+    ${gridBodyHTML}
+  `;
 }
 
 function selectThemeOption(themeId) {
@@ -2247,7 +2373,7 @@ function exportFullBackupJSON() {
     delete s.EmailSecretToken;
     const backup = {
       app: 'Our Future',
-      version: 'v25',
+      version: 'v26a',
       exportedAt: new Date().toISOString(),
       couple: `${s.Partner1 || 'Aku'} & ${s.Partner2 || 'Kamu'}`,
       data: {
