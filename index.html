@@ -20,8 +20,8 @@
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <link rel="stylesheet" href="./css/themes.css?v=26.0a">
-  <link rel="stylesheet" href="./css/animations.css?v=26.0a">
+  <link rel="stylesheet" href="./css/themes.css?v=26.0a2">
+  <link rel="stylesheet" href="./css/animations.css?v=26.0a2">
 </head>
 <body class="min-h-screen flex justify-center">
 
@@ -1511,7 +1511,7 @@
               <div class="flex items-center justify-between gap-2">
                 <div>
                   <p class="text-xs font-bold text-strong">Avatar Chibi Hybrid Kita 🎨🧸</p>
-                  <p class="text-[9.5px] text-muted">Rakit baju/hijab/niqab + hidup ikut mood &amp; cuaca</p>
+                  <p class="text-[9.5px] text-muted">8 Ekspresi Mood &amp; 6 Musim Tema HD (Hijab Senyum)</p>
                 </div>
                 <button type="button" onclick="openChibiStudioModal('duo')" class="btn-primary px-2.5 py-1.5 rounded-xl text-[10px] font-bold shrink-0">💑 Studio Couple</button>
               </div>
@@ -2336,7 +2336,7 @@
         <div class="flex items-center justify-between gap-2 shrink-0">
           <div>
             <h3 class="font-serif-romantic text-base font-bold text-strong leading-tight">🎨 Studio Chibi Pro HD</h3>
-            <p class="text-[9.5px] text-muted">Ilustrasi Anime Chibi Modern • Cadar Menjuntai Asli &amp; Pose Hidup</p>
+            <p class="text-[9.5px] text-muted">Ilustrasi Anime Chibi Modern • 8 Mood &amp; 18 Tema Hidup</p>
           </div>
           <button type="button" onclick="closeChibiStudioModal()" class="w-7 h-7 rounded-full theme-soft text-muted text-xs font-bold flex items-center justify-center">✕</button>
         </div>
@@ -2350,8 +2350,8 @@
           <span id="chibiStudioStageLabel" class="text-[10px] font-extrabold theme-badge px-2.5 py-0.5 rounded-full">🎨 Chibi Hybrid Aktif</span>
 
           <div class="grid grid-cols-2 gap-1.5 w-full pt-0.5">
-            <select onchange="setChibiStudioSimMood(this.value)" class="theme-input px-2 py-1 rounded-xl text-[9.5px] font-bold">
-              <option value="auto">😊 Mood: Otomatis</option>
+            <select id="chibiStudioSimMoodSelect" onchange="setChibiStudioSimMood(this.value)" class="theme-input px-2 py-1 rounded-xl text-[9.5px] font-bold">
+              <option value="auto">😊 Tes Mood: Otomatis</option>
               <option value="🥰 Bahagia">🥰 Tes: Bahagia</option>
               <option value="💌 Kangen">💌 Tes: Kangen</option>
               <option value="💖 Semangat">💖 Tes: Semangat</option>
@@ -2361,17 +2361,15 @@
               <option value="😴 Ngantuk">😴 Tes: Ngantuk</option>
               <option value="💼 Lagi Sibuk">💼 Tes: Lagi Sibuk</option>
             </select>
-            <select onchange="setChibiStudioSimWeather(this.value)" class="theme-input px-2 py-1 rounded-xl text-[9.5px] font-bold">
-              <option value="auto">🌦️ Cuaca: Ikut Tema</option>
-              <option value="none">☀️ Tes: Tanpa Cuaca</option>
-              <option value="snow">🌨️ Tes: Syal Salju</option>
-              <option value="rain">🌧️ Tes: Payung Hujan</option>
-              <option value="storm">⛈️ Tes: Payung Petir</option>
-              <option value="sakura">🌸 Tes: Kelopak Sakura</option>
-              <option value="autumn">🍂 Tes: Syal Gugur</option>
-              <option value="mermaid">🫧 Tes: Kacamata Pantai</option>
-              <option value="cloudy">☁️ Tes: Awan Cerah</option>
-              <option value="starlight">✨ Tes: Kunang-Kunang</option>
+            <select id="chibiStudioSimWeatherSelect" onchange="setChibiStudioSimWeather(this.value)" class="theme-input px-2 py-1 rounded-xl text-[9.5px] font-bold">
+              <option value="auto">🌦️ Tes Musim: Ikut Tema</option>
+              <option value="none">☀️ Tes: Fokus Mood Saja</option>
+              <option value="snow">🌨️ Tes: Musim Salju</option>
+              <option value="rain">☔ Tes: Payung Hujan</option>
+              <option value="autumn">🍂 Tes: Sweater Gugur</option>
+              <option value="sakura">🌸 Tes: Bunga Sakura</option>
+              <option value="summer">🏖️ Tes: Topi Pantai Cerah</option>
+              <option value="night">🌙 Tes: Malam Kunang-Kunang</option>
             </select>
           </div>
         </div>
@@ -2395,12 +2393,12 @@
   </div>
 
   <!-- App Modules -->
-  <script src="./js/config.js?v=26.0a"></script>
-  <script src="./js/chibi-studio.js?v=26.0a"></script>
-  <script src="./js/finance.js?v=26.0a"></script>
-  <script src="./js/places.js?v=26.0a"></script>
-  <script src="./js/memories.js?v=26.0a"></script>
-  <script src="./js/extras.js?v=26.0a"></script>
-  <script src="./js/app.js?v=26.0a"></script>
+  <script src="./js/config.js?v=26.0a2"></script>
+  <script src="./js/chibi-studio.js?v=26.0a2"></script>
+  <script src="./js/finance.js?v=26.0a2"></script>
+  <script src="./js/places.js?v=26.0a2"></script>
+  <script src="./js/memories.js?v=26.0a2"></script>
+  <script src="./js/extras.js?v=26.0a2"></script>
+  <script src="./js/app.js?v=26.0a2"></script>
 </body>
 </html>
