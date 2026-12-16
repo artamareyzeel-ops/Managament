@@ -1687,6 +1687,102 @@ function setupRealtime() {
     .subscribe();
 }
 
+
+// ================= 11 GAYA BINGKAI FOTO PASANGAN 3D (v25a) =================
+
+const COUPLE_FRAME_STYLES = [
+  { id: 'adaptive',  label: '✨ Adaptif Tema',     fullLabel: '✨ Adaptif Ikut Tema (Otomatis)' },
+  { id: 'royal',     label: '👑 Royal Pearl',      fullLabel: '👑 Royal Filigree Pearl 3D' },
+  { id: 'ice',       label: '❄️ Crystal Salju',    fullLabel: '❄️ Crystal Frost & Salju 3D' },
+  { id: 'heart',     label: '💗 Crystal Heart',    fullLabel: '💗 Sweet Crystal Heart 3D' },
+  { id: 'floral',    label: '🌸 Sakura Wreath',    fullLabel: '🌸 Botanical Sakura Wreath 3D' },
+  { id: 'starlight', label: '🪞 Gold Mirror',      fullLabel: '🪞 Starlight Gold Mirror 3D' },
+  { id: 'aqua',      label: '🫧 Mermaid Shell',    fullLabel: '🫧 Mermaid Pearl & Shell 3D' },
+  { id: 'autumn',    label: '🍁 Maple Clover',     fullLabel: '🍁 Maple & Clover Filigree 3D' },
+  { id: 'stamp',     label: '🎟️ Perangko 3D',      fullLabel: '🎟️ Scalloped Scrapbook Stamp 3D' },
+  { id: 'polaroid',  label: '🖼️ Polaroid',         fullLabel: '🖼️ Polaroid Romantis Klasik' },
+  { id: 'circle',    label: '⭕ Bulat Elegan',     fullLabel: '⭕ Bulat Elegan Klasik' }
+];
+
+const THEME_TO_ADAPTIVE_FRAME = {
+  real_snow: 'ice',
+  winter_aurora: 'ice',
+  real_rain: 'aqua',
+  real_cloudy: 'aqua',
+  summer_mermaid: 'aqua',
+  real_autumn: 'autumn',
+  autumn_maple: 'autumn',
+  emerald: 'autumn',
+  real_storm: 'starlight',
+  summer_firefly: 'starlight',
+  midnight: 'starlight',
+  obsidian: 'starlight',
+  spring_fairy: 'floral',
+  crimson: 'floral',
+  sakura: 'heart',
+  kuromi: 'heart',
+  berry: 'heart',
+  velvet: 'royal'
+};
+
+function resolveEffectiveFrameId(rawStyle) {
+  const clean = String(rawStyle || 'adaptive').trim();
+  const valid = COUPLE_FRAME_STYLES.some(f => f.id === clean) ? clean : 'polaroid';
+  if (valid === 'adaptive') {
+    const tid = typeof getActiveThemeId === 'function' ? getActiveThemeId() : 'sakura';
+    return THEME_TO_ADAPTIVE_FRAME[tid] || 'royal';
+  }
+  return valid;
+}
+
+function renderCoupleFrameElement(el, sizeClasses, photoUrl, rawStyle) {
+  if (!el) return;
+  const eff = resolveEffectiveFrameId(rawStyle);
+  const mediaHTML = photoUrl
+    ? `<img src="${photoUrl}" class="w-full h-full object-cover" alt="Couple">`
+    : `<div class="frame-placeholder w-full h-full flex items-center justify-center text-white" style="background: var(--hero-grad);">👩‍❤️‍👨</div>`;
+
+  if (eff === 'circle' || eff === 'polaroid') {
+    const cls = eff === 'circle' ? 'frame-circle' : 'frame-polaroid';
+    el.className = `${cls} ${sizeClasses} flex items-center justify-center overflow-hidden`;
+    el.innerHTML = mediaHTML;
+    return;
+  }
+
+  let shapeKind = 'frame-3d-ring';
+  if (eff === 'heart') shapeKind = 'frame-3d-heart';
+  else if (eff === 'stamp') shapeKind = 'frame-3d-stamp';
+
+  el.className = `frame-3d ${shapeKind} frame-3d-${eff} ${sizeClasses}`;
+  el.innerHTML = `<div class="frame-photo-inner flex items-center justify-center">${mediaHTML}</div>`;
+}
+
+function refreshAllCoupleFrames() {
+  const s = window.state?.settings || {};
+  const photoUrl = getCachedMediaUrl(s.CouplePhoto);
+  const rawStyle = s.FrameStyle || 'polaroid';
+  renderCoupleFrameElement(document.getElementById('startupFrame'), 'w-32 h-32 text-5xl', photoUrl, rawStyle);
+  renderCoupleFrameElement(document.getElementById('pinFrame'), 'w-20 h-20 text-3xl animate-float', photoUrl, rawStyle);
+  renderCoupleFrameElement(document.getElementById('heroCoupleFrame'), 'w-24 h-24 text-3xl', photoUrl, rawStyle);
+}
+
+function selectSettingsFrameChip(styleId) {
+  const sel = document.getElementById('setFrameStyle');
+  if (sel) sel.value = styleId;
+  renderSettingsPhotoPreview();
+}
+
+function renderSettingsFrameChips(activeId) {
+  const wrap = document.getElementById('settingsFrameChips');
+  if (!wrap) return;
+  wrap.innerHTML = COUPLE_FRAME_STYLES.map(f => `
+    <button type="button" onclick="selectSettingsFrameChip('${f.id}')"
+      class="frame-style-chip ${activeId === f.id ? 'active' : ''}">
+      ${escapeHtml(f.label)}
+    </button>
+  `).join('');
+}
+
 // ================= RENDER BRANDING, HERO BANNER & COUPLE WIDGETS =================
 
 function applyBrandingAndHero() {
@@ -1695,7 +1791,6 @@ function applyBrandingAndHero() {
   const p1 = s.Partner1 || 'Aku';
   const p2 = s.Partner2 || 'Kamu';
   const photoUrl = getCachedMediaUrl(s.CouplePhoto);
-  const styleClass = s.FrameStyle === 'circle' ? 'frame-circle' : 'frame-polaroid';
 
   applyTheme(getActiveThemeId());
   document.title = `${title} — Ruang Kita Berdua`;
@@ -1778,22 +1873,9 @@ function applyBrandingAndHero() {
 
   renderCoupleGestureUI();
 
-  // Bingkai Foto Pasangan
-  const contentHTML = photoUrl
-    ? `<img src="${photoUrl}" class="w-full h-full object-cover" alt="Couple">`
-    : `<div class="frame-placeholder w-full h-full flex items-center justify-center text-white" style="background: var(--hero-grad);">👩‍❤️‍👨</div>`;
-
-  const applyFrame = (id, sizeClasses) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.className = `${styleClass} ${sizeClasses} flex items-center justify-center overflow-hidden`;
-    el.innerHTML = contentHTML;
-  };
-
-  applyFrame('startupFrame', 'w-32 h-32 text-5xl');
-  applyFrame('pinFrame', 'w-20 h-20 text-3xl animate-float');
+  // Bingkai Foto Pasangan (11 Gaya Bingkai 3D & Klasik + Adaptif Tema)
+  refreshAllCoupleFrames();
   applyPinWallpaper();
-  applyFrame('heroCoupleFrame', 'w-24 h-24 text-3xl');
 
   const ha = document.getElementById('headerAvatar');
   if (ha) {
@@ -2025,6 +2107,7 @@ function selectThemeOption(themeId) {
   tempSelectedTheme = tObj.id;
   localStorage.setItem(LOCAL_THEME_KEY, tObj.id);
   applyTheme(tObj.id);
+  refreshAllCoupleFrames();
   renderThemeSwatches();
   if (window.state.currentTab === 'finance' && window.state.financeSubTab === 'report' && typeof renderHistoryAndChart === 'function') {
     renderHistoryAndChart();
@@ -2158,7 +2241,7 @@ function exportFullBackupJSON() {
     delete s.EmailSecretToken;
     const backup = {
       app: 'Our Future',
-      version: 'v24',
+      version: 'v25a',
       exportedAt: new Date().toISOString(),
       couple: `${s.Partner1 || 'Aku'} & ${s.Partner2 || 'Kamu'}`,
       data: {
@@ -2365,8 +2448,8 @@ function previewFrameStyle() { renderSettingsPhotoPreview(); }
 
 function renderSettingsPhotoPreview() {
   const preview = document.getElementById('settingsPhotoPreview');
-  const styleClass = document.getElementById('setFrameStyle').value === 'circle' ? 'frame-circle' : 'frame-polaroid';
-  preview.className = `${styleClass} w-24 h-24 flex items-center justify-center text-3xl overflow-hidden`;
+  if (!preview) return;
+  const rawStyle = document.getElementById('setFrameStyle')?.value || 'polaroid';
 
   let src = '';
   if (tempCouplePhotoFile) {
@@ -2375,9 +2458,8 @@ function renderSettingsPhotoPreview() {
     src = getCachedMediaUrl(window.state.settings.CouplePhoto);
   }
 
-  preview.innerHTML = src
-    ? `<img src="${src}" class="w-full h-full object-cover">`
-    : `<div class="frame-placeholder w-full h-full flex items-center justify-center text-white" style="background: var(--hero-grad);">👩‍❤️‍👨</div>`;
+  renderCoupleFrameElement(preview, 'w-24 h-24 text-3xl', src, rawStyle);
+  renderSettingsFrameChips(rawStyle);
 }
 
 function handleLockBgUpload(event) {

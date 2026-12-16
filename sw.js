@@ -1,8 +1,8 @@
 // ============================================================================
-// OUR FUTURE v24 — SERVICE WORKER (WEB PUSH, APP ICON BADGE & STATIC CHIBI CACHE)
+// OUR FUTURE v25a — SERVICE WORKER (WEB PUSH, APP ICON BADGE & STATIC CHIBI CACHE)
 // ============================================================================
 
-const STATIC_CACHE = 'our-future-static-v24';
+const STATIC_CACHE = 'our-future-static-v25a';
 const STATIC_ASSETS = [
   './manifest.json',
   './assets/chibi/chibi-0.png',
@@ -42,7 +42,7 @@ self.addEventListener('fetch', (event) => {
   try {
     const url = new URL(req.url);
     if (url.origin !== self.location.origin) return;
-    if (url.pathname.includes('/assets/chibi/') || url.pathname.endsWith('/manifest.json')) {
+    if (url.pathname.includes('/assets/chibi/') || url.pathname.includes('/assets/skins/') || url.pathname.includes('/assets/frames/') || url.pathname.endsWith('/manifest.json')) {
       event.respondWith(
         caches.match(req).then((cached) => {
           if (cached) return cached;

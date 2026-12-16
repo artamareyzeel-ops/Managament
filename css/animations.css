@@ -768,3 +768,35 @@ body.app-bg-paused #pinAtmosphereLayer *,
 [data-ambient="off"] #pinAtmosphereLayer {
   display: none !important;
 }
+
+
+/* ================= V25a: 3D REALISTIC CARD SKINS LIVING MICRO-MOTIONS ================= */
+
+@keyframes skin3dGentleBreathe {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(0, 1px, 0) scale(1.006); }
+}
+
+@keyframes skin3dCloudFloat {
+  0%, 100% { transform: translate3d(-2.5px, 0, 0) scale(1.005); }
+  50% { transform: translate3d(2.5px, -1.5px, 0) scale(1.012); }
+}
+
+@keyframes skin3dBreezeSway {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  45% { transform: translate3d(-1.5px, 1px, 0) rotate(0.45deg); }
+  80% { transform: translate3d(1px, 0, 0) rotate(-0.3deg); }
+}
+
+@keyframes skin3dStormFlash {
+  0%, 73%, 100% { filter: brightness(1); transform: scale(1); }
+  75.5% { filter: brightness(1.32) drop-shadow(0 0 8px rgba(129, 140, 248, 0.55)); transform: scale(1.005); }
+  77.2% { filter: brightness(1.04); }
+  79% { filter: brightness(1.42) drop-shadow(0 0 12px rgba(56, 189, 248, 0.65)); transform: scale(1.008); }
+  84% { filter: brightness(1); transform: scale(1); }
+}
+
+@keyframes skin3dGoldGleam {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.12); }
+}
