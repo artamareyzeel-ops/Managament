@@ -1,21 +1,37 @@
 // ============================================================================
-// OUR FUTURE v26a — CHIBI PRO HD ENGINE & STUDIO (MODERN ANIME WEBP + NIQAB ASLI)
-// - Menggantikan chibi garis SVG kaku v25 dengan Ilustrasi Anime Chibi Modern WebP HD
-// - Cadar / Niqab Menjuntai Asli ke Dada (1-Ketuk ON/OFF ke Hijab Tanpa Cadar)
-// - Pose Couple Dinamis: Sapa Casual, Bahagia Peace Sign, Peluk & Surat Cinta,
-//   Satu Payung Hujan Berdua (Auto-Hujan), Hangat Salju (Auto-Salju), & Akad/Halal
-// - Siap Auto-Ikut Tema Anime (Gojo JJK, Naruto-Hinata, Tanjiro-Nezuko, Loid-Yor, dll. di v26b)
-// - 0 Byte Kuota Supabase • On-Demand Cache sw.js • 60fps Tanpa Lag
+// OUR FUTURE v26a-v2 — CHIBI PRO HD ENGINE & STUDIO (100% HIJAB BERSIH HIJAB SENYUM)
+// - 35 Ilustrasi Anime Chibi Modern WebP HD (16 Pose Couple Berdua + 19 Potret Solo)
+// - SEMUA 8 Mood Aktif Penuh (Duo & Solo): Bahagia, Kangen, Semangat, Butuh Peluk,
+//   Santai Kopi, Laper Ramen, Ngantuk zZz, & Lagi Sibuk Laptop
+// - SEMUA 18 Tema Aktif Penuh: Salju, Payung Hujan/Petir, Sweater Gugur,
+//   Bunga Sakura, Topi Pantai Cerah, & Malam Bintang Kunang-Kunang (+ Akad Halal)
+// - Smart Reactive Focus: Ganti Mood langsung ubah ke Mood; Ganti Tema langsung ubah ke Musim Tema!
+// - Siap Auto-Ikut Tema Anime (Gojo JJK, Naruto-Hinata, Tanjiro-Nezuko, dll. di v26b)
 // ============================================================================
 
+const CHIBI_FOCUS_STORAGE_KEY = 'ourFutureChibiFocus';         // 'mood' | 'weather'
+const CHIBI_ACTIVE_SLOT_STORAGE_KEY = 'ourFutureActiveMoodSlot'; // '1' | '2'
+
 window.CHIBI_PRO_PACKS = [
-  { id: 'auto',  name: '✨ Otomatis Pintar', sub: 'Ikut Mood & Cuaca Aktif', icon: '✨' },
-  { id: 'greet', name: '👋 Casual Signature', sub: 'Sapaan Hangat Sehari-hari', icon: '🧥' },
-  { id: 'happy', name: '✌️ Bahagia & Peace',  sub: 'Bersandar Manis & Hati', icon: '💖' },
-  { id: 'hug',   name: '💌 Kangen & Peluk',   sub: 'Pelukan & Surat Cinta', icon: '💌' },
-  { id: 'rain',  name: '☔ Payung Berdua',    sub: 'Satu Payung Hujan Syahdu', icon: '🌧️' },
-  { id: 'snow',  name: '❄️ Musim Salju',      sub: 'Syal Rajut & Kristal Es', icon: '🌨️' },
-  { id: 'halal', name: '💍 Akad / Halal',     sub: 'Busana Putih Menuju Halal', icon: '🤍' }
+  { id: 'auto',       name: '✨ Otomatis Pintar',   sub: 'Ikut Mood & Tema Terakhir', group: 'smart',  icon: '✨' },
+  { id: 'auto_mood',  name: '😊 Fokus Ikut Mood',   sub: 'Selalu Ikut 8 Mood Aktif',  group: 'smart',  icon: '😊' },
+  { id: 'auto_theme', name: '🌦️ Fokus Ikut Tema',   sub: 'Selalu Ikut Musim 18 Tema', group: 'smart',  icon: '🌦️' },
+  { id: 'halal',      name: '💍 Akad / Halal',      sub: 'Busana Putih Menuju Halal', group: 'outfit', icon: '💍' },
+  { id: 'greet',      name: '👋 Casual Signature',  sub: 'Sapaan Hangat Sehari-hari', group: 'outfit', icon: '🧥' },
+  { id: 'happy',      name: '🥰 Pose Bahagia',      sub: 'Peace Sign & Hati Manis',   group: 'mood',   icon: '🥰' },
+  { id: 'miss',       name: '💌 Pose Kangen',       sub: 'Peluk & Surat Cinta',       group: 'mood',   icon: '💌' },
+  { id: 'cheer',      name: '💖 Pose Semangat',     sub: 'Kepal Tangan & Bintang',    group: 'mood',   icon: '💖' },
+  { id: 'hug',        name: '🥹 Pose Butuh Peluk',  sub: 'Pelukan Hangat Erat',       group: 'mood',   icon: '🥹' },
+  { id: 'coffee',     name: '☕ Pose Ngopi Santai', sub: 'Cangkir Kopi Hangat Berdua',group: 'mood',   icon: '☕' },
+  { id: 'hungry',     name: '🍜 Pose Laper Ramen',  sub: 'Makan Ramen Berdua',        group: 'mood',   icon: '🍜' },
+  { id: 'sleepy',     name: '😴 Pose Ngantuk zZz',  sub: 'Bersandar Tidur Nyenyak',   group: 'mood',   icon: '😴' },
+  { id: 'busy',       name: '💼 Pose Lagi Sibuk',   sub: 'Fokus Laptop & Ditemani',   group: 'mood',   icon: '💼' },
+  { id: 'snow',       name: '❄️ Musim Salju',       sub: 'Syal Rajut & Kristal Es',   group: 'season', icon: '🌨️' },
+  { id: 'rain',       name: '☔ Payung Hujan',      sub: 'Satu Payung Berdua',        group: 'season', icon: '🌧️' },
+  { id: 'autumn',     name: '🍂 Musim Gugur',       sub: 'Sweater Rajut & Daun Maple',group: 'season', icon: '🍂' },
+  { id: 'sakura',     name: '🌸 Musim Semi Sakura', sub: 'Pegang Bunga Sakura Mekar', group: 'season', icon: '🌸' },
+  { id: 'summer',     name: '🏖️ Cerah & Pantai',    sub: 'Topi Jerami & Kacamata',    group: 'season', icon: '☁️' },
+  { id: 'night',      name: '🌙 Malam Berbintang',  sub: 'Kunang-Kunang & Bulan Sabit',group:'season', icon: '✨' }
 ];
 
 window.CHIBI_PRO_AURAS = [
@@ -38,22 +54,102 @@ window.CHIBI_ANIME_ROSTER_PREVIEW = [
   { id: 'frieren',         anime: 'Frieren',            pair: 'Himmel & Frieren',        emoji: '🩵' }
 ];
 
-function clearChibiRenderCache() {
-  // WebP assets are cached natively by browser & sw.js; kept for 100% API compatibility
+const THEME_TO_CHIBI_SEASON = {
+  real_snow:       'snow',
+  winter_aurora:   'snow',
+  real_rain:       'rain',
+  real_storm:      'rain',
+  real_autumn:     'autumn',
+  autumn_maple:    'autumn',
+  spring_fairy:    'sakura',
+  sakura:          'sakura',
+  berry:           'sakura',
+  real_cloudy:     'summer',
+  summer_mermaid:  'summer',
+  emerald:         'summer',
+  summer_firefly:  'night',
+  midnight:        'night',
+  velvet:          'night',
+  kuromi:          'night',
+  crimson:         'night',
+  obsidian:        'night'
+};
+
+function clearChibiRenderCache() {}
+
+function setChibiReactiveFocus(focusType = 'mood', moodSlot = '') {
+  try {
+    if (focusType === 'mood' || focusType === 'weather') {
+      localStorage.setItem(CHIBI_FOCUS_STORAGE_KEY, focusType);
+    }
+    if (moodSlot === '1' || moodSlot === '2') {
+      localStorage.setItem(CHIBI_ACTIVE_SLOT_STORAGE_KEY, moodSlot);
+    }
+  } catch (_) {}
+}
+
+function getChibiReactiveFocus() {
+  try {
+    const v = localStorage.getItem(CHIBI_FOCUS_STORAGE_KEY);
+    return v === 'weather' ? 'weather' : 'mood';
+  } catch (_) {
+    return 'mood';
+  }
+}
+
+function getActiveChibiMoodSlot() {
+  try {
+    const saved = localStorage.getItem(CHIBI_ACTIVE_SLOT_STORAGE_KEY);
+    if (saved === '1' || saved === '2') return saved;
+  } catch (_) {}
+  return typeof getCurrentActorSlot === 'function' ? getCurrentActorSlot() : '1';
+}
+
+function mapMoodStringToPoseKey(moodStr) {
+  const m = String(moodStr || '');
+  if (m.includes('Laper'))       return 'hungry';
+  if (m.includes('Ngantuk'))     return 'sleepy';
+  if (m.includes('Santai'))      return 'coffee';
+  if (m.includes('Sibuk'))       return 'busy';
+  if (m.includes('Semangat'))    return 'cheer';
+  if (m.includes('Butuh Peluk')) return 'hug';
+  if (m.includes('Kangen'))      return 'miss';
+  if (m.includes('Bahagia'))     return 'happy';
+  return 'happy';
+}
+
+function mapWeatherKeyToPoseKey(wKey) {
+  const map = {
+    snow:      'snow',
+    rain:      'rain',
+    storm:     'rain',
+    autumn:    'autumn',
+    sakura:    'sakura',
+    summer:    'summer',
+    mermaid:   'summer',
+    cloudy:    'summer',
+    night:     'night',
+    starlight: 'night'
+  };
+  return map[wKey] || '';
+}
+
+function getThemeSeasonalPoseKey(themeId) {
+  const tid = themeId || (typeof getActiveThemeId === 'function' ? getActiveThemeId() : 'sakura');
+  return THEME_TO_CHIBI_SEASON[tid] || 'sakura';
 }
 
 function getDefaultPartnerChibiConfig(slot, forceGender) {
   const s = window.state?.settings || {};
   const gender = forceGender || (String(slot) === '2' ? (s.Partner2Gender || 'female') : (s.Partner1Gender || 'male'));
   return {
-    version: 'pro26',
+    version: 'pro26v2',
     avatarMode: 'studio', // 'studio' (Chibi Pro HD) | 'photo' (Galeri) | 'classic' (Stiker Lama)
     gender: gender === 'female' ? 'female' : 'male',
-    niqab: gender === 'female',
-    posePack: 'auto',     // 'auto' | 'greet' | 'happy' | 'hug' | 'rain' | 'snow' | 'halal'
+    posePack: 'auto',     // 'auto' | 'auto_mood' | 'auto_theme' | any specific pose key
     soloStyle: 'auto',    // 'auto' | 'casual' | 'happy' | 'halal'
-    aura: 'original',     // 'original' | 'warm' | 'blush' | 'cool' | 'sunset'
-    autoAnime: true       // Auto-switch to Main Anime Couple when an Anime 3D theme is active (v26b)
+    aura: 'original',
+    autoAnime: true
   };
 }
 
@@ -61,7 +157,6 @@ function sanitizeChibiConfig(rawObj, slot) {
   const base = getDefaultPartnerChibiConfig(slot);
   if (!rawObj || typeof rawObj !== 'object') return base;
 
-  // Seamless migration from v25 SVG studio configs!
   let migratedPose = rawObj.posePack || 'auto';
   if (!rawObj.posePack && rawObj.outfit) {
     if (rawObj.outfit === 'halal_suit' || rawObj.outfit === 'halal_bride') migratedPose = 'halal';
@@ -71,10 +166,9 @@ function sanitizeChibiConfig(rawObj, slot) {
   const validAuras = window.CHIBI_PRO_AURAS.map(a => a.id);
 
   return {
-    version: 'pro26',
+    version: 'pro26v2',
     avatarMode: ['studio', 'photo', 'classic'].includes(rawObj.avatarMode) ? rawObj.avatarMode : base.avatarMode,
     gender: rawObj.gender === 'female' || rawObj.gender === 'male' ? rawObj.gender : base.gender,
-    niqab: typeof rawObj.niqab === 'boolean' ? rawObj.niqab : base.niqab,
     posePack: validPacks.includes(migratedPose) ? migratedPose : 'auto',
     soloStyle: ['auto', 'casual', 'happy', 'halal'].includes(rawObj.soloStyle) ? rawObj.soloStyle : 'auto',
     aura: validAuras.includes(rawObj.aura) ? rawObj.aura : 'original',
@@ -92,11 +186,6 @@ function getPartnerChibiConfig(slot) {
   } catch (_) {
     return getDefaultPartnerChibiConfig(slot);
   }
-}
-
-function isCoupleNiqabActive(cfg2Override) {
-  const c2 = cfg2Override ? sanitizeChibiConfig(cfg2Override, '2') : getPartnerChibiConfig('2');
-  return Boolean(c2.niqab);
 }
 
 function getActiveChibiAuraFilter(cfgOverride) {
@@ -118,107 +207,125 @@ function resolveAutoDuoPoseKey(poseHint = 'normal', opts = {}) {
   const c1 = opts.cfg1 ? sanitizeChibiConfig(opts.cfg1, '1') : getPartnerChibiConfig('1');
   const c2 = opts.cfg2 ? sanitizeChibiConfig(opts.cfg2, '2') : getPartnerChibiConfig('2');
 
-  // Explicit simulation override inside Studio
-  if (opts.forcePose && opts.forcePose !== 'auto') {
-    return opts.forcePose;
+  // 1. Explicit simulator overrides inside Studio Modal ALWAYS win immediately!
+  if (opts.forcePose && opts.forcePose !== 'auto') return opts.forcePose;
+  if (opts.mood && opts.mood !== 'auto') return mapMoodStringToPoseKey(opts.mood);
+  if (opts.weather && opts.weather !== 'auto' && opts.weather !== 'none') {
+    const mappedW = mapWeatherKeyToPoseKey(opts.weather);
+    if (mappedW) return mappedW;
   }
 
-  // If couple explicitly locked a specific pose/costume pack (e.g. Akad/Halal)
+  // 2. Mutual Gesture Reply override on Home ('hug', 'kiss', 'miss', 'cheer')
+  if (poseHint === 'hug')   return 'hug';
+  if (poseHint === 'miss')  return 'miss';
+  if (poseHint === 'cheer') return 'cheer';
+  if (poseHint === 'kiss')  return 'happy';
+
+  // 3. Check Couple's chosen Pose Pack if locked to a specific pose or focus mode
   const chosenPack = c2.posePack !== 'auto' ? c2.posePack : c1.posePack;
-  if (chosenPack && chosenPack !== 'auto') {
+  if (chosenPack && !['auto', 'auto_mood', 'auto_theme'].includes(chosenPack)) {
     return chosenPack;
   }
 
-  // 1. Check mutual gesture reply override ('hug', 'kiss', 'miss', 'cheer')
-  if (poseHint === 'hug' || poseHint === 'miss') return 'hug';
-  if (poseHint === 'kiss' || poseHint === 'cheer') return 'happy';
-
-  // 2. Check Auto-Weather from active theme (or Studio weather tester)
-  const autoWeather = opts.autoWeather !== undefined ? opts.autoWeather : (s.ChibiAutoWeather !== 'false');
-  const weatherOverride = opts.weather;
-  if (weatherOverride && weatherOverride !== 'auto') {
-    if (weatherOverride === 'rain' || weatherOverride === 'storm') return 'rain';
-    if (weatherOverride === 'snow') return 'snow';
-  } else if (autoWeather) {
-    const tid = typeof getActiveThemeId === 'function' ? getActiveThemeId() : (s.Theme || 'sakura');
-    if (tid === 'real_rain' || tid === 'real_storm') return 'rain';
-    if (tid === 'real_snow' || tid === 'winter_aurora') return 'snow';
-  }
-
-  // 3. Check Auto-Mood from active partner mood (or Studio mood tester)
   const autoMood = opts.autoMood !== undefined ? opts.autoMood : (s.ChibiAutoMood !== 'false');
-  let mStr = opts.mood && opts.mood !== 'auto' ? String(opts.mood) : '';
-  if (!mStr && autoMood) {
-    const actorSlot = typeof getCurrentActorSlot === 'function' ? getCurrentActorSlot() : '1';
-    mStr = actorSlot === '2' ? (s.Mood2 || '💖 Semangat') : (s.Mood1 || '🥰 Bahagia');
-  }
+  const autoWeather = opts.autoWeather !== undefined ? opts.autoWeather : (s.ChibiAutoWeather !== 'false');
 
-  if (mStr.includes('Kangen') || mStr.includes('Butuh Peluk')) return 'hug';
-  if (mStr.includes('Bahagia') || mStr.includes('Semangat') || mStr.includes('Santai')) return 'happy';
+  const activeMoodSlot = getActiveChibiMoodSlot();
+  const activeMoodStr = activeMoodSlot === '2' ? (s.Mood2 || '💖 Semangat') : (s.Mood1 || '🥰 Bahagia');
+  const moodPose = mapMoodStringToPoseKey(activeMoodStr);
+  const seasonPose = getThemeSeasonalPoseKey();
+
+  if (opts.weather === 'none') {
+    return autoMood ? moodPose : 'greet';
+  }
+  if (chosenPack === 'auto_mood')  return moodPose;
+  if (chosenPack === 'auto_theme') return seasonPose;
+
+  // Smart Hybrid Priority:
+  // - Both ON -> follows whichever the user interacted with most recently (Mood vs Theme)!
+  // - Only Auto-Mood ON -> always follows Mood across all 18 themes
+  // - Only Auto-Weather ON -> always follows Theme Season across all 18 themes
+  if (autoMood && autoWeather) {
+    return getChibiReactiveFocus() === 'weather' ? seasonPose : moodPose;
+  }
+  if (autoMood) return moodPose;
+  if (autoWeather) return seasonPose;
   return 'greet';
 }
 
-// Returns crisp 256x256 Solo Chibi Pro HD WebP URL for Partner 1 or Partner 2
+// Returns crisp 256x256 Solo Chibi Pro HD WebP URL for Partner 1 or Partner 2 (ALL 8 MOODS!)
 function renderPartnerChibiDataUrl(slot = '1', opts = {}) {
   const s = window.state?.settings || {};
   const cfg = opts.customCfg ? sanitizeChibiConfig(opts.customCfg, slot) : getPartnerChibiConfig(slot);
   const gender = typeof getPartnerGender === 'function' ? getPartnerGender(slot) : (String(slot) === '2' ? 'female' : 'male');
 
-  // Check theme anime override hook (ready for v26b anime solo avatars!)
-  if (cfg.autoAnime && window.CHIBI_ANIME_THEME_ASSETS) {
+  // Theme Anime override hook (ready for v26b!)
+  if (cfg.autoAnime && !opts.ignoreAnimeTheme && window.CHIBI_ANIME_THEME_ASSETS) {
     const tid = typeof getActiveThemeId === 'function' ? getActiveThemeId() : '';
     const animeEntry = window.CHIBI_ANIME_THEME_ASSETS[tid];
     if (animeEntry) {
-      if (gender === 'female') {
-        return (cfg.niqab && animeEntry.soloFemaleNiqab) ? animeEntry.soloFemaleNiqab : (animeEntry.soloFemale || './assets/chibi-pro/solo-female-niqab.webp');
-      }
-      return animeEntry.soloMale || './assets/chibi-pro/solo-male-casual.webp';
+      return gender === 'female'
+        ? (animeEntry.soloFemale || './assets/chibi-pro/solo-female-happy.webp')
+        : (animeEntry.soloMale || './assets/chibi-pro/solo-male-casual.webp');
     }
+  }
+
+  // Explicit Studio Mood Simulator test
+  if (opts.mood && opts.mood !== 'auto') {
+    const simKey = mapMoodStringToPoseKey(opts.mood);
+    return `./assets/chibi-pro/solo-${gender}-${simKey}.webp`;
   }
 
   const isHalal = cfg.posePack === 'halal' || cfg.soloStyle === 'halal';
-  if (gender === 'female') {
-    if (isHalal) {
-      return cfg.niqab
-        ? './assets/chibi-pro/solo-female-halal-niqab.webp'
-        : './assets/chibi-pro/solo-female-halal-hijab.webp';
-    }
-    return cfg.niqab
-      ? './assets/chibi-pro/solo-female-niqab.webp'
-      : './assets/chibi-pro/solo-female-hijab.webp';
+  if (isHalal) {
+    return `./assets/chibi-pro/solo-${gender}-halal.webp`;
   }
 
-  // Male Solo Chibi Pro HD
-  if (isHalal) return './assets/chibi-pro/solo-male-halal.webp';
-  if (cfg.soloStyle === 'happy' || cfg.posePack === 'happy') return './assets/chibi-pro/solo-male-happy.webp';
-
-  const autoMood = s.ChibiAutoMood !== 'false';
-  const moodStr = opts.mood || (autoMood ? (String(slot) === '2' ? s.Mood2 : s.Mood1) : '') || '';
-  if (String(moodStr).includes('Bahagia') || String(moodStr).includes('Semangat')) {
-    return './assets/chibi-pro/solo-male-happy.webp';
+  if (cfg.soloStyle === 'casual') {
+    return gender === 'female' ? './assets/chibi-pro/solo-female-happy.webp' : './assets/chibi-pro/solo-male-casual.webp';
   }
-  return './assets/chibi-pro/solo-male-casual.webp';
+  if (cfg.soloStyle === 'happy') {
+    return `./assets/chibi-pro/solo-${gender}-happy.webp`;
+  }
+
+  // If couple locked a specific mood pack in Studio, reflect it
+  const directMoodPacks = ['happy', 'miss', 'cheer', 'hug', 'coffee', 'hungry', 'sleepy', 'busy'];
+  if (directMoodPacks.includes(cfg.posePack)) {
+    return `./assets/chibi-pro/solo-${gender}-${cfg.posePack}.webp`;
+  }
+
+  const autoMood = opts.autoMood !== undefined ? opts.autoMood : (s.ChibiAutoMood !== 'false');
+  if (autoMood) {
+    const partnerMood = String(slot) === '2' ? (s.Mood2 || '💖 Semangat') : (s.Mood1 || '🥰 Bahagia');
+    const moodKey = mapMoodStringToPoseKey(partnerMood);
+    return `./assets/chibi-pro/solo-${gender}-${moodKey}.webp`;
+  }
+
+  return gender === 'female'
+    ? './assets/chibi-pro/solo-female-happy.webp'
+    : './assets/chibi-pro/solo-male-casual.webp';
 }
 
-// Returns crisp 440x340 Couple Duo Chibi Pro HD WebP URL
+// Returns crisp 440x340 Couple Duo Chibi Pro HD WebP URL (16 Poses, HIJAB SENYUM)
 function renderCoupleDuoChibiDataUrl(poseType = 'normal', opts = {}) {
   const c1 = opts.cfg1 ? sanitizeChibiConfig(opts.cfg1, '1') : getPartnerChibiConfig('1');
   const c2 = opts.cfg2 ? sanitizeChibiConfig(opts.cfg2, '2') : getPartnerChibiConfig('2');
-  const niqabSuffix = c2.niqab ? 'niqab' : 'hijab';
 
-  // Check theme anime override hook (ready for v26b 10 Anime 3D themes!)
   if ((c1.autoAnime || c2.autoAnime) && !opts.ignoreAnimeTheme && window.CHIBI_ANIME_THEME_ASSETS) {
     const tid = typeof getActiveThemeId === 'function' ? getActiveThemeId() : '';
     const animeEntry = window.CHIBI_ANIME_THEME_ASSETS[tid];
-    if (animeEntry) {
-      return (c2.niqab && animeEntry.duoNiqab) ? animeEntry.duoNiqab : (animeEntry.duo || `./assets/chibi-pro/duo-greet-${niqabSuffix}.webp`);
+    if (animeEntry && animeEntry.duo) {
+      return animeEntry.duo;
     }
   }
 
   const poseKey = resolveAutoDuoPoseKey(poseType, { ...opts, cfg1: c1, cfg2: c2 });
-  const validKeys = ['greet', 'happy', 'hug', 'rain', 'snow', 'halal'];
+  const validKeys = [
+    'greet', 'happy', 'miss', 'cheer', 'hug', 'coffee', 'hungry', 'sleepy', 'busy',
+    'rain', 'snow', 'autumn', 'sakura', 'summer', 'night', 'halal'
+  ];
   const finalKey = validKeys.includes(poseKey) ? poseKey : 'greet';
-  return `./assets/chibi-pro/duo-${finalKey}-${niqabSuffix}.webp`;
+  return `./assets/chibi-pro/duo-${finalKey}.webp`;
 }
 
 function shouldUseCoupleHomeChibi() {
@@ -263,7 +370,7 @@ function refreshAllChibiAvatarsInDOM() {
 }
 
 // ============================================================================
-// STUDIO CHIBI PRO MODAL CONTROLLER (#chibiStudioModal — v26a)
+// STUDIO CHIBI PRO MODAL CONTROLLER (#chibiStudioModal — v26a-v2)
 // ============================================================================
 
 const chibiStudioState = {
@@ -290,6 +397,11 @@ function openChibiStudioModal(initialSlot = 'duo') {
   chibiStudioState.useCoupleHome = s.ChibiUseCoupleHome !== 'false';
   chibiStudioState.simMood = 'auto';
   chibiStudioState.simWeather = 'auto';
+
+  const selM = document.getElementById('chibiStudioSimMoodSelect');
+  const selW = document.getElementById('chibiStudioSimWeatherSelect');
+  if (selM) selM.value = 'auto';
+  if (selW) selW.value = 'auto';
 
   renderChibiStudioModal();
   const m = document.getElementById('chibiStudioModal');
@@ -319,19 +431,27 @@ function switchChibiStudioTab(tab) {
 
 function setChibiStudioSimMood(val) {
   chibiStudioState.simMood = val;
+  if (val !== 'auto') {
+    chibiStudioState.simWeather = 'auto';
+    const selW = document.getElementById('chibiStudioSimWeatherSelect');
+    if (selW) selW.value = 'auto';
+  }
   renderChibiStudioStage();
 }
 
 function setChibiStudioSimWeather(val) {
   chibiStudioState.simWeather = val;
+  if (val !== 'auto') {
+    chibiStudioState.simMood = 'auto';
+    const selM = document.getElementById('chibiStudioSimMoodSelect');
+    if (selM) selM.value = 'auto';
+    if (chibiStudioState.activeSlot !== 'duo' && val !== 'none') {
+      chibiStudioState.activeSlot = 'duo';
+      renderChibiStudioModal();
+      return;
+    }
+  }
   renderChibiStudioStage();
-}
-
-function toggleStudioFlowingNiqab(checked) {
-  chibiStudioState.cfgs['2'].niqab = Boolean(checked);
-  chibiStudioState.cfgs['2'].avatarMode = 'studio';
-  renderChibiStudioStage();
-  renderChibiStudioControls();
 }
 
 function selectStudioPosePack(packId) {
@@ -339,6 +459,13 @@ function selectStudioPosePack(packId) {
   chibiStudioState.cfgs['2'].posePack = packId;
   chibiStudioState.cfgs['1'].avatarMode = 'studio';
   chibiStudioState.cfgs['2'].avatarMode = 'studio';
+  // Clear temporary simulator overrides so user immediately sees the chosen pack!
+  chibiStudioState.simMood = 'auto';
+  chibiStudioState.simWeather = 'auto';
+  const selM = document.getElementById('chibiStudioSimMoodSelect');
+  const selW = document.getElementById('chibiStudioSimWeatherSelect');
+  if (selM) selM.value = 'auto';
+  if (selW) selW.value = 'auto';
   renderChibiStudioStage();
   renderChibiStudioControls();
 }
@@ -409,7 +536,7 @@ function renderChibiStudioStage() {
   imgEl.style.filter = auraObj.css === 'none' ? '' : auraObj.css;
 
   if (chibiStudioState.activeSlot === 'duo') {
-    const url = renderCoupleDuoChibiDataUrl('normal', {
+    const resolvedKey = resolveAutoDuoPoseKey('normal', {
       cfg1: c1,
       cfg2: c2,
       mood: chibiStudioState.simMood,
@@ -417,11 +544,19 @@ function renderChibiStudioStage() {
       autoMood: chibiStudioState.autoMood,
       autoWeather: chibiStudioState.autoWeather
     });
-    imgEl.src = url;
+    imgEl.src = `./assets/chibi-pro/duo-${resolvedKey}.webp`;
     imgEl.className = 'w-56 h-40 object-contain drop-shadow-md transition-all duration-200';
-    const packObj = window.CHIBI_PRO_PACKS.find(p => p.id === c2.posePack) || window.CHIBI_PRO_PACKS[0];
-    const niqTxt = c2.niqab ? 'Cadar Menjuntai' : 'Hijab Senyum';
-    if (tagEl) tagEl.innerText = `${packObj.icon} ${packObj.name.replace(/^[^\s]+\s/, '')} • ${niqTxt}`;
+    const shownPack = window.CHIBI_PRO_PACKS.find(p => p.id === resolvedKey) || window.CHIBI_PRO_PACKS[0];
+    if (tagEl) {
+      if (chibiStudioState.simMood !== 'auto') {
+        tagEl.innerText = `😊 Pratinjau Mood: ${chibiStudioState.simMood}`;
+      } else if (chibiStudioState.simWeather !== 'auto' && chibiStudioState.simWeather !== 'none') {
+        tagEl.innerText = `${shownPack.icon} Pratinjau Musim: ${shownPack.name.replace(/^[^\s]+\s/, '')}`;
+      } else {
+        const selPack = window.CHIBI_PRO_PACKS.find(p => p.id === c2.posePack) || window.CHIBI_PRO_PACKS[0];
+        tagEl.innerText = `${selPack.icon} ${selPack.name.replace(/^[^\s]+\s/, '')} • ${shownPack.name.replace(/^[^\s]+\s/, '')}`;
+      }
+    }
     return;
   }
 
@@ -442,10 +577,14 @@ function renderChibiStudioStage() {
   } else {
     imgEl.src = renderPartnerChibiDataUrl(slot, {
       customCfg: cfg,
-      mood: chibiStudioState.simMood !== 'auto' ? chibiStudioState.simMood : undefined
+      mood: chibiStudioState.simMood,
+      autoMood: chibiStudioState.autoMood
     });
     imgEl.className = 'w-40 h-40 object-contain drop-shadow-md transition-all duration-200';
-    if (tagEl) tagEl.innerText = `🎨 ${pName} • Chibi Pro HD${slot === '2' ? (cfg.niqab ? ' (Cadar Asli)' : ' (Hijab)') : ''}`;
+    const activeMoodLbl = chibiStudioState.simMood !== 'auto'
+      ? chibiStudioState.simMood
+      : (slot === '2' ? (s.Mood2 || '💖 Semangat') : (s.Mood1 || '🥰 Bahagia'));
+    if (tagEl) tagEl.innerText = `🎨 ${pName} • ${activeMoodLbl}`;
   }
 }
 
@@ -453,7 +592,7 @@ function renderChibiStudioTabPills() {
   const bar = document.getElementById('chibiStudioCategoryTabs');
   if (!bar) return;
   const tabs = [
-    { id: 'pose',  label: '💑 Kostum' },
+    { id: 'pose',  label: '💑 Pose & Kostum' },
     { id: 'anime', label: '🎌 Anime' },
     { id: 'mode',  label: '🎨 Mode' },
     { id: 'smart', label: '⚡ Pintar' }
@@ -469,34 +608,38 @@ function renderChibiStudioTabPills() {
 function renderChibiStudioControls() {
   const body = document.getElementById('chibiStudioControlsBody');
   if (!body) return;
-  const c1 = chibiStudioState.cfgs['1'];
   const c2 = chibiStudioState.cfgs['2'];
   const s = window.state?.settings || {};
 
   if (chibiStudioState.activeTab === 'pose') {
+    const smartPacks = window.CHIBI_PRO_PACKS.filter(p => p.group === 'smart' || p.group === 'outfit');
+    const moodPacks = window.CHIBI_PRO_PACKS.filter(p => p.group === 'mood');
+    const seasonPacks = window.CHIBI_PRO_PACKS.filter(p => p.group === 'season');
+
+    const renderGrid = (arr) => `
+      <div class="grid grid-cols-2 gap-1.5">
+        ${arr.map(pk => `
+          <button type="button" onclick="selectStudioPosePack('${pk.id}')"
+            class="chibi-opt-tile flex-col !items-start !gap-0.5 ${c2.posePack === pk.id ? 'active' : ''}">
+            <span class="text-[10.5px] font-extrabold truncate w-full">${escapeHtml(pk.name)}</span>
+            <span class="text-[9px] text-muted font-medium truncate w-full">${escapeHtml(pk.sub)}</span>
+          </button>
+        `).join('')}
+      </div>`;
+
     body.innerHTML = `
       <div class="space-y-3">
-        <!-- 1-Tap Long Flowing Niqab Toggle -->
-        <div class="theme-soft p-3 rounded-2xl flex items-center justify-between gap-2 border border-theme">
-          <div class="min-w-0">
-            <p class="text-[11px] font-extrabold text-strong">🧕 Cadar / Niqab Menjuntai Asli</p>
-            <p class="text-[9.5px] text-muted leading-snug">Menjuntai anggun menutupi dada (bukan masker). Matikan untuk opsi Hijab Senyum.</p>
-          </div>
-          <input type="checkbox" ${c2.niqab ? 'checked' : ''} onchange="toggleStudioFlowingNiqab(this.checked)" class="w-5 h-5 accent-pink-600 shrink-0 cursor-pointer">
-        </div>
-
-        <!-- Pose & Costume Packs -->
         <div>
-          <p class="text-[10.5px] font-bold text-muted mb-1.5">Pilih Paket Pose &amp; Kostum Couple HD</p>
-          <div class="grid grid-cols-2 gap-1.5">
-            ${window.CHIBI_PRO_PACKS.map(pk => `
-              <button type="button" onclick="selectStudioPosePack('${pk.id}')"
-                class="chibi-opt-tile flex-col !items-start !gap-0.5 ${c2.posePack === pk.id ? 'active' : ''}">
-                <span class="text-[10.5px] font-extrabold truncate w-full">${escapeHtml(pk.name)}</span>
-                <span class="text-[9px] text-muted font-medium truncate w-full">${escapeHtml(pk.sub)}</span>
-              </button>
-            `).join('')}
-          </div>
+          <p class="text-[10px] font-extrabold text-accent mb-1.5">✨ Mode Otomatis &amp; Kostum Spesial</p>
+          ${renderGrid(smartPacks)}
+        </div>
+        <div>
+          <p class="text-[10px] font-bold text-muted mb-1.5">😊 Kunci Pose Ekspresi Mood (8 Mood Lengkap)</p>
+          ${renderGrid(moodPacks)}
+        </div>
+        <div>
+          <p class="text-[10px] font-bold text-muted mb-1.5">🌦️ Kunci Pose Musim &amp; Cuaca Tema (6 Musim)</p>
+          ${renderGrid(seasonPacks)}
         </div>
       </div>
     `;
@@ -517,7 +660,7 @@ function renderChibiStudioControls() {
         <div class="space-y-1.5">
           <div class="flex items-center justify-between px-0.5">
             <p class="text-[10px] font-bold text-muted">Roster Pasangan Utama Anime</p>
-            <span class="text-[8.5px] font-bold theme-badge px-2 py-0.5 rounded-full">Siap untuk Tema Anime 3D</span>
+            <span class="text-[8.5px] font-bold theme-badge px-2 py-0.5 rounded-full">Siap untuk Tema Anime 3D (v26b)</span>
           </div>
           <div class="grid grid-cols-1 gap-1.5">
             ${window.CHIBI_ANIME_ROSTER_PREVIEW.map(item => `
@@ -554,15 +697,15 @@ function renderChibiStudioControls() {
             <button type="button" onclick="setStudioPartnerAvatarMode('${sl}','photo')" class="py-1.5 rounded-xl text-[9.5px] font-bold ${cfg.avatarMode === 'photo' ? 'btn-primary' : 'bg-white/60 dark:bg-black/20 text-muted'}">📷 Foto</button>
             <button type="button" onclick="setStudioPartnerAvatarMode('${sl}','classic')" class="py-1.5 rounded-xl text-[9.5px] font-bold ${cfg.avatarMode === 'classic' ? 'btn-primary' : 'bg-white/60 dark:bg-black/20 text-muted'}">🧸 Klasik</button>
           </div>
-          ${sl === '1' && cfg.avatarMode === 'studio' ? `
+          ${cfg.avatarMode === 'studio' ? `
             <div class="flex gap-1 pt-1">
               ${[
-                { id: 'auto', label: '✨ Auto' },
-                { id: 'casual', label: '👋 Sapa' },
-                { id: 'happy', label: '✌️ Senyum' },
-                { id: 'halal', label: '💍 Akad' }
+                { id: 'auto',   label: '✨ Ikut Mood' },
+                { id: 'casual', label: '👋 Santai' },
+                { id: 'happy',  label: '🥰 Senyum' },
+                { id: 'halal',  label: '💍 Akad' }
               ].map(st => `
-                <button type="button" onclick="setStudioSoloStyle('1','${st.id}')" class="flex-1 py-1 rounded-lg text-[9px] font-bold ${cfg.soloStyle === st.id ? 'theme-badge text-accent' : 'bg-white/40 dark:bg-black/15 text-muted'}">${st.label}</button>
+                <button type="button" onclick="setStudioSoloStyle('${sl}','${st.id}')" class="flex-1 py-1 rounded-lg text-[9px] font-bold ${cfg.soloStyle === st.id ? 'theme-badge text-accent' : 'bg-white/40 dark:bg-black/15 text-muted'}">${st.label}</button>
               `).join('')}
             </div>
           ` : ''}
@@ -576,7 +719,7 @@ function renderChibiStudioControls() {
         ${(!targetSlot || targetSlot === '2') ? renderPartnerModeRow('2', p2Name) : ''}
 
         <div class="theme-soft p-2.5 rounded-2xl space-y-1.5">
-          <p class="text-[10.5px] font-bold text-strong">🌈 Filter Nuansa Warna Halus (Tanpa Merusak Line-Art)</p>
+          <p class="text-[10.5px] font-bold text-strong">🌈 Filter Nuansa Warna Halus</p>
           <div class="flex flex-wrap gap-1.5">
             ${window.CHIBI_PRO_AURAS.map(au => `
               <button type="button" onclick="selectStudioAura('${au.id}')"
@@ -592,17 +735,16 @@ function renderChibiStudioControls() {
     return;
   }
 
-  // Tab 4: Smart Auto-Reactive Toggles
   body.innerHTML = `
     <div class="space-y-2.5">
       <div class="theme-soft p-3 rounded-2xl space-y-2">
         <p class="text-[11px] font-bold text-accent">⚡ Perilaku Pintar Chibi Pro HD</p>
         <label class="flex items-center justify-between text-[10.5px] font-semibold text-strong py-1 cursor-pointer">
-          <span>😊 Pose Otomatis Ikut Mood (Peluk/Surat/Peace)</span>
+          <span>😊 Otomatis Ikut Semua 8 Mood (Laper, Ngantuk, dll.)</span>
           <input type="checkbox" ${chibiStudioState.autoMood ? 'checked' : ''} onchange="chibiStudioState.autoMood=this.checked; renderChibiStudioStage()" class="w-4 h-4 accent-pink-600">
         </label>
         <label class="flex items-center justify-between text-[10.5px] font-semibold text-strong py-1 cursor-pointer">
-          <span>☔ Satu Payung Hujan &amp; Syal Salju Ikut Tema</span>
+          <span>🌦️ Otomatis Ikut Musim di Semua 18 Tema</span>
           <input type="checkbox" ${chibiStudioState.autoWeather ? 'checked' : ''} onchange="chibiStudioState.autoWeather=this.checked; renderChibiStudioStage()" class="w-4 h-4 accent-pink-600">
         </label>
         <label class="flex items-center justify-between text-[10.5px] font-semibold text-strong py-1 cursor-pointer">
@@ -611,7 +753,7 @@ function renderChibiStudioControls() {
         </label>
       </div>
       <p class="text-[9.5px] text-muted px-1 leading-relaxed">
-        💡 Tip: Pilih paket <b>✨ Otomatis Pintar</b> di tab Kostum agar pose kalian berganti sendiri saat hujan, salju, lagi kangen, atau habis saling balas peluk!
+        💡 Dalam mode <b>✨ Otomatis Pintar</b>: saat kamu mengganti <b>Mood</b>, chibi langsung menampilkan pose mood tersebut; saat kamu mengganti <b>Tema</b>, chibi langsung berganti ke kostum musim tema itu!
       </p>
     </div>
   `;
@@ -626,6 +768,9 @@ async function saveChibiStudioChanges() {
   try {
     const c1 = sanitizeChibiConfig(chibiStudioState.cfgs['1'], '1');
     const c2 = sanitizeChibiConfig(chibiStudioState.cfgs['2'], '2');
+
+    if (c2.posePack === 'auto_mood') setChibiReactiveFocus('mood');
+    else if (c2.posePack === 'auto_theme') setChibiReactiveFocus('weather');
 
     const updates = {
       Partner1ChibiCfg: JSON.stringify(c1),

@@ -1158,10 +1158,15 @@ function closeMoodModal() {
 
 async function selectMood(moodText) {
   closeMoodModal();
+  const targetSlot = editingMoodSlot === 'Mood2' ? '2' : '1';
+  if (typeof setChibiReactiveFocus === 'function') {
+    setChibiReactiveFocus('mood', targetSlot);
+  }
   try {
     await upsertSettingsKeys({ [editingMoodSlot]: moodText });
     if (typeof recordCoupleActivity === 'function') await recordCoupleActivity('mood', `mengganti mood ke ${moodText}`);
     applyBrandingAndHero();
+    if (typeof refreshAllChibiAvatarsInDOM === 'function') refreshAllChibiAvatarsInDOM();
     if (typeof renderHomeExtras === 'function') renderHomeExtras();
     showToast(`Mood diperbarui: ${moodText}`);
   } catch (err) {
@@ -2238,6 +2243,9 @@ function selectThemeOption(themeId) {
   if (!tObj) return;
   tempSelectedTheme = tObj.id;
   localStorage.setItem(LOCAL_THEME_KEY, tObj.id);
+  if (typeof setChibiReactiveFocus === 'function' && window.state?.settings?.ChibiAutoWeather !== 'false') {
+    setChibiReactiveFocus('weather');
+  }
   applyTheme(tObj.id);
   refreshAllCoupleFrames();
   renderThemeSwatches();
@@ -2373,7 +2381,7 @@ function exportFullBackupJSON() {
     delete s.EmailSecretToken;
     const backup = {
       app: 'Our Future',
-      version: 'v26a',
+      version: 'v26a-v2',
       exportedAt: new Date().toISOString(),
       couple: `${s.Partner1 || 'Aku'} & ${s.Partner2 || 'Kamu'}`,
       data: {

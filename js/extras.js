@@ -126,8 +126,11 @@ function selectQuickSticker(emoji) {
 
 function getActiveMoodAndActor() {
   const s = window.state.settings || {};
-  const actor = getCurrentActorName();
-  const isP2 = actor === (s.Partner2 || 'Kamu');
+  const slot = typeof getActiveChibiMoodSlot === 'function'
+    ? getActiveChibiMoodSlot()
+    : (getCurrentActorName() === (s.Partner2 || 'Kamu') ? '2' : '1');
+  const isP2 = String(slot) === '2';
+  const actor = isP2 ? (s.Partner2 || 'Kamu') : (s.Partner1 || 'Aku');
   const mood = isP2 ? (s.Mood2 || '💖 Semangat') : (s.Mood1 || '🥰 Bahagia');
   const partnerName = isP2 ? (s.Partner1 || 'Aku') : (s.Partner2 || 'Kamu');
   return { actor, partnerName, mood };
