@@ -1730,7 +1730,9 @@ async function drawPlaceDateShareCard(canvas, pal, place) {
   const outfitImgSrc = getCachedMediaUrl(outfit.photoPath);
   const coverSrc = placeImgSrc || outfitImgSrc || '';
 
-  const chibiTopSrc = typeof getChibiUrlForDigit === 'function' ? getChibiUrlForDigit('7') : './assets/chibi/chibi-7.png';
+  const chibiTopSrc = typeof getCoupleShareCardChibiUrl === 'function'
+    ? getCoupleShareCardChibiUrl('hug')
+    : (typeof getChibiUrlForDigit === 'function' ? getChibiUrlForDigit('7') : './assets/chibi/chibi-7.png');
   const [chibiTop, av1, av2, coverObj, insetOutfitObj] = await Promise.all([
     loadCanvasSafeImage(chibiTopSrc),
     loadCanvasSafeImage(getPartnerAvatarUrl('1')),
@@ -1747,7 +1749,12 @@ async function drawPlaceDateShareCard(canvas, pal, place) {
       ctx.shadowColor = 'rgba(0,0,0,0.20)';
       ctx.shadowBlur = 18;
       ctx.shadowOffsetY = 8;
-      ctx.drawImage(chibiTop.img, W - 246, 36, 154, 154);
+      const isWideDuo = (chibiTop.img.naturalWidth || 1) > (chibiTop.img.naturalHeight || 1) * 1.15;
+      if (isWideDuo) {
+        ctx.drawImage(chibiTop.img, W - 274, 38, 192, 144);
+      } else {
+        ctx.drawImage(chibiTop.img, W - 246, 36, 154, 154);
+      }
       ctx.restore();
     }
 

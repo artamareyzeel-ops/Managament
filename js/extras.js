@@ -155,23 +155,30 @@ function renderLivingChibiBuddy(animateHop = false) {
   const moodTagEl = document.getElementById('homeChibiMoodTag');
   if (!imgEl || !speechEl) return;
 
+  const useDuo = typeof shouldUseCoupleHomeChibi === 'function' && shouldUseCoupleHomeChibi();
+  imgEl.classList.toggle('duo-mode', useDuo);
+
   const recentReply = getRecentRepliedGestureInfo();
   if (recentReply && typeof getGestureMeta === 'function') {
     const meta = getGestureMeta(recentReply.type);
-    const hugUrl = typeof getChibiUrlForDigit === 'function' ? getChibiUrlForDigit('0') : './assets/chibi/chibi-0.png';
+    const hugUrl = useDuo
+      ? renderCoupleDuoChibiDataUrl(recentReply.type || 'hug')
+      : (typeof getChibiUrlForDigit === 'function' ? getChibiUrlForDigit('0') : './assets/chibi/chibi-0.png');
     if (imgEl.getAttribute('src') !== hugUrl) imgEl.src = hugUrl;
     speechEl.innerText = meta.chibiQuote;
     if (moodTagEl) moodTagEl.innerText = `${meta.icon} Saling Balas`;
   } else {
     const { mood } = getActiveMoodAndActor();
     const digit = MOOD_TO_CHIBI_DIGIT[mood] || '1';
-    const url = typeof getChibiUrlForDigit === 'function' ? getChibiUrlForDigit(digit) : `./assets/chibi/chibi-${digit}.png`;
+    const url = useDuo
+      ? renderCoupleDuoChibiDataUrl('normal')
+      : (typeof getChibiUrlForDigit === 'function' ? getChibiUrlForDigit(digit) : `./assets/chibi/chibi-${digit}.png`);
     if (imgEl.getAttribute('src') !== url) imgEl.src = url;
 
     const lines = CHIBI_DIALOGUES[mood] || CHIBI_DIALOGUES['🥰 Bahagia'];
     const text = lines[chibiTalkIndex % lines.length];
     speechEl.innerText = text;
-    if (moodTagEl) moodTagEl.innerText = mood;
+    if (moodTagEl) moodTagEl.innerText = useDuo ? `💑 ${mood}` : mood;
   }
 
   if (animateHop) {
@@ -2920,6 +2927,14 @@ function getShareCardPalette() {
 async function loadCanvasSafeImage(url) {
   if (!url) return null;
   try {
+    if (String(url).startsWith('data:')) {
+      return await new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve({ img, objUrl: '' });
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+    }
     const res = await fetch(url);
     if (!res.ok) return null;
     const blob = await res.blob();

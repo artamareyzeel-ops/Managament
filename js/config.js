@@ -75,6 +75,11 @@ window.state = {
     Partner2Gender: cachedSettings.Partner2Gender || 'female',
     Partner1Avatar: cachedSettings.Partner1Avatar || '',
     Partner2Avatar: cachedSettings.Partner2Avatar || '',
+    Partner1ChibiCfg: cachedSettings.Partner1ChibiCfg || '',
+    Partner2ChibiCfg: cachedSettings.Partner2ChibiCfg || '',
+    ChibiAutoMood: cachedSettings.ChibiAutoMood !== undefined ? cachedSettings.ChibiAutoMood : 'true',
+    ChibiAutoWeather: cachedSettings.ChibiAutoWeather !== undefined ? cachedSettings.ChibiAutoWeather : 'true',
+    ChibiUseCoupleHome: cachedSettings.ChibiUseCoupleHome !== undefined ? cachedSettings.ChibiUseCoupleHome : 'true',
     Anniversary: cachedSettings.Anniversary || '',
     Quote: cachedSettings.Quote || 'Langkah kecil hari ini, untuk masa depan kita berdua.',
     CouplePhoto: cachedSettings.CouplePhoto || '',
@@ -362,9 +367,25 @@ function getPartnerDefaultChibiUrl(slot) {
     : './assets/chibi/chibi-male.png';
 }
 
-function getPartnerAvatarUrl(slot) {
+function getPartnerAvatarUrl(slot, opts = {}) {
   const s = window.state.settings || {};
   const customPath = String(slot) === '2' ? s.Partner2Avatar : s.Partner1Avatar;
+
+  if (typeof getPartnerChibiConfig === 'function' && typeof renderPartnerChibiDataUrl === 'function') {
+    const cfg = getPartnerChibiConfig(slot);
+    if (cfg.avatarMode === 'photo') {
+      if (customPath) {
+        const signed = getCachedMediaUrl(customPath);
+        if (signed) return signed;
+      }
+      return renderPartnerChibiDataUrl(slot, opts);
+    }
+    if (cfg.avatarMode === 'classic') {
+      return getPartnerDefaultChibiUrl(slot);
+    }
+    return renderPartnerChibiDataUrl(slot, opts);
+  }
+
   if (customPath) {
     const signed = getCachedMediaUrl(customPath);
     if (signed) return signed;
@@ -422,6 +443,9 @@ function applyTheme(themeId) {
   }
   if (typeof updatePlacesMapTiles === 'function') {
     updatePlacesMapTiles(valid);
+  }
+  if (typeof refreshAllChibiAvatarsInDOM === 'function') {
+    refreshAllChibiAvatarsInDOM();
   }
 }
 

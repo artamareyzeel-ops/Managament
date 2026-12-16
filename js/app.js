@@ -958,7 +958,13 @@ function playUnlockTransition(animType, onHideLockscreen) {
     const chibiWrap = document.getElementById('unlockChibiPop');
     const chibiTitle = document.getElementById('unlockChibiText');
 
-    if (chibiImg) chibiImg.src = getChibiUrlForDigit('0');
+    if (chibiImg) {
+      const useDuo = typeof shouldUseCoupleHomeChibi === 'function' && shouldUseCoupleHomeChibi();
+      chibiImg.src = useDuo ? renderCoupleDuoChibiDataUrl('hug') : getChibiUrlForDigit('0');
+      chibiImg.className = useDuo
+        ? 'w-44 h-36 object-contain drop-shadow-2xl'
+        : 'w-32 h-32 object-contain drop-shadow-2xl';
+    }
     if (chibiTitle) chibiTitle.innerText = `Welcome, ${window.state.settings.Partner1 || 'Aku'} & ${window.state.settings.Partner2 || 'Kamu'} ♥`;
 
     if (screen && !screen.classList.contains('hidden')) {
@@ -2241,7 +2247,7 @@ function exportFullBackupJSON() {
     delete s.EmailSecretToken;
     const backup = {
       app: 'Our Future',
-      version: 'v25a',
+      version: 'v25',
       exportedAt: new Date().toISOString(),
       couple: `${s.Partner1 || 'Aku'} & ${s.Partner2 || 'Kamu'}`,
       data: {
@@ -2362,6 +2368,12 @@ function toggleSettingsModal(show, initialPage = 'home') {
     document.getElementById('setRequirePin').checked = s.RequirePIN === 'true';
     document.getElementById('setPin').value = s.PIN || '123456';
     document.getElementById('setShowAmbient').checked = s.ShowAmbient !== 'false';
+    const cbAutoMood = document.getElementById('setChibiAutoMood');
+    const cbAutoWeather = document.getElementById('setChibiAutoWeather');
+    const cbDuoHome = document.getElementById('setChibiUseCoupleHome');
+    if (cbAutoMood) cbAutoMood.checked = s.ChibiAutoMood !== 'false';
+    if (cbAutoWeather) cbAutoWeather.checked = s.ChibiAutoWeather !== 'false';
+    if (cbDuoHome) cbDuoHome.checked = s.ChibiUseCoupleHome !== 'false';
 
     const wlPaperSel = document.getElementById('setWishlistPaper');
     if (wlPaperSel) wlPaperSel.value = typeof getCurrentWishlistPaper === 'function' ? getCurrentWishlistPaper() : (s.WishlistPaper || 'cream');
@@ -2903,20 +2915,21 @@ function handlePartnerAvatarUpload(slot, event) {
   tempPartnerAvatarRemoved[slot] = false;
   renderSettingsPartnerAvatars();
   const nm = document.getElementById(slot === '2' ? 'setPartner2' : 'setPartner1')?.value.trim() || getPartnerNameBySlot(slot);
-  showToast(`Avatar ${nm} siap! Klik Simpan Perubahan ✨`);
+  showToast(`Foto ${nm} siap! Klik Simpan Perubahan ✨`);
 }
 
 function resetPartnerAvatar(slot) {
   tempPartnerAvatars[slot] = null;
   tempPartnerAvatarRemoved[slot] = true;
   renderSettingsPartnerAvatars();
-  showToast('Dikembalikan ke Chibi bawaan. Klik Simpan Perubahan ✨');
+  showToast('Dikembalikan ke Chibi Hybrid! Klik Simpan Perubahan ✨');
 }
 
 function renderSettingsPartnerAvatars() {
   ['1', '2'].forEach(slot => {
     const imgEl = document.getElementById(`settingsPartnerAvatarPreview_${slot}`);
     const nameEl = document.getElementById(`settingsPartnerAvatarName_${slot}`);
+    const modeTagEl = document.getElementById(`settingsPartnerAvatarModeTag_${slot}`);
     const btnM = document.getElementById(`btnGender_${slot}_male`);
     const btnF = document.getElementById(`btnGender_${slot}_female`);
     const gender = tempPartnerGenders[slot] || getPartnerGender(slot);
@@ -2931,14 +2944,37 @@ function renderSettingsPartnerAvatars() {
 
     if (imgEl) {
       let src = gender === 'female' ? './assets/chibi/chibi-female.png' : './assets/chibi/chibi-male.png';
+      let modeText = '🎨 Hybrid';
       if (tempPartnerAvatars[slot]) {
         src = URL.createObjectURL(tempPartnerAvatars[slot]);
-      } else if (!tempPartnerAvatarRemoved[slot]) {
-        const customPath = slot === '2' ? window.state.settings.Partner2Avatar : window.state.settings.Partner1Avatar;
-        const cached = getCachedMediaUrl(customPath);
-        if (cached) src = cached;
+        modeText = '📷 Foto Baru';
+      } else if (tempPartnerAvatarRemoved[slot]) {
+        if (typeof renderPartnerChibiDataUrl === 'function' && typeof getDefaultPartnerChibiConfig === 'function') {
+          const defCfg = getDefaultPartnerChibiConfig(slot, gender);
+          defCfg.avatarMode = 'studio';
+          src = renderPartnerChibiDataUrl(slot, { customCfg: defCfg, skipCache: true });
+          modeText = '🎨 Hybrid';
+        }
+      } else if (typeof getPartnerChibiConfig === 'function') {
+        const cfg = getPartnerChibiConfig(slot);
+        if (cfg.avatarMode === 'photo') {
+          const customPath = slot === '2' ? window.state.settings.Partner2Avatar : window.state.settings.Partner1Avatar;
+          const cached = getCachedMediaUrl(customPath);
+          if (cached) {
+            src = cached;
+            modeText = '📷 Foto';
+          } else {
+            src = renderPartnerChibiDataUrl(slot);
+          }
+        } else if (cfg.avatarMode === 'classic') {
+          modeText = '🧸 Klasik';
+        } else {
+          src = renderPartnerChibiDataUrl(slot);
+          modeText = '🎨 Hybrid';
+        }
       }
       imgEl.src = src;
+      if (modeTagEl) modeTagEl.innerText = modeText;
     }
   });
 }
@@ -3046,6 +3082,27 @@ async function saveSettings(e) {
       Partner2Gender: tempPartnerGenders['2'] || 'female',
       Partner1Avatar: p1AvatarPath,
       Partner2Avatar: p2AvatarPath,
+      Partner1ChibiCfg: (() => {
+        if (typeof getPartnerChibiConfig !== 'function') return window.state.settings.Partner1ChibiCfg || '';
+        const c1 = tempPartnerAvatarRemoved['1']
+          ? getDefaultPartnerChibiConfig('1', tempPartnerGenders['1'] || 'male')
+          : getPartnerChibiConfig('1');
+        if (tempPartnerAvatars['1']) c1.avatarMode = 'photo';
+        else if (tempPartnerAvatarRemoved['1']) c1.avatarMode = 'studio';
+        return JSON.stringify(c1);
+      })(),
+      Partner2ChibiCfg: (() => {
+        if (typeof getPartnerChibiConfig !== 'function') return window.state.settings.Partner2ChibiCfg || '';
+        const c2 = tempPartnerAvatarRemoved['2']
+          ? getDefaultPartnerChibiConfig('2', tempPartnerGenders['2'] || 'female')
+          : getPartnerChibiConfig('2');
+        if (tempPartnerAvatars['2']) c2.avatarMode = 'photo';
+        else if (tempPartnerAvatarRemoved['2']) c2.avatarMode = 'studio';
+        return JSON.stringify(c2);
+      })(),
+      ChibiAutoMood: String(document.getElementById('setChibiAutoMood')?.checked !== false),
+      ChibiAutoWeather: String(document.getElementById('setChibiAutoWeather')?.checked !== false),
+      ChibiUseCoupleHome: String(document.getElementById('setChibiUseCoupleHome')?.checked !== false),
       Anniversary: document.getElementById('setAnniversary').value,
       CountdownTitle: document.getElementById('setCountdownTitle').value.trim(),
       CountdownDate: document.getElementById('setCountdownDate').value,

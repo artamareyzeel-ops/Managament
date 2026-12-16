@@ -4519,3 +4519,64 @@ form.theme-card.rounded-3xl::after,
   color: var(--accent);
   box-shadow: 0 4px 12px -4px var(--shadow-accent);
 }
+
+
+/* ============================================================================
+   OUR FUTURE v25 — STUDIO AVATAR CHIBI HYBRID (A + B) & DUO STAGE STYLES
+   ============================================================================ */
+
+.chibi-note-avatar.duo-mode {
+  width: 96px !important;
+  height: 72px !important;
+  object-fit: contain;
+}
+
+.chibi-studio-stage {
+  position: relative;
+  border-radius: 1.65rem;
+  background: var(--banner-grad);
+  border: 1.5px solid var(--border-color);
+  box-shadow: inset 0 2px 12px rgba(255, 255, 255, 0.25), 0 12px 24px -14px var(--shadow-accent);
+  overflow: hidden;
+}
+
+.chibi-opt-tile {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 9px;
+  border-radius: 12px;
+  background: var(--bg-card-solid);
+  border: 1.5px solid var(--border-subtle);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-strong);
+  text-align: left;
+  transition: transform 0.13s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.chibi-opt-tile:active {
+  transform: scale(0.95);
+}
+
+.chibi-opt-tile.active {
+  border-color: var(--accent);
+  background: var(--bg-badge);
+  color: var(--accent);
+  box-shadow: 0 4px 12px -4px var(--shadow-accent);
+}
+
+.chibi-color-dot {
+  width: 25px;
+  height: 25px;
+  border-radius: 9999px;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.chibi-color-dot.active {
+  transform: scale(1.18);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2.5px var(--bg-card-solid), 0 0 0 4.5px var(--accent);
+}
