@@ -4668,3 +4668,293 @@ form.theme-card.rounded-3xl::after,
 .theme-fav-star.active {
   color: #F59E0B;
 }
+
+
+/* ============================================================================
+   OUR FUTURE v26b — 4 TEMA ALAM 3D + 10 TEMA ANIME 3D (TOTAL 32 TEMA HIDUP!)
+   ============================================================================ */
+
+/* --- 1. GOLDEN SUNSET 3D (Senja Pantai Terang Hangat) --- */
+[data-theme="sunset_beach"] {
+  --bg-outer: #F6CFAF; --bg-app: #FFF4EA; --dot-color: rgba(234,88,12,0.08);
+  --aura-1: rgba(251,146,60,0.26); --aura-2: rgba(251,113,133,0.22);
+  --bg-card: rgba(255,252,248,0.90); --bg-card-solid: #FFFDF9; --bg-soft: #FDE7D4; --bg-input: #FEF1E4; --bg-badge: #FDDCC4;
+  --sticky-bg: linear-gradient(145deg, #FFFDF5 0%, #FFEAE0 100%);
+  --banner-grad: linear-gradient(145deg, #FFD4B3 0%, #FFEAE2 52%, #FFF7E6 100%);
+  --text-main: #5C2218; --text-strong: #451510; --text-muted: #9C5A46;
+  --accent: #EA580C; --accent-deep: #C2410C; --accent-soft: #FB7185;
+  --border-color: #FDBA8C; --border-subtle: rgba(234,88,12,0.24);
+  --hero-grad: linear-gradient(135deg, #C2410C 0%, #F97316 52%, #FB7185 100%);
+  --splash-grad: linear-gradient(180deg, #FFD8B8 0%, #FFEFE6 55%, #FFF7EE 100%);
+  --nav-bg: rgba(255,250,244,0.93); --shadow-accent: rgba(234,88,12,0.28);
+  --polaroid-bg: #FFFFFF; --polaroid-text: #451510; --tape-color: rgba(251,146,60,0.42);
+  --chart-1:#EA580C; --chart-2:#FB7185; --chart-3:#F59E0B; --chart-4:#F97316; --chart-5:#FDA4AF; --chart-6:#C2410C;
+  --skin-top-img: url("../assets/skins/sunset_beach-top.webp"); --skin-bot-img: url("../assets/skins/sunset_beach-bot.webp");
+  --skin-pill-img: url("../assets/skins/sunset_beach-pill.webp"); --skin-top-anim: skin3dBreezeSway 5.8s ease-in-out infinite;
+}
+[data-theme="sunset_beach"] .couple-vault-card { background: radial-gradient(circle at 85% 18%, rgba(254,240,138,0.34) 0%, transparent 48%), linear-gradient(135deg, #5C1A1B 0%, #C2410C 52%, #F43F5E 100%); }
+
+/* --- 2. SUNFLOWER SUMMER 3D (Padang Bunga Matahari Ceria) --- */
+[data-theme="sunflower_summer"] {
+  --bg-outer: #F6E4A8; --bg-app: #FFFBEB; --dot-color: rgba(217,119,6,0.085);
+  --aura-1: rgba(250,204,21,0.24); --aura-2: rgba(132,204,22,0.18);
+  --bg-card: rgba(255,255,252,0.91); --bg-card-solid: #FFFFFF; --bg-soft: #FEF3C7; --bg-input: #FEF9E2; --bg-badge: #FDE68A;
+  --sticky-bg: linear-gradient(145deg, #FFFFFF 0%, #FEF6D4 100%);
+  --banner-grad: linear-gradient(145deg, #FDE68A 0%, #FFFBEB 55%, #ECFCCB 100%);
+  --text-main: #52340B; --text-strong: #422006; --text-muted: #8C6828;
+  --accent: #D97706; --accent-deep: #B45309; --accent-soft: #65A30D;
+  --border-color: #FCD34D; --border-subtle: rgba(217,119,6,0.24);
+  --hero-grad: linear-gradient(135deg, #B45309 0%, #EAB308 55%, #84CC16 100%);
+  --splash-grad: linear-gradient(180deg, #FEF08A 0%, #FFFBEB 55%, #F7FEE7 100%);
+  --nav-bg: rgba(255,253,242,0.93); --shadow-accent: rgba(217,119,6,0.26);
+  --polaroid-bg: #FFFFFF; --polaroid-text: #422006; --tape-color: rgba(234,179,8,0.40);
+  --chart-1:#D97706; --chart-2:#EAB308; --chart-3:#65A30D; --chart-4:#F59E0B; --chart-5:#84CC16; --chart-6:#B45309;
+  --skin-top-img: url("../assets/skins/sunflower_summer-top.webp"); --skin-bot-img: url("../assets/skins/sunflower_summer-bot.webp");
+  --skin-pill-img: url("../assets/skins/sunflower_summer-pill.webp"); --skin-top-anim: skin3dBreezeSway 5.5s ease-in-out infinite;
+}
+[data-theme="sunflower_summer"] .couple-vault-card { background: radial-gradient(circle at 85% 18%, rgba(254,240,138,0.36) 0%, transparent 48%), linear-gradient(135deg, #422006 0%, #B45309 52%, #65A30D 100%); }
+
+/* --- 3. AFTER RAIN RAINBOW 3D (Pelangi Habis Hujan Segar) --- */
+[data-theme="after_rain_rainbow"] {
+  --bg-outer: #D5ECFA; --bg-app: #F3FAFF; --dot-color: rgba(14,165,233,0.08);
+  --aura-1: rgba(56,189,248,0.22); --aura-2: rgba(244,114,182,0.20);
+  --bg-card: rgba(255,255,255,0.92); --bg-card-solid: #FFFFFF; --bg-soft: #E8F5FE; --bg-input: #F2FAFF; --bg-badge: #E0F2FE;
+  --sticky-bg: linear-gradient(145deg, #FFFFFF 0%, #F0F9FF 55%, #FDF2F8 100%);
+  --banner-grad: linear-gradient(135deg, #FCE7F3 0%, #FEF9C3 34%, #DCFCE7 66%, #E0F2FE 100%);
+  --text-main: #1A3C5E; --text-strong: #0F2B47; --text-muted: #587D9E;
+  --accent: #0EA5E9; --accent-deep: #0284C7; --accent-soft: #F472B6;
+  --border-color: #BAE6FD; --border-subtle: rgba(14,165,233,0.22);
+  --hero-grad: linear-gradient(135deg, #0284C7 0%, #38BDF8 45%, #F472B6 100%);
+  --splash-grad: linear-gradient(180deg, #E0F2FE 0%, #FFF7FB 55%, #F0FDF4 100%);
+  --nav-bg: rgba(255,255,255,0.93); --shadow-accent: rgba(14,165,233,0.26);
+  --polaroid-bg: #FFFFFF; --polaroid-text: #0F2B47; --tape-color: rgba(168,85,247,0.34);
+  --chart-1:#0EA5E9; --chart-2:#F472B6; --chart-3:#22C55E; --chart-4:#F59E0B; --chart-5:#A855F7; --chart-6:#38BDF8;
+  --skin-top-img: url("../assets/skins/after_rain_rainbow-top.webp"); --skin-bot-img: url("../assets/skins/after_rain_rainbow-bot.webp");
+  --skin-pill-img: url("../assets/skins/after_rain_rainbow-pill.webp"); --skin-top-anim: skin3dCloudFloat 6.6s ease-in-out infinite;
+}
+[data-theme="after_rain_rainbow"] .couple-vault-card { background: radial-gradient(circle at 85% 18%, rgba(251,207,232,0.34) 0%, transparent 48%), linear-gradient(135deg, #0369A1 0%, #0EA5E9 50%, #EC4899 100%); }
+
+/* --- 4. MISTY PINE FOREST 3D (Hutan Kabut Pagi Gelap Adem) --- */
+[data-theme="misty_pine"] {
+  --bg-outer: #060E0D; --bg-app: #0C1917; --dot-color: rgba(52,211,153,0.10);
+  --aura-1: rgba(52,211,153,0.18); --aura-2: rgba(167,243,208,0.14);
+  --bg-card: rgba(19,38,34,0.89); --bg-card-solid: #132622; --bg-soft: #1A332E; --bg-input: #172E29; --bg-badge: #1F3F38;
+  --sticky-bg: linear-gradient(145deg, #18302B 0%, #203D37 100%);
+  --banner-grad: linear-gradient(150deg, #14362F 0%, #122824 55%, #0D1E1B 100%);
+  --text-main: #DFF7F0; --text-strong: #F2FDF9; --text-muted: #8ABEB0;
+  --accent: #34D399; --accent-deep: #059669; --accent-soft: #A7F3D0;
+  --border-color: #274F46; --border-subtle: rgba(52,211,153,0.28);
+  --hero-grad: linear-gradient(135deg, #065F46 0%, #059669 52%, #34D399 100%);
+  --splash-grad: linear-gradient(180deg, #102420 0%, #17302B 55%, #0C1917 100%);
+  --nav-bg: rgba(17,34,30,0.93); --shadow-accent: rgba(52,211,153,0.28);
+  --polaroid-bg: #F6FFFC; --polaroid-text: #122B26; --tape-color: rgba(110,231,183,0.44);
+  --chart-1:#34D399; --chart-2:#6EE7B7; --chart-3:#2DD4BF; --chart-4:#A7F3D0; --chart-5:#10B981; --chart-6:#FDE68A;
+  --skin-top-img: url("../assets/skins/misty_pine-top.webp"); --skin-bot-img: url("../assets/skins/misty_pine-bot.webp");
+  --skin-pill-img: url("../assets/skins/misty_pine-pill.webp"); --skin-top-anim: skin3dBreezeSway 6.2s ease-in-out infinite;
+}
+[data-theme="misty_pine"] .couple-vault-card { background: radial-gradient(circle at 85% 18%, rgba(167,243,208,0.28) 0%, transparent 48%), linear-gradient(135deg, #061A16 0%, #065F46 52%, #10B981 100%); }
+
+/* --- 5. NARUTO: KONOHA BREEZE (Terang Hangat Oranye-Hijau Daun) --- */
+[data-theme="anime_konoha"] {
+  --bg-outer: #F4DEC0; --bg-app: #FFF8EE; --dot-color: rgba(234,88,12,0.085);
+  --aura-1: rgba(249,115,22,0.22); --aura-2: rgba(34,197,94,0.18);
+  --bg-card: rgba(255,253,249,0.91); --bg-card-solid: #FFFFFF; --bg-soft: #FDECD5; --bg-input: #FEF3E2; --bg-badge: #FED7AA;
+  --sticky-bg: linear-gradient(145deg, #FFFDF7 0%, #FEF0D8 100%);
+  --banner-grad: linear-gradient(145deg, #FED7AA 0%, #FFF7ED 55%, #DCFCE7 100%);
+  --text-main: #4A2511; --text-strong: #431407; --text-muted: #8F5C38;
+  --accent: #EA580C; --accent-deep: #C2410C; --accent-soft: #22C55E;
+  --border-color: #FDBA74; --border-subtle: rgba(234,88,12,0.25);
+  --hero-grad: linear-gradient(135deg, #C2410C 0%, #F97316 54%, #22C55E 100%);
+  --splash-grad: linear-gradient(180deg, #FED7AA 0%, #FFF7ED 55%, #F0FDF4 100%);
+  --nav-bg: rgba(255,251,244,0.93); --shadow-accent: rgba(234,88,12,0.28);
+  --polaroid-bg: #FFFFFF; --polaroid-text: #431407; --tape-color: rgba(249,115,22,0.40);
+  --chart-1:#EA580C; --chart-2:#22C55E; --chart-3:#F59E0B; --chart-4:#FB923C; --chart-5:#4ADE80; --chart-6:#B45309;
+  --skin-top-img: url("../assets/skins/anime_konoha-top.webp"); --skin-bot-img: url("../assets/skins/anime_konoha-bot.webp");
+  --skin-pill-img: url("../assets/skins/anime_konoha-pill.webp"); --skin-top-anim: skin3dBreezeSway 5.4s ease-in-out infinite;
+}
+[data-theme="anime_konoha"] .couple-vault-card { background: radial-gradient(circle at 85% 18%, rgba(187,247,208,0.3) 0%, transparent 48%), linear-gradient(135deg, #431407 0%, #EA580C 54%, #16A34A 100%); }
+
+/* --- 6. NARUTO: AKATSUKI CLOUD (Obsidian & Awan Merah Kirmizi) --- */
+[data-theme="anime_akatsuki"] {
+  --bg-outer: #090507; --bg-app: #120B10; --dot-color: rgba(239,68,68,0.11);
+  --aura-1: rgba(220,38,38,0.22); --aura-2: rgba(248,113,113,0.14);
+  --bg-card: rgba(28,16,22,0.91); --bg-card-solid: #1C1016; --bg-soft: #29161F; --bg-input: #23131A; --bg-badge: #3B1A24;
+  --sticky-bg: linear-gradient(145deg, #26141C 0%, #331924 100%);
+  --banner-grad: linear-gradient(150deg, #3A121B 0%, #220E15 55%, #14090D 100%);
+  --text-main: #FCE8EA; --text-strong: #FFF5F6; --text-muted: #C799A2;
+  --accent: #EF4444; --accent-deep: #B91C1C; --accent-soft: #FCA5A5;
+  --border-color: #54222D; --border-subtle: rgba(239,68,68,0.32);
+  --hero-grad: linear-gradient(135deg, #7F1D1D 0%, #DC2626 52%, #F87171 100%);
+  --splash-grad: linear-gradient(180deg, #240D13 0%, #190A0F 55%, #120B10 100%);
+  --nav-bg: rgba(25,14,19,0.94); --shadow-accent: rgba(239,68,68,0.34);
+  --polaroid-bg: #FFF9FA; --polaroid-text: #2A0F16; --tape-color: rgba(239,68,68,0.48);
+  --chart-1:#EF4444; --chart-2:#FCA5A5; --chart-3:#DC2626; --chart-4:#FB7185; --chart-5:#F87171; --chart-6:#991B1B;
+  --skin-top-img: url("../assets/skins/anime_akatsuki-top.webp"); --skin-bot-img: url("../assets/skins/anime_akatsuki-bot.webp");
+  --skin-pill-img: url("../assets/skins/anime_akatsuki-pill.webp"); --skin-top-anim: skin3dCloudFloat 6.6s ease-in-out infinite;
+}
+[data-theme="anime_akatsuki"] .couple-vault-card { background: radial-gradient(circle at 85% 18%, rgba(254,202,202,0.28) 0%, transparent 48%), linear-gradient(135deg, #14070A 0%, #991B1B 52%, #DC2626 100%); }
+
+/* --- 7. KIMETSU NO YAIBA: WISTERIA SANCTUARY (Bunga Fuji Ungu Romantis) --- */
+[data-theme="anime_wisteria"] {
+  --bg-outer: #0B0717; --bg-app: #130D24; --dot-color: rgba(192,132,252,0.12);
+  --aura-1: rgba(168,85,247,0.24); --aura-2: rgba(244,114,182,0.18);
+  --bg-card: rgba(31,22,54,0.89); --bg-card-solid: #1F1636; --bg-soft: #2A1E47; --bg-input: #251A40; --bg-badge: #382661;
+  --sticky-bg: linear-gradient(145deg, #271C44 0%, #332257 100%);
+  --banner-grad: linear-gradient(150deg, #351E63 0%, #241645 55%, #170E2E 100%);
+  --text-main: #F3E8FF; --text-strong: #FAF5FF; --text-muted: #C4A9E6;
+  --accent: #C084FC; --accent-deep: #9333EA; --accent-soft: #F0ABFC;
+  --border-color: #4D3382; --border-subtle: rgba(192,132,252,0.32);
+  --hero-grad: linear-gradient(135deg, #581C87 0%, #9333EA 52%, #E879F9 100%);
+  --splash-grad: linear-gradient(180deg, #1E123B 0%, #2C1952 55%, #130D24 100%);
+  --nav-bg: rgba(28,20,50,0.93); --shadow-accent: rgba(192,132,252,0.36);
+  --polaroid-bg: #FCF9FF; --polaroid-text: #2E1065; --tape-color: rgba(192,132,252,0.46);
+  --chart-1:#C084FC; --chart-2:#F0ABFC; --chart-3:#A855F7; --chart-4:#F472B6; --chart-5:#DDD6FE; --chart-6:#818CF8;
+  --skin-top-img: url("../assets/skins/anime_wisteria-top.webp"); --skin-bot-img: url("../assets/skins/anime_wisteria-bot.webp");
+  --skin-pill-img: url("../assets/skins/anime_wisteria-pill.webp"); --skin-top-anim: skin3dBreezeSway 5.6s ease-in-out infinite;
+}
+[data-theme="anime_wisteria"] .couple-vault-card { background: radial-gradient(circle at 85% 18%, rgba(240,171,252,0.32) 0%, transparent 48%), linear-gradient(135deg, #1D0B38 0%, #6B21A8 52%, #C084FC 100%); }
+
+/* --- 8. KIMETSU NO YAIBA: HINOKAMI & WATER (Ombak Biru & Api Emas) --- */
+[data-theme="anime_hinokami"] {
+  --bg-outer: #060D17; --bg-app: #0C1726; --dot-color: rgba(56,189,248,0.11);
+  --aura-1: rgba(56,189,248,0.22); --aura-2: rgba(251,146,60,0.20);
+  --bg-card: rgba(19,34,54,0.89); --bg-card-solid: #132236; --bg-soft: #1B2F4A; --bg-input: #172940; --bg-badge: #223B5C;
+  --sticky-bg: linear-gradient(145deg, #182C45 0%, #242E47 100%);
+  --banner-grad: linear-gradient(145deg, #103252 0%, #17263D 52%, #361C1E 100%);
+  --text-main: #E6F4FF; --text-strong: #F5FAFF; --text-muted: #98B6D4;
+  --accent: #38BDF8; --accent-deep: #0284C7; --accent-soft: #FB923C;
+  --border-color: #2C4B70; --border-subtle: rgba(56,189,248,0.28);
+  --hero-grad: linear-gradient(135deg, #0369A1 0%, #0EA5E9 48%, #F97316 100%);
+  --splash-grad: linear-gradient(180deg, #0F233B 0%, #172B47 55%, #0C1726 100%);
+  --nav-bg: rgba(17,31,50,0.93); --shadow-accent: rgba(56,189,248,0.32);
+  --polaroid-bg: #F8FCFF; --polaroid-text: #0F2942; --tape-color: rgba(251,146,60,0.45);
+  --chart-1:#38BDF8; --chart-2:#FB923C; --chart-3:#22D3EE; --chart-4:#F59E0B; --chart-5:#34D399; --chart-6:#EF4444;
+  --skin-top-img: url("../assets/skins/anime_hinokami-top.webp"); --skin-bot-img: url("../assets/skins/anime_hinokami-bot.webp");
+  --skin-pill-img: url("../assets/skins/anime_hinokami-pill.webp"); --skin-top-anim: skin3dGentleBreathe 5.2s ease-in-out infinite;
+}
+[data-theme="anime_hinokami"] .couple-vault-card { background: radial-gradient(circle at 85% 18%, rgba(253,186,116,0.34) 0%, transparent 48%), linear-gradient(135deg, #082F49 0%, #0284C7 48%, #EA580C 100%); }
+
+/* --- 9. KIMI NO NA WA: TWILIGHT COMET (Senja Biru-Pink & Komet) --- */
+[data-theme="anime_comet"] {
+  --bg-outer: #090819; --bg-app: #13112B; --dot-color: rgba(244,114,182,0.11);
+  --aura-1: rgba(56,189,248,0.22); --aura-2: rgba(244,114,182,0.22);
+  --bg-card: rgba(30,27,64,0.89); --bg-card-solid: #1E1B40; --bg-soft: #292557; --bg-input: #23204C; --bg-badge: #362E6E;
+  --sticky-bg: linear-gradient(145deg, #252252 0%, #3A2557 100%);
+  --banner-grad: linear-gradient(145deg, #1E2E68 0%, #2C2159 52%, #4A1E46 100%);
+  --text-main: #F3EEFF; --text-strong: #FFF8FC; --text-muted: #B6AED9;
+  --accent: #F472B6; --accent-deep: #DB2777; --accent-soft: #38BDF8;
+  --border-color: #463D85; --border-subtle: rgba(244,114,182,0.30);
+  --hero-grad: linear-gradient(135deg, #1D4ED8 0%, #9333EA 48%, #EC4899 100%);
+  --splash-grad: linear-gradient(180deg, #191E4D 0%, #2B2157 55%, #13112B 100%);
+  --nav-bg: rgba(27,24,58,0.93); --shadow-accent: rgba(244,114,182,0.34);
+  --polaroid-bg: #FFF9FC; --polaroid-text: #1E1B4B; --tape-color: rgba(225,29,72,0.48);
+  --chart-1:#F472B6; --chart-2:#38BDF8; --chart-3:#A855F7; --chart-4:#FB7185; --chart-5:#7DD3FC; --chart-6:#FDE047;
+  --skin-top-img: url("../assets/skins/anime_comet-top.webp"); --skin-bot-img: url("../assets/skins/anime_comet-bot.webp");
+  --skin-pill-img: url("../assets/skins/anime_comet-pill.webp"); --skin-top-anim: skin3dGoldGleam 4.8s ease-in-out infinite;
+}
+[data-theme="anime_comet"] .couple-vault-card { background: radial-gradient(circle at 85% 18%, rgba(125,211,252,0.34) 0%, transparent 48%), linear-gradient(135deg, #1E1B4B 0%, #7E22CE 50%, #EC4899 100%); }
+
+/* --- 10. SPY X FAMILY: FORGER ROSE & STELLA (Krem Sage Eropa & Emas) --- */
+[data-theme="anime_forger"] {
+  --bg-outer: #E2E5D8; --bg-app: #F9F7F0; --dot-color: rgba(47,111,85,0.085);
+  --aura-1: rgba(132,169,140,0.24); --aura-2: rgba(225,29,72,0.14);
+  --bg-card: rgba(255,254,250,0.92); --bg-card-solid: #FFFFFF; --bg-soft: #EEF2E6; --bg-input: #F6F8F1; --bg-badge: #E1EBDC;
+  --sticky-bg: linear-gradient(145deg, #FFFFFF 0%, #F3F6EC 100%);
+  --banner-grad: linear-gradient(145deg, #DCE8DA 0%, #F9F6EE 56%, #FCE7EB 100%);
+  --text-main: #253D32; --text-strong: #172B22; --text-muted: #657D70;
+  --accent: #2F6F55; --accent-deep: #1E4D3A; --accent-soft: #E11D48;
+  --border-color: #C5D6C1; --border-subtle: rgba(47,111,85,0.22);
+  --hero-grad: linear-gradient(135deg, #1E4D3A 0%, #2F6F55 56%, #D97706 100%);
+  --splash-grad: linear-gradient(180deg, #E2ECDF 0%, #F9F6EE 55%, #FFF5F6 100%);
+  --nav-bg: rgba(255,253,247,0.94); --shadow-accent: rgba(47,111,85,0.24);
+  --polaroid-bg: #FFFFFF; --polaroid-text: #172B22; --tape-color: rgba(217,119,6,0.38);
+  --chart-1:#2F6F55; --chart-2:#E11D48; --chart-3:#D97706; --chart-4:#52796F; --chart-5:#FB7185; --chart-6:#84A98C;
+  --skin-top-img: url("../assets/skins/anime_forger-top.webp"); --skin-bot-img: url("../assets/skins/anime_forger-bot.webp");
+  --skin-pill-img: url("../assets/skins/anime_forger-pill.webp"); --skin-top-anim: skin3dGoldGleam 5.4s ease-in-out infinite;
+}
+[data-theme="anime_forger"] .couple-vault-card { background: radial-gradient(circle at 85% 18%, rgba(253,224,71,0.3) 0%, transparent 48%), linear-gradient(135deg, #163026 0%, #2F6F55 55%, #BE123C 100%); }
+
+/* --- 11. JUJUTSU KAISEN: INFINITE VOID (Gojo Six-Eyes Neon Cyan & Hollow Purple) --- */
+[data-theme="anime_jjk"] {
+  --bg-outer: #03050D; --bg-app: #080B1A; --dot-color: rgba(56,189,248,0.12);
+  --aura-1: rgba(56,189,248,0.24); --aura-2: rgba(168,85,247,0.24);
+  --bg-card: rgba(16,22,46,0.90); --bg-card-solid: #10162E; --bg-soft: #182144; --bg-input: #141C3A; --bg-badge: #1F2B58;
+  --sticky-bg: linear-gradient(145deg, #141C3D 0%, #24194A 100%);
+  --banner-grad: linear-gradient(145deg, #0E234D 0%, #141A3D 50%, #2D1552 100%);
+  --text-main: #E6F4FF; --text-strong: #F7FBFF; --text-muted: #93AED8;
+  --accent: #38BDF8; --accent-deep: #0284C7; --accent-soft: #C084FC;
+  --border-color: #2B3D78; --border-subtle: rgba(56,189,248,0.34);
+  --hero-grad: linear-gradient(135deg, #0284C7 0%, #38BDF8 45%, #A855F7 100%);
+  --splash-grad: linear-gradient(180deg, #0B122B 0%, #151B42 55%, #080B1A 100%);
+  --nav-bg: rgba(14,19,42,0.94); --shadow-accent: rgba(56,189,248,0.38);
+  --polaroid-bg: #F5FAFF; --polaroid-text: #0F172A; --tape-color: rgba(168,85,247,0.50);
+  --chart-1:#38BDF8; --chart-2:#C084FC; --chart-3:#22D3EE; --chart-4:#818CF8; --chart-5:#A855F7; --chart-6:#F472B6;
+  --skin-top-img: url("../assets/skins/anime_jjk-top.webp"); --skin-bot-img: url("../assets/skins/anime_jjk-bot.webp");
+  --skin-pill-img: url("../assets/skins/anime_jjk-pill.webp"); --skin-top-anim: skin3dNeonPulse 4.6s ease-in-out infinite;
+}
+[data-theme="anime_jjk"] .couple-vault-card { background: radial-gradient(circle at 85% 18%, rgba(56,189,248,0.36) 0%, transparent 48%), linear-gradient(135deg, #070B1E 0%, #1D4ED8 48%, #7E22CE 100%); }
+
+/* --- 12. ONE PIECE: GRAND LINE SUNNY (Biru Laut Cerah & Emas Petualangan) --- */
+[data-theme="anime_grandline"] {
+  --bg-outer: #CBE9FB; --bg-app: #F0F9FF; --dot-color: rgba(2,132,199,0.085);
+  --aura-1: rgba(56,189,248,0.24); --aura-2: rgba(245,158,11,0.20);
+  --bg-card: rgba(255,255,255,0.92); --bg-card-solid: #FFFFFF; --bg-soft: #E0F2FE; --bg-input: #EFF8FF; --bg-badge: #FEF3C7;
+  --sticky-bg: linear-gradient(145deg, #FFFDF5 0%, #E8F6FF 100%);
+  --banner-grad: linear-gradient(145deg, #BAE6FD 0%, #F0F9FF 55%, #FEF3C7 100%);
+  --text-main: #0F3557; --text-strong: #0C2A47; --text-muted: #4D779B;
+  --accent: #0284C7; --accent-deep: #0369A1; --accent-soft: #F59E0B;
+  --border-color: #93C5FD; --border-subtle: rgba(2,132,199,0.24);
+  --hero-grad: linear-gradient(135deg, #0369A1 0%, #0EA5E9 54%, #F59E0B 100%);
+  --splash-grad: linear-gradient(180deg, #BAE6FD 0%, #E0F2FE 55%, #FFFBEB 100%);
+  --nav-bg: rgba(255,255,255,0.94); --shadow-accent: rgba(2,132,199,0.28);
+  --polaroid-bg: #FFFFFF; --polaroid-text: #0C2A47; --tape-color: rgba(245,158,11,0.42);
+  --chart-1:#0284C7; --chart-2:#F59E0B; --chart-3:#EF4444; --chart-4:#38BDF8; --chart-5:#FBBF24; --chart-6:#0369A1;
+  --skin-top-img: url("../assets/skins/anime_grandline-top.webp"); --skin-bot-img: url("../assets/skins/anime_grandline-bot.webp");
+  --skin-pill-img: url("../assets/skins/anime_grandline-pill.webp"); --skin-top-anim: skin3dGentleBreathe 5.2s ease-in-out infinite;
+}
+[data-theme="anime_grandline"] .couple-vault-card { background: radial-gradient(circle at 85% 18%, rgba(254,240,138,0.34) 0%, transparent 48%), linear-gradient(135deg, #0C3559 0%, #0284C7 52%, #D97706 100%); }
+
+/* --- 13. STUDIO GHIBLI: GHIBLI MEADOW & SOOT (Hijau Padang Adem & Cozy) --- */
+[data-theme="anime_ghibli"] {
+  --bg-outer: #D1EDD6; --bg-app: #F4FBF4; --dot-color: rgba(22,163,74,0.08);
+  --aura-1: rgba(74,222,128,0.22); --aura-2: rgba(251,191,36,0.18);
+  --bg-card: rgba(255,255,252,0.92); --bg-card-solid: #FFFFFF; --bg-soft: #E5F6E8; --bg-input: #F0FAF1; --bg-badge: #DCFCE7;
+  --sticky-bg: linear-gradient(145deg, #FFFFF6 0%, #EAF8EC 100%);
+  --banner-grad: linear-gradient(145deg, #CCF2D4 0%, #F4FBF4 54%, #FEF9C3 100%);
+  --text-main: #1E442A; --text-strong: #14331E; --text-muted: #527B5E;
+  --accent: #16A34A; --accent-deep: #15803D; --accent-soft: #F59E0B;
+  --border-color: #A7E3B8; --border-subtle: rgba(22,163,74,0.22);
+  --hero-grad: linear-gradient(135deg, #15803D 0%, #22C55E 54%, #EAB308 100%);
+  --splash-grad: linear-gradient(180deg, #DCFCE7 0%, #F4FBF4 55%, #FEFCE8 100%);
+  --nav-bg: rgba(255,255,252,0.94); --shadow-accent: rgba(22,163,74,0.25);
+  --polaroid-bg: #FFFFFF; --polaroid-text: #14331E; --tape-color: rgba(74,222,128,0.42);
+  --chart-1:#16A34A; --chart-2:#F59E0B; --chart-3:#22C55E; --chart-4:#38BDF8; --chart-5:#F472B6; --chart-6:#15803D;
+  --skin-top-img: url("../assets/skins/anime_ghibli-top.webp"); --skin-bot-img: url("../assets/skins/anime_ghibli-bot.webp");
+  --skin-pill-img: url("../assets/skins/anime_ghibli-pill.webp"); --skin-top-anim: skin3dBreezeSway 5.8s ease-in-out infinite;
+}
+[data-theme="anime_ghibli"] .couple-vault-card { background: radial-gradient(circle at 85% 18%, rgba(254,240,138,0.34) 0%, transparent 48%), linear-gradient(135deg, #14331E 0%, #15803D 52%, #CA8A04 100%); }
+
+/* --- 14. FRIEREN: BLUE MOON MEADOW (Malam Fantasy Bunga Biru & Meteor) --- */
+[data-theme="anime_frieren"] {
+  --bg-outer: #050A17; --bg-app: #0B142A; --dot-color: rgba(96,165,250,0.12);
+  --aura-1: rgba(96,165,250,0.22); --aura-2: rgba(224,242,254,0.16);
+  --bg-card: rgba(18,31,62,0.89); --bg-card-solid: #121F3E; --bg-soft: #1A2C54; --bg-input: #16264A; --bg-badge: #213769;
+  --sticky-bg: linear-gradient(145deg, #17274D 0%, #1F3363 100%);
+  --banner-grad: linear-gradient(150deg, #193166 0%, #13234A 54%, #0E1936 100%);
+  --text-main: #E8F2FF; --text-strong: #F7FAFF; --text-muted: #9AB5DE;
+  --accent: #60A5FA; --accent-deep: #2563EB; --accent-soft: #E0F2FE;
+  --border-color: #2E4B85; --border-subtle: rgba(96,165,250,0.30);
+  --hero-grad: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 54%, #93C5FD 100%);
+  --splash-grad: linear-gradient(180deg, #101D3D 0%, #172A54 55%, #0B142A 100%);
+  --nav-bg: rgba(16,28,56,0.93); --shadow-accent: rgba(96,165,250,0.32);
+  --polaroid-bg: #F7FBFF; --polaroid-text: #102147; --tape-color: rgba(147,197,253,0.46);
+  --chart-1:#60A5FA; --chart-2:#93C5FD; --chart-3:#38BDF8; --chart-4:#C4B5FD; --chart-5:#FDE68A; --chart-6:#2563EB;
+  --skin-top-img: url("../assets/skins/anime_frieren-top.webp"); --skin-bot-img: url("../assets/skins/anime_frieren-bot.webp");
+  --skin-pill-img: url("../assets/skins/anime_frieren-pill.webp"); --skin-top-anim: skin3dGoldGleam 5.2s ease-in-out infinite;
+}
+[data-theme="anime_frieren"] .couple-vault-card { background: radial-gradient(circle at 85% 18%, rgba(224,242,254,0.32) 0%, transparent 48%), linear-gradient(135deg, #09132B 0%, #1D4ED8 52%, #60A5FA 100%); }
+
+[data-theme="anime_jjk"] .pin-theme-rim { box-shadow: inset 0 0 34px -6px rgba(56, 189, 248, 0.45); }
+[data-theme="anime_wisteria"] .pin-theme-rim { box-shadow: inset 0 0 34px -6px rgba(192, 132, 252, 0.42); }
+[data-theme="anime_akatsuki"] .pin-theme-rim { box-shadow: inset 0 0 34px -6px rgba(239, 68, 68, 0.42); }
+[data-theme="anime_frieren"] .pin-theme-rim { box-shadow: inset 0 0 34px -6px rgba(96, 165, 250, 0.42); }

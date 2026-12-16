@@ -155,7 +155,25 @@ window.THEMES = [
   { id: 'midnight', name: 'Midnight Star', emoji: '🌌', dark: true, seasonal: false, colors: ['#0E1528', '#818CF8', '#7DD3FC'], particles: ['✨', '🌌', '⭐', '💙', '🌙'] },
   { id: 'crimson', name: 'Crimson Noir', emoji: '🥀', dark: true, seasonal: false, colors: ['#1A0D13', '#FB7185', '#F5CBA7'], particles: ['🥀', '✨', '❤️', '💫', '🌙'] },
   { id: 'emerald', name: 'Emerald Dusk', emoji: '🌲', dark: true, seasonal: false, colors: ['#0D1916', '#34D399', '#FDE68A'], particles: ['✨', '🌿', '💚', '🌙', '💫'] },
-  { id: 'obsidian', name: 'Obsidian Gold', emoji: '🖤', dark: true, seasonal: false, colors: ['#131118', '#EAB308', '#F9A8D4'], particles: ['✨', '🖤', '💛', '💫', '⭐'] }
+  { id: 'obsidian', name: 'Obsidian Gold', emoji: '🖤', dark: true, seasonal: false, colors: ['#131118', '#EAB308', '#F9A8D4'], particles: ['✨', '🖤', '💛', '💫', '⭐'] },
+
+  // === 4 TEMA ALAM & MUSIM 3D BARU (v26b — MASUK TAB 🌦️ CUACA & ALAM) ===
+  { id: 'sunset_beach', name: 'Golden Sunset 3D', seasonTag: 'Senja Pantai', emoji: '🌅', dark: false, nature3d: true, seasonal: false, physics: 'sunset_dust', colors: ['#FFF3E6', '#EA580C', '#FB7185'], particles: ['🌅', '✨', '🌴', '🧡', '✨'] },
+  { id: 'sunflower_summer', name: 'Sunflower Summer 3D', seasonTag: 'Bunga Matahari', emoji: '🌻', dark: false, nature3d: true, seasonal: false, physics: 'breeze_petals', colors: ['#FFFBEB', '#D97706', '#65A30D'], particles: ['🌻', '✨', '🦋', '💛', '🌿'] },
+  { id: 'after_rain_rainbow', name: 'After Rain Rainbow 3D', seasonTag: 'Pelangi Cerah', emoji: '🌈', dark: false, nature3d: true, seasonal: false, physics: 'real_cloudy', colors: ['#F2FAFF', '#0EA5E9', '#F472B6'], particles: ['🌈', '💧', '☁️', '✨', '🩵'] },
+  { id: 'misty_pine', name: 'Misty Pine Forest 3D', seasonTag: 'Hutan Kabut', emoji: '🌿', dark: true, nature3d: true, seasonal: false, physics: 'mist_drift', colors: ['#0C1917', '#34D399', '#A7F3D0'], particles: ['🌿', '🍃', '✨', '🌫️', '💚'] },
+
+  // === 10 TEMA ANIME 3D BARU (v26b — MASUK TAB 🎌 ANIME 3D + AUTO-CHIBI UTAMA) ===
+  { id: 'anime_konoha', name: 'Konoha Breeze', seasonTag: 'Naruto', emoji: '🍃', dark: false, anime3d: true, seasonal: false, physics: 'breeze_autumn', colors: ['#FFF7ED', '#EA580C', '#22C55E'], particles: ['🍃', '✨', '🧡', '🍥', '🌿'] },
+  { id: 'anime_akatsuki', name: 'Akatsuki Cloud', seasonTag: 'Naruto', emoji: '☁️', dark: true, anime3d: true, seasonal: false, physics: 'akatsuki_cloud', colors: ['#120B10', '#EF4444', '#FCA5A5'], particles: ['☁️', '🔥', '❤️', '✨', '🌙'] },
+  { id: 'anime_wisteria', name: 'Wisteria Sanctuary', seasonTag: 'Kimetsu no Yaiba', emoji: '💜', dark: true, anime3d: true, seasonal: false, physics: 'wisteria_fall', colors: ['#130D24', '#C084FC', '#F0ABFC'], particles: ['💜', '🦋', '🌸', '✨', '🪻'] },
+  { id: 'anime_hinokami', name: 'Hinokami & Water', seasonTag: 'Kimetsu no Yaiba', emoji: '🌊', dark: true, anime3d: true, seasonal: false, physics: 'hinokami_sparks', colors: ['#0C1726', '#38BDF8', '#FB923C'], particles: ['🌊', '🔥', '✨', '💧', '🧡'] },
+  { id: 'anime_comet', name: 'Twilight Comet', seasonTag: 'Kimi no Na wa', emoji: '☄️', dark: true, anime3d: true, seasonal: false, physics: 'comet_streak', colors: ['#13112B', '#F472B6', '#38BDF8'], particles: ['☄️', '✨', '💫', '🌸', '⭐'] },
+  { id: 'anime_forger', name: 'Forger Rose & Stella', seasonTag: 'Spy x Family', emoji: '🕵️', dark: false, anime3d: true, seasonal: false, physics: 'classic', colors: ['#F9F6EE', '#2F6F55', '#E11D48'], particles: ['⭐', '🌹', '✨', '💚', '💖'] },
+  { id: 'anime_jjk', name: 'Infinite Void', seasonTag: 'Jujutsu Kaisen', emoji: '🔮', dark: true, anime3d: true, seasonal: false, physics: 'jjk_void', colors: ['#080B1A', '#38BDF8', '#C084FC'], particles: ['🔮', '⚡', '🩵', '✨', '💜'] },
+  { id: 'anime_grandline', name: 'Grand Line Sunny', seasonTag: 'One Piece', emoji: '🏴‍☠️', dark: false, anime3d: true, seasonal: false, physics: 'mermaid_bubbles', colors: ['#F0F9FF', '#0284C7', '#F59E0B'], particles: ['🌊', '☀️', '✨', '⚓', '💙'] },
+  { id: 'anime_ghibli', name: 'Ghibli Meadow & Soot', seasonTag: 'Studio Ghibli', emoji: '🌿', dark: false, anime3d: true, seasonal: false, physics: 'breeze_petals', colors: ['#F4FBF4', '#16A34A', '#F59E0B'], particles: ['🌿', '🌼', '✨', '🍀', '⭐'] },
+  { id: 'anime_frieren', name: 'Blue Moon Meadow', seasonTag: 'Frieren', emoji: '🩵', dark: true, anime3d: true, seasonal: false, physics: 'comet_streak', colors: ['#0B142A', '#60A5FA', '#E0F2FE'], particles: ['🩵', '✨', '💫', '🌸', '⭐'] }
 ];
 
 window.MOOD_OPTIONS = [

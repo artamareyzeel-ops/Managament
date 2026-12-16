@@ -254,6 +254,110 @@ const SEASON_CORNER_SVGS = {
       <polygon points="154,88 161,100 154,112 147,100" fill="#7DD3FC" fill-opacity="0.78" stroke="#E0F2FE" stroke-width="1.4"/>
       <circle cx="84" cy="70" r="2.6" fill="#FFFFFF" opacity="0.85"/>
       <circle cx="138" cy="64" r="2.2" fill="#BAE6FD" opacity="0.85"/>
+    </svg>`,
+
+  // === 4 TEMA ALAM 3D BARU (v26b) ===
+  sunset_beach: `<svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="132" cy="40" r="26" fill="#FDE047" fill-opacity="0.72"/>
+      <circle cx="132" cy="40" r="38" fill="#FB923C" fill-opacity="0.22"/>
+      <path d="M180 14 Q138 22 100 54" stroke="#15803D" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M180 14 Q146 46 122 88" stroke="#166534" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M150 24 Q134 12 114 26 M136 32 Q116 26 98 44 M154 44 Q132 54 126 78" stroke="#22C55E" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="88" cy="36" r="2.5" fill="#FEF08A"/>
+    </svg>`,
+  sunflower_summer: `<svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g transform="translate(138 40)">
+        <circle cx="0" cy="-20" r="9" fill="#FACC15"/><circle cx="14" cy="-14" r="9" fill="#EAB308"/>
+        <circle cx="20" cy="0" r="9" fill="#FACC15"/><circle cx="14" cy="14" r="9" fill="#EAB308"/>
+        <circle cx="0" cy="20" r="9" fill="#FACC15"/><circle cx="-14" cy="14" r="9" fill="#EAB308"/>
+        <circle cx="-20" cy="0" r="9" fill="#FACC15"/><circle cx="-14" cy="-14" r="9" fill="#EAB308"/>
+        <circle cx="0" cy="0" r="13" fill="#78350F" stroke="#451A03" stroke-width="1.5"/>
+      </g>
+      <ellipse cx="98" cy="54" rx="12" ry="6" transform="rotate(-24 98 54)" fill="#65A30D" fill-opacity="0.85"/>
+      <ellipse cx="156" cy="84" rx="11" ry="5.5" transform="rotate(35 156 84)" fill="#84CC16" fill-opacity="0.85"/>
+    </svg>`,
+  after_rain_rainbow: `<svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M68 74 A76 76 0 0 1 178 12" stroke="#F472B6" stroke-opacity="0.62" stroke-width="7" stroke-linecap="round"/>
+      <path d="M74 80 A70 70 0 0 1 178 20" stroke="#FACC15" stroke-opacity="0.62" stroke-width="6.5" stroke-linecap="round"/>
+      <path d="M80 86 A64 64 0 0 1 178 28" stroke="#4ADE80" stroke-opacity="0.62" stroke-width="6.5" stroke-linecap="round"/>
+      <path d="M86 92 A58 58 0 0 1 178 36" stroke="#38BDF8" stroke-opacity="0.68" stroke-width="6.5" stroke-linecap="round"/>
+      <g fill="#FFFFFF" fill-opacity="0.92">
+        <circle cx="72" cy="78" r="16"/><circle cx="90" cy="74" r="18"/><circle cx="106" cy="80" r="14"/>
+      </g>
+    </svg>`,
+  misty_pine: `<svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M184 10 C148 24 114 44 82 68" stroke="#065F46" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M150 26 L132 14 M150 26 L140 44 M126 38 L108 28 M126 38 L116 56 M102 52 L86 44" stroke="#34D399" stroke-width="2.6" stroke-linecap="round"/>
+      <ellipse cx="122" cy="84" rx="46" ry="12" fill="#A7F3D0" fill-opacity="0.22"/>
+    </svg>`,
+
+  // === 10 TEMA ANIME 3D BARU (v26b) ===
+  anime_konoha: `<svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M184 10 C148 22 114 40 78 68" stroke="#9A3412" stroke-width="3.2" stroke-linecap="round"/>
+      <ellipse cx="144" cy="30" rx="14" ry="7" transform="rotate(-24 144 30)" fill="#22C55E" stroke="#15803D" stroke-width="1.4"/>
+      <ellipse cx="106" cy="52" rx="12" ry="6" transform="rotate(20 106 52)" fill="#4ADE80" stroke="#15803D" stroke-width="1.3"/>
+      <g transform="translate(148 68)" stroke="#EA580C" stroke-width="2.2" stroke-linecap="round">
+        <path d="M0 0 C6 -6 14 -2 12 6 C10 14 -4 16 -10 8 C-16 -2 -6 -14 8 -14"/>
+      </g>
+    </svg>`,
+  anime_akatsuki: `<svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g transform="translate(76 16)">
+        <path d="M16 42 C6 42 4 28 14 24 C16 12 34 10 42 18 C52 10 72 16 74 28 C84 30 84 44 72 44 Z" fill="#DC2626" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round"/>
+      </g>
+      <circle cx="148" cy="84" r="3" fill="#FCA5A5"/><circle cx="114" cy="76" r="2.2" fill="#EF4444"/>
+    </svg>`,
+  anime_wisteria: `<svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <line x1="118" y1="0" x2="118" y2="86" stroke="#A855F7" stroke-width="2"/>
+      <line x1="150" y1="0" x2="150" y2="112" stroke="#C084FC" stroke-width="2"/>
+      <g fill="#C084FC" fill-opacity="0.86"><circle cx="112" cy="20" r="8"/><circle cx="124" cy="24" r="8"/><circle cx="118" cy="38" r="7.5"/><circle cx="114" cy="54" r="6.5"/><circle cx="122" cy="68" r="5.5"/><circle cx="118" cy="82" r="4.5"/></g>
+      <g fill="#E879F9" fill-opacity="0.84"><circle cx="144" cy="24" r="9"/><circle cx="156" cy="28" r="9"/><circle cx="150" cy="46" r="8"/><circle cx="145" cy="64" r="7"/><circle cx="154" cy="82" r="6"/><circle cx="150" cy="98" r="5"/></g>
+    </svg>`,
+  anime_hinokami: `<svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M78 44 C102 18 134 22 148 42 C136 38 128 46 132 54 C118 48 104 54 96 66" stroke="#38BDF8" stroke-width="4" stroke-linecap="round"/>
+      <path d="M132 76 C144 54 162 46 168 24 C172 48 164 68 152 84 Z" fill="#FB923C" fill-opacity="0.85"/>
+      <circle cx="104" cy="32" r="3" fill="#BAE6FD"/><circle cx="142" cy="90" r="3" fill="#FDE047"/>
+    </svg>`,
+  anime_comet: `<svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <line x1="68" y1="22" x2="156" y2="74" stroke="#7DD3FC" stroke-width="4.5" stroke-linecap="round"/>
+      <line x1="94" y1="42" x2="142" y2="86" stroke="#F472B6" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="156" cy="74" r="8" fill="#FFFFFF"/><circle cx="156" cy="74" r="16" fill="#38BDF8" fill-opacity="0.35"/>
+      <circle cx="142" cy="86" r="4.5" fill="#FBCFE8"/>
+    </svg>`,
+  anime_forger: `<svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g transform="translate(138 38)">
+        <polygon points="0,-20 5,-6 19,-6 8,3 12,18 0,9 -12,18 -8,3 -19,-6 -5,-6" fill="#FDE047" stroke="#B45309" stroke-width="1.6"/>
+      </g>
+      <circle cx="96" cy="40" r="11" fill="#E11D48" fill-opacity="0.82"/>
+      <circle cx="98" cy="39" r="6" fill="#FB7185"/>
+      <circle cx="154" cy="78" r="3" fill="#FDE047"/>
+    </svg>`,
+  anime_jjk: `<svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="138" cy="42" r="24" stroke="#38BDF8" stroke-opacity="0.72" stroke-width="2.4"/>
+      <circle cx="138" cy="42" r="14" fill="#38BDF8" fill-opacity="0.32" stroke="#E0F2FE" stroke-width="1.6"/>
+      <circle cx="138" cy="42" r="5" fill="#FFFFFF"/>
+      <circle cx="96" cy="54" r="11" fill="#A855F7" fill-opacity="0.58"/>
+      <polygon points="104,20 110,30 104,40 98,30" fill="#38BDF8"/>
+    </svg>`,
+  anime_grandline: `<svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="140" cy="38" r="18" fill="#FBBF24" stroke="#D97706" stroke-width="2"/>
+      <path d="M84 68 Q106 54 128 68 T172 68" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M96 82 Q118 70 140 82 T176 82" stroke="#BAE6FD" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`,
+  anime_ghibli: `<svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="138" cy="42" r="17" fill="#1E293B"/>
+      <circle cx="132" cy="40" r="4.5" fill="#FFFFFF"/><circle cx="144" cy="40" r="4.5" fill="#FFFFFF"/>
+      <circle cx="133" cy="40" r="2" fill="#0F172A"/><circle cx="145" cy="40" r="2" fill="#0F172A"/>
+      <polygon points="116,58 120,64 126,65 121,69 122,76 116,72 110,76 111,69 106,65 112,64" fill="#F472B6"/>
+      <ellipse cx="102" cy="32" rx="10" ry="5" transform="rotate(-20 102 32)" fill="#4ADE80"/>
+    </svg>`,
+  anime_frieren: `<svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g transform="translate(138 42)">
+        <circle cx="0" cy="-12" r="7" fill="#93C5FD"/><circle cx="11" cy="-4" r="7" fill="#60A5FA"/>
+        <circle cx="7" cy="10" r="7" fill="#93C5FD"/><circle cx="-7" cy="10" r="7" fill="#60A5FA"/>
+        <circle cx="-11" cy="-4" r="7" fill="#93C5FD"/><circle cx="0" cy="0" r="4.5" fill="#FEF08A"/>
+      </g>
+      <line x1="80" y1="22" x2="112" y2="54" stroke="#E0F2FE" stroke-opacity="0.7" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="112" cy="54" r="3" fill="#FFFFFF"/>
     </svg>`
 };
 
@@ -591,6 +695,119 @@ function populateThemeAtmosphere(container, themeId, isLockscreen = false) {
       el.style.fontSize = (11 + (i % 4) * 3) + 'px';
       el.style.animationDuration = (8.5 + (i % 4) * 2.3) + 's';
       el.style.animationDelay = (-i * 1.5) + 's';
+      container.appendChild(el);
+    }
+    return;
+  }
+
+  // === V26b NEW ANIME & NATURE 3D PHYSICS ===
+  if (physics === 'comet_streak') {
+    for (let c = 0; c < 4; c++) {
+      const st = document.createElement('span');
+      st.className = 'weather-comet-streak';
+      st.style.top = (6 + c * 16) + '%';
+      st.style.right = (-20 + c * 14) + '%';
+      st.style.animationDuration = (4.8 + c * 1.6) + 's';
+      st.style.animationDelay = (-c * 1.9) + 's';
+      container.appendChild(st);
+    }
+    for (let i = 0; i < 7; i++) {
+      const el = document.createElement('span');
+      el.className = 'ambient-firefly';
+      el.innerText = icons[i % icons.length];
+      el.style.top = (8 + (i * 12) % 74) + '%';
+      el.style.right = (8 + (i * 15) % 80) + '%';
+      el.style.fontSize = (11 + (i % 3) * 3) + 'px';
+      el.style.animationDuration = (4.8 + (i % 3) * 1.5) + 's';
+      el.style.animationDelay = (-i * 0.9) + 's';
+      container.appendChild(el);
+    }
+    return;
+  }
+
+  if (physics === 'jjk_void') {
+    const jjkColors = ['rgba(56,189,248,0.55)', 'rgba(192,132,252,0.55)', 'rgba(125,211,252,0.48)'];
+    for (let i = 0; i < 8; i++) {
+      const orb = document.createElement('span');
+      orb.className = 'weather-jjk-orb';
+      const sz = 10 + (i % 4) * 7;
+      orb.style.width = sz + 'px';
+      orb.style.height = sz + 'px';
+      orb.style.left = (8 + (i * 12) % 84) + '%';
+      orb.style.top = (10 + (i * 14) % 78) + '%';
+      const col = jjkColors[i % jjkColors.length];
+      orb.style.background = `radial-gradient(circle, #FFFFFF 0%, ${col} 55%, transparent 100%)`;
+      orb.style.boxShadow = `0 0 14px ${col}`;
+      orb.style.animationDuration = (4.2 + (i % 4) * 1.1) + 's';
+      orb.style.animationDelay = (-i * 0.85) + 's';
+      container.appendChild(orb);
+    }
+    return;
+  }
+
+  if (physics === 'wisteria_fall') {
+    for (let i = 0; i < 9; i++) {
+      const el = document.createElement('span');
+      el.className = 'weather-wisteria-petal';
+      el.innerText = icons[i % icons.length];
+      el.style.left = (6 + (i * 11) % 88) + '%';
+      el.style.fontSize = (12 + (i % 3) * 3.5) + 'px';
+      el.style.animationDuration = (7.4 + (i % 4) * 1.9) + 's';
+      el.style.animationDelay = (-i * 1.3) + 's';
+      container.appendChild(el);
+    }
+    return;
+  }
+
+  if (physics === 'akatsuki_cloud') {
+    for (let i = 0; i < 4; i++) {
+      const cl = document.createElement('div');
+      cl.className = 'weather-akatsuki-walker';
+      cl.style.top = (8 + i * 19) + '%';
+      cl.style.width = (88 + (i % 2) * 28) + 'px';
+      cl.style.height = '48px';
+      cl.style.setProperty('--cloud-op', isLockscreen ? '0.45' : '0.68');
+      cl.style.animationDuration = (20 + i * 4.5) + 's';
+      cl.style.animationDelay = (-i * 5.2) + 's';
+      cl.innerHTML = `<svg viewBox="0 0 100 56" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M18 44 C8 44 6 30 16 26 C18 14 36 12 44 20 C54 12 74 18 76 30 C86 32 86 46 74 46 Z" fill="#DC2626" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
+      container.appendChild(cl);
+    }
+    return;
+  }
+
+  if (physics === 'mist_drift') {
+    for (let m = 0; m < 4; m++) {
+      const mist = document.createElement('div');
+      mist.className = 'weather-mist-ribbon';
+      mist.style.top = (14 + m * 20) + '%';
+      mist.style.animationDuration = (16 + m * 4) + 's';
+      mist.style.animationDelay = (-m * 4.5) + 's';
+      container.appendChild(mist);
+    }
+    for (let i = 0; i < 6; i++) {
+      const el = document.createElement('span');
+      el.className = 'ambient-firefly';
+      el.innerText = icons[i % icons.length];
+      el.style.top = (12 + (i * 14) % 72) + '%';
+      el.style.right = (10 + (i * 16) % 78) + '%';
+      el.style.fontSize = (11 + (i % 2) * 3) + 'px';
+      el.style.animationDuration = (6.0 + (i % 3) * 1.4) + 's';
+      el.style.animationDelay = (-i * 1.1) + 's';
+      container.appendChild(el);
+    }
+    return;
+  }
+
+  if (physics === 'sunset_dust' || physics === 'hinokami_sparks') {
+    for (let i = 0; i < 9; i++) {
+      const el = document.createElement('span');
+      el.className = 'ambient-firefly';
+      el.innerText = icons[i % icons.length];
+      el.style.top = (8 + (i * 11) % 76) + '%';
+      el.style.right = (6 + (i * 13) % 84) + '%';
+      el.style.fontSize = (11 + (i % 3) * 3.5) + 'px';
+      el.style.animationDuration = (4.6 + (i % 4) * 1.4) + 's';
+      el.style.animationDelay = (-i * 0.85) + 's';
       container.appendChild(el);
     }
     return;
@@ -1733,7 +1950,21 @@ const THEME_TO_ADAPTIVE_FRAME = {
   sakura: 'heart',
   kuromi: 'heart',
   berry: 'heart',
-  velvet: 'royal'
+  velvet: 'royal',
+  sunset_beach: 'autumn',
+  sunflower_summer: 'floral',
+  after_rain_rainbow: 'aqua',
+  misty_pine: 'autumn',
+  anime_konoha: 'autumn',
+  anime_akatsuki: 'starlight',
+  anime_wisteria: 'floral',
+  anime_hinokami: 'aqua',
+  anime_comet: 'starlight',
+  anime_forger: 'royal',
+  anime_jjk: 'starlight',
+  anime_grandline: 'aqua',
+  anime_ghibli: 'floral',
+  anime_frieren: 'ice'
 };
 
 function resolveEffectiveFrameId(rawStyle) {
@@ -2381,7 +2612,7 @@ function exportFullBackupJSON() {
     delete s.EmailSecretToken;
     const backup = {
       app: 'Our Future',
-      version: 'v26a-v2',
+      version: 'v26b',
       exportedAt: new Date().toISOString(),
       couple: `${s.Partner1 || 'Aku'} & ${s.Partner2 || 'Kamu'}`,
       data: {

@@ -1,5 +1,5 @@
 // ============================================================================
-// OUR FUTURE v26a-v2 — CHIBI PRO HD ENGINE & STUDIO (100% HIJAB BERSIH HIJAB SENYUM)
+// OUR FUTURE v26b — CHIBI PRO HD ENGINE & STUDIO (100% HIJAB BERSIH HIJAB SENYUM)
 // - 35 Ilustrasi Anime Chibi Modern WebP HD (16 Pose Couple Berdua + 19 Potret Solo)
 // - SEMUA 8 Mood Aktif Penuh (Duo & Solo): Bahagia, Kangen, Semangat, Butuh Peluk,
 //   Santai Kopi, Laper Ramen, Ngantuk zZz, & Lagi Sibuk Laptop
@@ -31,6 +31,8 @@ window.CHIBI_PRO_PACKS = [
   { id: 'autumn',     name: '🍂 Musim Gugur',       sub: 'Sweater Rajut & Daun Maple',group: 'season', icon: '🍂' },
   { id: 'sakura',     name: '🌸 Musim Semi Sakura', sub: 'Pegang Bunga Sakura Mekar', group: 'season', icon: '🌸' },
   { id: 'summer',     name: '🏖️ Cerah & Pantai',    sub: 'Topi Jerami & Kacamata',    group: 'season', icon: '☁️' },
+  { id: 'sunflower',  name: '🌻 Senja & Matahari',  sub: 'Bunga Matahari & Sunset',   group: 'season', icon: '🌻' },
+  { id: 'rainbow',    name: '🌈 Pelangi & Pinus',   sub: 'Kardigan Hijau & Pelangi',  group: 'season', icon: '🌈' },
   { id: 'night',      name: '🌙 Malam Berbintang',  sub: 'Kunang-Kunang & Bulan Sabit',group:'season', icon: '✨' }
 ];
 
@@ -54,7 +56,26 @@ window.CHIBI_ANIME_ROSTER_PREVIEW = [
   { id: 'frieren',         anime: 'Frieren',            pair: 'Himmel & Frieren',        emoji: '🩵' }
 ];
 
+
+// ================= 10 TEMA ANIME -> PASANGAN CHIBI UTAMA HD (v26b) =================
+window.CHIBI_ANIME_THEME_ASSETS = {
+  anime_konoha:    { key: 'konoha',    anime: 'Naruto • Konoha',    pair: 'Naruto & Hinata',       emoji: '🍃', duo: './assets/chibi-pro/duo-anime-konoha.webp',    soloMale: './assets/chibi-pro/solo-male-anime-konoha.webp',    soloFemale: './assets/chibi-pro/solo-female-anime-konoha.webp' },
+  anime_akatsuki:  { key: 'akatsuki',  anime: 'Naruto • Akatsuki',  pair: 'Couple Akatsuki',       emoji: '☁️', duo: './assets/chibi-pro/duo-anime-akatsuki.webp',  soloMale: './assets/chibi-pro/solo-male-anime-akatsuki.webp',  soloFemale: './assets/chibi-pro/solo-female-anime-akatsuki.webp' },
+  anime_wisteria:  { key: 'wisteria',  anime: 'Kimetsu • Wisteria', pair: 'Tanjiro & Nezuko',      emoji: '💜', duo: './assets/chibi-pro/duo-anime-wisteria.webp',  soloMale: './assets/chibi-pro/solo-male-anime-kimetsu.webp',   soloFemale: './assets/chibi-pro/solo-female-anime-kimetsu.webp' },
+  anime_hinokami:  { key: 'hinokami',  anime: 'Kimetsu • Hinokami', pair: 'Tanjiro & Nezuko (Api)',emoji: '🌊', duo: './assets/chibi-pro/duo-anime-hinokami.webp',  soloMale: './assets/chibi-pro/solo-male-anime-kimetsu.webp',   soloFemale: './assets/chibi-pro/solo-female-anime-kimetsu.webp' },
+  anime_comet:     { key: 'comet',     anime: 'Kimi no Na wa',      pair: 'Taki & Mitsuha',        emoji: '☄️', duo: './assets/chibi-pro/duo-anime-comet.webp',     soloMale: './assets/chibi-pro/solo-male-anime-comet.webp',     soloFemale: './assets/chibi-pro/solo-female-anime-comet.webp' },
+  anime_forger:    { key: 'forger',    anime: 'Spy x Family',       pair: 'Loid & Yor Forger',     emoji: '🕵️', duo: './assets/chibi-pro/duo-anime-forger.webp',    soloMale: './assets/chibi-pro/solo-male-anime-forger.webp',    soloFemale: './assets/chibi-pro/solo-female-anime-forger.webp' },
+  anime_jjk:       { key: 'jjk',       anime: 'Jujutsu Kaisen',     pair: 'Gojo & Partner JJK',    emoji: '🔮', duo: './assets/chibi-pro/duo-anime-jjk.webp',       soloMale: './assets/chibi-pro/solo-male-anime-jjk.webp',       soloFemale: './assets/chibi-pro/solo-female-anime-jjk.webp' },
+  anime_grandline: { key: 'grandline', anime: 'One Piece',          pair: 'Luffy & Nami',          emoji: '🏴‍☠️', duo: './assets/chibi-pro/duo-anime-grandline.webp', soloMale: './assets/chibi-pro/solo-male-anime-grandline.webp', soloFemale: './assets/chibi-pro/solo-female-anime-grandline.webp' },
+  anime_ghibli:    { key: 'ghibli',    anime: 'Studio Ghibli',      pair: 'Howl & Sophie',         emoji: '🌿', duo: './assets/chibi-pro/duo-anime-ghibli.webp',    soloMale: './assets/chibi-pro/solo-male-anime-ghibli.webp',    soloFemale: './assets/chibi-pro/solo-female-anime-ghibli.webp' },
+  anime_frieren:   { key: 'frieren',   anime: 'Frieren',            pair: 'Himmel & Frieren',      emoji: '🩵', duo: './assets/chibi-pro/duo-anime-frieren.webp',   soloMale: './assets/chibi-pro/solo-male-anime-frieren.webp',   soloFemale: './assets/chibi-pro/solo-female-anime-frieren.webp' }
+};
+
 const THEME_TO_CHIBI_SEASON = {
+  sunset_beach:       'sunflower',
+  sunflower_summer:   'sunflower',
+  after_rain_rainbow: 'rainbow',
+  misty_pine:         'rainbow',
   real_snow:       'snow',
   winter_aurora:   'snow',
   real_rain:       'rain',
@@ -128,6 +149,10 @@ function mapWeatherKeyToPoseKey(wKey) {
     summer:    'summer',
     mermaid:   'summer',
     cloudy:    'summer',
+    sunflower: 'sunflower',
+    sunset:    'sunflower',
+    rainbow:   'rainbow',
+    pine:      'rainbow',
     night:     'night',
     starlight: 'night'
   };
@@ -149,7 +174,8 @@ function getDefaultPartnerChibiConfig(slot, forceGender) {
     posePack: 'auto',     // 'auto' | 'auto_mood' | 'auto_theme' | any specific pose key
     soloStyle: 'auto',    // 'auto' | 'casual' | 'happy' | 'halal'
     aura: 'original',
-    autoAnime: true
+    autoAnime: true,
+    animeChoice: 'auto'
   };
 }
 
@@ -172,7 +198,10 @@ function sanitizeChibiConfig(rawObj, slot) {
     posePack: validPacks.includes(migratedPose) ? migratedPose : 'auto',
     soloStyle: ['auto', 'casual', 'happy', 'halal'].includes(rawObj.soloStyle) ? rawObj.soloStyle : 'auto',
     aura: validAuras.includes(rawObj.aura) ? rawObj.aura : 'original',
-    autoAnime: rawObj.autoAnime !== false
+    autoAnime: rawObj.autoAnime !== false,
+    animeChoice: (rawObj.animeChoice === 'auto' || rawObj.animeChoice === 'none' || Boolean(window.CHIBI_ANIME_THEME_ASSETS?.[rawObj.animeChoice]))
+      ? rawObj.animeChoice
+      : 'auto'
   };
 }
 
@@ -253,21 +282,36 @@ function resolveAutoDuoPoseKey(poseHint = 'normal', opts = {}) {
   return 'greet';
 }
 
+
+function resolveActiveAnimeEntry(c1, c2, opts = {}) {
+  if (opts.ignoreAnimeTheme) return null;
+  if (opts.mood && opts.mood !== 'auto') return null;
+  if (opts.weather && opts.weather !== 'auto') return null;
+  const choice = (c2?.animeChoice && c2.animeChoice !== 'auto') ? c2.animeChoice : (c1?.animeChoice || 'auto');
+  if (choice === 'none') return null;
+  if (choice !== 'auto' && window.CHIBI_ANIME_THEME_ASSETS[choice]) {
+    return window.CHIBI_ANIME_THEME_ASSETS[choice];
+  }
+  const autoOn = (c2?.autoAnime !== false) || (c1?.autoAnime !== false);
+  if (!autoOn) return null;
+  const tid = typeof getActiveThemeId === 'function' ? getActiveThemeId() : '';
+  return window.CHIBI_ANIME_THEME_ASSETS[tid] || null;
+}
+
 // Returns crisp 256x256 Solo Chibi Pro HD WebP URL for Partner 1 or Partner 2 (ALL 8 MOODS!)
 function renderPartnerChibiDataUrl(slot = '1', opts = {}) {
   const s = window.state?.settings || {};
   const cfg = opts.customCfg ? sanitizeChibiConfig(opts.customCfg, slot) : getPartnerChibiConfig(slot);
   const gender = typeof getPartnerGender === 'function' ? getPartnerGender(slot) : (String(slot) === '2' ? 'female' : 'male');
 
-  // Theme Anime override hook (ready for v26b!)
-  if (cfg.autoAnime && !opts.ignoreAnimeTheme && window.CHIBI_ANIME_THEME_ASSETS) {
-    const tid = typeof getActiveThemeId === 'function' ? getActiveThemeId() : '';
-    const animeEntry = window.CHIBI_ANIME_THEME_ASSETS[tid];
-    if (animeEntry) {
-      return gender === 'female'
-        ? (animeEntry.soloFemale || './assets/chibi-pro/solo-female-happy.webp')
-        : (animeEntry.soloMale || './assets/chibi-pro/solo-male-casual.webp');
-    }
+  // Theme Anime or Manual Anime Couple override (v26b!)
+  const c1Ref = opts.customCfg && String(slot) === '1' ? cfg : getPartnerChibiConfig('1');
+  const c2Ref = opts.customCfg && String(slot) === '2' ? cfg : getPartnerChibiConfig('2');
+  const animeEntry = resolveActiveAnimeEntry(c1Ref, c2Ref, opts);
+  if (animeEntry) {
+    return gender === 'female'
+      ? (animeEntry.soloFemale || './assets/chibi-pro/solo-female-happy.webp')
+      : (animeEntry.soloMale || './assets/chibi-pro/solo-male-casual.webp');
   }
 
   // Explicit Studio Mood Simulator test
@@ -311,18 +355,15 @@ function renderCoupleDuoChibiDataUrl(poseType = 'normal', opts = {}) {
   const c1 = opts.cfg1 ? sanitizeChibiConfig(opts.cfg1, '1') : getPartnerChibiConfig('1');
   const c2 = opts.cfg2 ? sanitizeChibiConfig(opts.cfg2, '2') : getPartnerChibiConfig('2');
 
-  if ((c1.autoAnime || c2.autoAnime) && !opts.ignoreAnimeTheme && window.CHIBI_ANIME_THEME_ASSETS) {
-    const tid = typeof getActiveThemeId === 'function' ? getActiveThemeId() : '';
-    const animeEntry = window.CHIBI_ANIME_THEME_ASSETS[tid];
-    if (animeEntry && animeEntry.duo) {
-      return animeEntry.duo;
-    }
+  const animeEntry = resolveActiveAnimeEntry(c1, c2, opts);
+  if (animeEntry && animeEntry.duo) {
+    return animeEntry.duo;
   }
 
   const poseKey = resolveAutoDuoPoseKey(poseType, { ...opts, cfg1: c1, cfg2: c2 });
   const validKeys = [
     'greet', 'happy', 'miss', 'cheer', 'hug', 'coffee', 'hungry', 'sleepy', 'busy',
-    'rain', 'snow', 'autumn', 'sakura', 'summer', 'night', 'halal'
+    'rain', 'snow', 'autumn', 'sakura', 'summer', 'sunflower', 'rainbow', 'night', 'halal'
   ];
   const finalKey = validKeys.includes(poseKey) ? poseKey : 'greet';
   return `./assets/chibi-pro/duo-${finalKey}.webp`;
@@ -457,6 +498,10 @@ function setChibiStudioSimWeather(val) {
 function selectStudioPosePack(packId) {
   chibiStudioState.cfgs['1'].posePack = packId;
   chibiStudioState.cfgs['2'].posePack = packId;
+  if (chibiStudioState.cfgs['2'].animeChoice && chibiStudioState.cfgs['2'].animeChoice !== 'auto') {
+    chibiStudioState.cfgs['1'].animeChoice = 'none';
+    chibiStudioState.cfgs['2'].animeChoice = 'none';
+  }
   chibiStudioState.cfgs['1'].avatarMode = 'studio';
   chibiStudioState.cfgs['2'].avatarMode = 'studio';
   // Clear temporary simulator overrides so user immediately sees the chosen pack!
@@ -495,6 +540,25 @@ function setStudioSoloStyle(slot, styleId) {
 function toggleStudioAutoAnime(checked) {
   chibiStudioState.cfgs['1'].autoAnime = Boolean(checked);
   chibiStudioState.cfgs['2'].autoAnime = Boolean(checked);
+  if (checked && chibiStudioState.cfgs['2'].animeChoice === 'none') {
+    chibiStudioState.cfgs['1'].animeChoice = 'auto';
+    chibiStudioState.cfgs['2'].animeChoice = 'auto';
+  }
+  renderChibiStudioStage();
+  renderChibiStudioControls();
+}
+
+function selectStudioAnimeChoice(themeKey) {
+  chibiStudioState.cfgs['1'].animeChoice = themeKey;
+  chibiStudioState.cfgs['2'].animeChoice = themeKey;
+  chibiStudioState.cfgs['1'].avatarMode = 'studio';
+  chibiStudioState.cfgs['2'].avatarMode = 'studio';
+  chibiStudioState.simMood = 'auto';
+  chibiStudioState.simWeather = 'auto';
+  const selM = document.getElementById('chibiStudioSimMoodSelect');
+  const selW = document.getElementById('chibiStudioSimWeatherSelect');
+  if (selM) selM.value = 'auto';
+  if (selW) selW.value = 'auto';
   renderChibiStudioStage();
   renderChibiStudioControls();
 }
@@ -536,6 +600,17 @@ function renderChibiStudioStage() {
   imgEl.style.filter = auraObj.css === 'none' ? '' : auraObj.css;
 
   if (chibiStudioState.activeSlot === 'duo') {
+    const animePreview = resolveActiveAnimeEntry(c1, c2, {
+      mood: chibiStudioState.simMood,
+      weather: chibiStudioState.simWeather
+    });
+    if (animePreview && animePreview.duo) {
+      imgEl.src = animePreview.duo;
+      imgEl.className = 'w-56 h-40 object-contain drop-shadow-md transition-all duration-200';
+      if (tagEl) tagEl.innerText = `${animePreview.emoji} ${animePreview.pair} (${animePreview.anime})`;
+      return;
+    }
+
     const resolvedKey = resolveAutoDuoPoseKey('normal', {
       cfg1: c1,
       cfg2: c2,
@@ -647,33 +722,37 @@ function renderChibiStudioControls() {
   }
 
   if (chibiStudioState.activeTab === 'anime') {
+    const curChoice = c2.animeChoice || 'auto';
+    const entries = Object.entries(window.CHIBI_ANIME_THEME_ASSETS || {});
     body.innerHTML = `
       <div class="space-y-2.5">
         <div class="theme-soft p-3 rounded-2xl flex items-center justify-between gap-2 border border-theme">
           <div class="min-w-0">
             <p class="text-[11px] font-extrabold text-strong">✨ Auto-Ikut Tema Anime</p>
-            <p class="text-[9.5px] text-muted leading-snug">Otomatis berubah jadi pasangan karakter utama anime saat memakai Tema Anime 3D.</p>
+            <p class="text-[9.5px] text-muted leading-snug">Otomatis berubah jadi pasangan anime saat memakai 10 Tema Anime 3D.</p>
           </div>
           <input type="checkbox" ${c2.autoAnime !== false ? 'checked' : ''} onchange="toggleStudioAutoAnime(this.checked)" class="w-5 h-5 accent-pink-600 shrink-0 cursor-pointer">
         </div>
 
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" onclick="selectStudioAnimeChoice('auto')"
+            class="chibi-opt-tile justify-center ${curChoice === 'auto' ? 'active' : ''}">✨ Auto Ikut Tema</button>
+          <button type="button" onclick="selectStudioAnimeChoice('none')"
+            class="chibi-opt-tile justify-center ${curChoice === 'none' ? 'active' : ''}">💑 Kunci Signature</button>
+        </div>
+
         <div class="space-y-1.5">
-          <div class="flex items-center justify-between px-0.5">
-            <p class="text-[10px] font-bold text-muted">Roster Pasangan Utama Anime</p>
-            <span class="text-[8.5px] font-bold theme-badge px-2 py-0.5 rounded-full">Siap untuk Tema Anime 3D (v26b)</span>
-          </div>
-          <div class="grid grid-cols-1 gap-1.5">
-            ${window.CHIBI_ANIME_ROSTER_PREVIEW.map(item => `
-              <div class="theme-soft px-3 py-2 rounded-xl flex items-center justify-between gap-2 text-[10.5px]">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="text-sm shrink-0">${item.emoji}</span>
-                  <div class="min-w-0">
-                    <p class="font-bold text-strong truncate">${escapeHtml(item.pair)}</p>
-                    <p class="text-[9px] text-muted truncate">${escapeHtml(item.anime)}</p>
-                  </div>
+          <p class="text-[10px] font-bold text-muted px-0.5">Atau Kunci Pasangan Anime Favorit (10 Pilihan HD)</p>
+          <div class="grid grid-cols-2 gap-1.5">
+            ${entries.map(([tid, item]) => `
+              <button type="button" onclick="selectStudioAnimeChoice('${tid}')"
+                class="chibi-opt-tile !p-2 ${curChoice === tid ? 'active' : ''}">
+                <img src="${item.duo}" class="w-9 h-7 object-contain shrink-0" alt="${escapeHtml(item.pair)}">
+                <div class="min-w-0">
+                  <p class="text-[10px] font-extrabold truncate">${item.emoji} ${escapeHtml(item.pair)}</p>
+                  <p class="text-[8.5px] text-muted truncate">${escapeHtml(item.anime)}</p>
                 </div>
-                <span class="text-[9px] font-bold text-accent shrink-0">${c2.autoAnime !== false ? '✓ Auto' : 'Nonaktif'}</span>
-              </div>
+              </button>
             `).join('')}
           </div>
         </div>
@@ -744,7 +823,7 @@ function renderChibiStudioControls() {
           <input type="checkbox" ${chibiStudioState.autoMood ? 'checked' : ''} onchange="chibiStudioState.autoMood=this.checked; renderChibiStudioStage()" class="w-4 h-4 accent-pink-600">
         </label>
         <label class="flex items-center justify-between text-[10.5px] font-semibold text-strong py-1 cursor-pointer">
-          <span>🌦️ Otomatis Ikut Musim di Semua 18 Tema</span>
+          <span>🌦️ Otomatis Ikut Musim &amp; Anime di 32 Tema</span>
           <input type="checkbox" ${chibiStudioState.autoWeather ? 'checked' : ''} onchange="chibiStudioState.autoWeather=this.checked; renderChibiStudioStage()" class="w-4 h-4 accent-pink-600">
         </label>
         <label class="flex items-center justify-between text-[10.5px] font-semibold text-strong py-1 cursor-pointer">
