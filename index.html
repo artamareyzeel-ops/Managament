@@ -20,8 +20,8 @@
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <link rel="stylesheet" href="./css/themes.css?v=26.0b">
-  <link rel="stylesheet" href="./css/animations.css?v=26.0b">
+  <link rel="stylesheet" href="./css/themes.css?v=27.0">
+  <link rel="stylesheet" href="./css/animations.css?v=27.0">
 </head>
 <body class="min-h-screen flex justify-center">
 
@@ -163,6 +163,46 @@
       <div id="unlockChibiPop" class="unlock-chibi-pop">
         <img id="unlockChibiImg" src="./assets/chibi/chibi-0.png" class="w-32 h-32 object-contain drop-shadow-2xl" alt="Welcome Chibi">
         <span id="unlockChibiText" class="px-4 py-1.5 rounded-full text-xs font-bold text-white shadow-lg" style="background: var(--hero-grad);">Welcome ♥</span>
+      </div>
+    </div>
+
+    <!-- ================= v27: ADAPTIVE UNLOCK PORTAL & LIVE2D-LITE 2.5D WELCOME STAGE ================= -->
+    <div id="welcomePortalOverlay" class="welcome-portal-overlay hidden" aria-hidden="true">
+      <div class="welcome-portal-backdrop"></div>
+      <div class="welcome-portal-ring"></div>
+      <div class="welcome-portal-slash"></div>
+      <div class="welcome-portal-center">
+        <div id="welcomePortalLockIcon" class="welcome-portal-lock-badge">🔓</div>
+        <p id="welcomePortalSub" class="text-xs font-extrabold text-strong px-4 py-1 rounded-full theme-card shadow-md">PIN Terbuka • Membuka Ruang Kita ♥</p>
+      </div>
+    </div>
+
+    <div id="welcomeStageOverlay" onclick="closeWelcomeStageOverlay(true)" class="welcome-stage-overlay hidden">
+      <div onclick="event.stopPropagation()" class="welcome-stage-card space-y-2.5">
+        <span id="welcomeStageBadge" class="inline-block text-[10px] font-extrabold theme-badge px-3 py-1 rounded-full">💖 Selamat Datang</span>
+
+        <div class="welcome-speech-bubble">
+          <p id="welcomeSpeechText" class="text-xs font-bold text-strong leading-relaxed min-h-[2.4rem]">Selamat datang kembali di ruang kita berdua! ✨</p>
+        </div>
+
+        <div onclick="tapWelcomeAvatar(event)" class="welcome-parallax-stage" title="Ketuk kepala avatar untuk mengelus ✨">
+          <div id="welcomeParallaxBack" class="welcome-parallax-back"></div>
+          <div id="welcomeParallaxMid" class="welcome-parallax-mid">
+            <div id="welcomeAvatarInteractiveWrap" class="welcome-avatar-interactive">
+              <div id="welcomeHeadpatGlow" class="welcome-headpat-glow"></div>
+              <div id="welcomeSpriteSheet" class="welcome-sprite-sheet"></div>
+              <img id="welcomeAvatarStaticImg" src="./assets/chibi-pro/duo-happy.webp" class="welcome-anime-img hidden" alt="Welcome Chibi">
+            </div>
+          </div>
+          <div id="welcomeParallaxFront" class="welcome-parallax-front"></div>
+        </div>
+
+        <div class="w-full space-y-1.5 pt-0.5">
+          <button type="button" id="welcomeInstantReplyBtn" onclick="handleWelcomeInstantReply(event)" class="hidden btn-primary w-full py-2.5 rounded-2xl text-xs font-extrabold shadow-md">🤗 Balas Peluk Sekarang</button>
+          <button type="button" onclick="closeWelcomeStageOverlay(true)" class="btn-soft w-full py-2 rounded-2xl text-[11px] font-bold">Lanjut ke Beranda →</button>
+        </div>
+
+        <p id="welcomeTapHint" class="text-[9px] text-muted">✨ Ketuk kepala avatar untuk mengelus • Ketuk luar untuk lanjut</p>
       </div>
     </div>
 
@@ -1315,7 +1355,7 @@
             <button type="button" id="settingsBackBtn" onclick="handleSettingsTopBack()" class="w-9 h-9 rounded-full theme-soft text-base font-bold text-strong flex items-center justify-center active:scale-90 transition shrink-0" title="Kembali">←</button>
             <h3 id="settingsHeaderTitle" class="font-bold text-base text-strong truncate">Pengaturan</h3>
           </div>
-          <span id="settingsHeaderVerPill" class="text-[10px] font-bold theme-badge px-2.5 py-1 rounded-full shrink-0">Our Future v26b</span>
+          <span id="settingsHeaderVerPill" class="text-[10px] font-bold theme-badge px-2.5 py-1 rounded-full shrink-0">Our Future v27</span>
         </div>
 
         <!-- Scrollable Full-Screen Body -->
@@ -1440,7 +1480,7 @@
               </button>
             </div>
 
-            <p class="text-center text-[10px] text-muted pt-1">Our Future v26b • Ruang Privat Berdua ♥</p>
+            <p class="text-center text-[10px] text-muted pt-1">Our Future v27 • Ruang Privat Berdua ♥</p>
           </div>
 
           <!-- ========== SUBPAGE 1: PROFIL & HARI SPESIAL ========== -->
@@ -1727,20 +1767,52 @@
               </div>
             </details>
 
-            <!-- Panel Lipat 3: Animasi Buka Kunci -->
-            <details class="settings-accordion">
+            <!-- Panel Lipat 3: Animasi Buka Kunci & Sambutan Sinematik v27 -->
+            <details class="settings-accordion" open>
               <summary>
-                <span class="text-xs font-bold text-strong">🎬 Animasi Buka Kunci</span>
+                <span class="text-xs font-bold text-strong">🎬 Sambutan Sinematik &amp; Portal 32 Tema (v27)</span>
                 <span class="acc-arrow">›</span>
               </summary>
               <div class="settings-accordion-body space-y-2.5">
                 <select id="setUnlockAnim" class="theme-input w-full p-2.5 rounded-xl text-xs font-semibold">
-                  <option value="curtain">🎭 Belah Tirai + Kilau Hati (Rekomendasi)</option>
+                  <option value="cinematic">✨ Portal Adaptif + Avatar Bergerak 2.5D (v27 Baru!)</option>
+                  <option value="curtain">🎭 Belah Tirai + Kilau Hati</option>
                   <option value="zoom">✨ Zoom Romantis + Kartu Berurutan</option>
-                  <option value="chibi">🥰 Chibi Sambutan Melompat</option>
+                  <option value="chibi">🥰 Chibi Sambutan Singkat</option>
                   <option value="none">⚡ Instan (Tanpa Animasi)</option>
                 </select>
-                <button type="button" onclick="testUnlockAnimation()" class="btn-soft w-full py-2 rounded-xl text-[11px] font-bold">▶ Tes Animasi Sekarang</button>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="text-[10px] text-muted font-semibold block mb-1">Durasi Sambutan</label>
+                    <select id="setWelcomeSpeed" class="theme-input w-full p-2 rounded-xl text-[11px] font-semibold">
+                      <option value="cinematic">🎬 Sinematik (~3 dtk)</option>
+                      <option value="quick">⚡ Kilat (~1.8 dtk)</option>
+                    </select>
+                  </div>
+                  <div class="flex items-end">
+                    <button type="button" onclick="testUnlockAnimation()" class="btn-primary w-full py-2 rounded-xl text-[11px] font-bold">▶ Tes Sekarang</button>
+                  </div>
+                </div>
+
+                <label class="flex items-center justify-between text-[10.5px] font-semibold text-strong pt-1 cursor-pointer">
+                  <span>✨ Muncul juga saat buka app (meski PIN mati)</span>
+                  <input type="checkbox" id="setWelcomeOnLaunch" checked class="w-4 h-4 accent-pink-600 shrink-0">
+                </label>
+                <p class="text-[9.5px] text-muted leading-snug">Otomatis jeda 10 menit (<i>Smart Cooldown</i>) agar tidak muncul berulang saat bolak-balik ke WhatsApp.</p>
+              </div>
+            </details>
+
+            <!-- Panel Lipat 4: Titip Bisikan Rahasia Sambutan (Secret Whisper v27) -->
+            <details class="settings-accordion">
+              <summary>
+                <span class="text-xs font-bold text-strong">💌 Titip Bisikan Rahasia ke Avatar</span>
+                <span class="acc-arrow">›</span>
+              </summary>
+              <div class="settings-accordion-body space-y-2">
+                <p id="welcomeWhisperStatusText" class="text-[10px] text-muted leading-snug">Tulis pesan rahasia biar dibacakan avatar saat pasangan membuka app!</p>
+                <input type="text" id="setWelcomeWhisperInput" maxlength="110" placeholder="Misal: Jangan lupa makan siang ya sayang 😘" class="theme-input w-full p-2.5 rounded-xl text-xs">
+                <button type="button" onclick="saveWelcomeWhisperFromInput('setWelcomeWhisperInput', false)" class="btn-soft w-full py-2 rounded-xl text-[11px] font-bold">💌 Titipkan ke Avatar Pasangan</button>
               </div>
             </details>
           </div>
@@ -2387,6 +2459,22 @@
       </div>
     </div>
 
+    <!-- ================= MODAL TITIP BISIKAN RAHASIA SAMBUTAN (v27) ================= -->
+    <div id="welcomeWhisperModal" onclick="if(event.target===this) closeWelcomeWhisperModal()" class="fixed inset-0 z-[82] bg-black/60 backdrop-blur-sm hidden items-center justify-center p-5">
+      <div class="modal-box theme-card-solid w-full max-w-xs rounded-[2rem] p-5 shadow-2xl space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-serif-romantic text-base font-bold text-strong">💌 Titip Bisikan Rahasia</h3>
+          <button type="button" onclick="closeWelcomeWhisperModal()" class="w-7 h-7 rounded-full theme-soft text-muted text-xs font-bold flex items-center justify-center">✕</button>
+        </div>
+        <p id="welcomeWhisperModalStatus" class="text-[10px] text-muted leading-relaxed">Pesan ini akan langsung diucapkan avatar bergerak saat pasangan membuka kunci/app!</p>
+        <textarea id="welcomeWhisperModalInput" rows="3" maxlength="110" placeholder="Tulis pesan manis (kosongkan untuk hapus)..." class="theme-input w-full p-3 rounded-2xl text-xs"></textarea>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeWelcomeWhisperModal()" class="btn-soft flex-1 py-2.5 rounded-xl text-xs font-bold">Batal</button>
+          <button type="button" onclick="saveWelcomeWhisperFromInput('welcomeWhisperModalInput', true)" class="btn-primary flex-1 py-2.5 rounded-xl text-xs font-bold">💌 Titipkan ✨</button>
+        </div>
+      </div>
+    </div>
+
     <!-- ================= TOAST NOTIFICATION ================= -->
     <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 -translate-y-2 z-[95] px-4 py-2.5 rounded-full text-white text-xs font-semibold shadow-xl opacity-0 pointer-events-none transition-all duration-300" style="background: var(--accent-deep);">
       Tersimpan!
@@ -2395,12 +2483,13 @@
   </div>
 
   <!-- App Modules -->
-  <script src="./js/config.js?v=26.0b"></script>
-  <script src="./js/chibi-studio.js?v=26.0b"></script>
-  <script src="./js/finance.js?v=26.0b"></script>
-  <script src="./js/places.js?v=26.0b"></script>
-  <script src="./js/memories.js?v=26.0b"></script>
-  <script src="./js/extras.js?v=26.0b"></script>
-  <script src="./js/app.js?v=26.0b"></script>
+  <script src="./js/config.js?v=27.0"></script>
+  <script src="./js/chibi-studio.js?v=27.0"></script>
+  <script src="./js/welcome-cinematic.js?v=27.0"></script>
+  <script src="./js/finance.js?v=27.0"></script>
+  <script src="./js/places.js?v=27.0"></script>
+  <script src="./js/memories.js?v=27.0"></script>
+  <script src="./js/extras.js?v=27.0"></script>
+  <script src="./js/app.js?v=27.0"></script>
 </body>
 </html>
