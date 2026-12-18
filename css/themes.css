@@ -5230,3 +5230,48 @@ form.theme-card.rounded-3xl::after,
   border-right: 1.5px solid var(--border-color);
   border-bottom: 1.5px solid var(--border-color);
 }
+
+
+/* ============================================================================
+   OUR FUTURE v28 — STAYCATION & MULTI-HARI HOTEL TICKET STYLES
+   ============================================================================ */
+
+.stay-calc-panel {
+  border-radius: 1.35rem;
+  padding: 12px;
+  background: var(--sticky-bg);
+  border: 1.5px dashed var(--border-color);
+  box-shadow: 0 8px 18px -12px var(--shadow-accent);
+}
+
+.stay-ticket-box {
+  position: relative;
+  border-radius: 1.25rem;
+  padding: 11px 12px;
+  background: var(--banner-grad);
+  border: 1.5px solid var(--border-color);
+  box-shadow: 0 8px 20px -14px var(--shadow-accent);
+}
+
+.stay-rail-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+}
+
+.stay-rail-mid {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.stay-rail-line {
+  width: 14px;
+  height: 1.5px;
+  border-top: 1.5px dashed var(--accent-soft);
+}
