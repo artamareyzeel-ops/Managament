@@ -73,6 +73,210 @@ let tempOutfitPhotoFile = null;
 let tempOutfitExistingPhotoPath = '';
 let tempOutfitPhotoRemoved = false;
 
+
+// ================= STAYCATION & MULTI-HARI ENGINE (v28 — STANDAR HOTEL PER MALAM) =================
+
+function parsePlaceStays() {
+  try {
+    const obj = JSON.parse(window.state.settings.PlaceStays || '{}');
+    return obj && typeof obj === 'object' ? obj : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function addDaysToIsoDate(dateStr, addDays = 1) {
+  const clean = cleanDate(dateStr);
+  if (!clean) return '';
+  const d = new Date(clean + 'T00:00:00');
+  if (isNaN(d.getTime())) return '';
+  d.setDate(d.getDate() + Number(addDays || 0));
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function calcStayNights(checkInStr, checkOutStr) {
+  const ci = cleanDate(checkInStr);
+  const co = cleanDate(checkOutStr);
+  if (!ci || !co) return 1;
+  const d1 = new Date(ci + 'T00:00:00');
+  const d2 = new Date(co + 'T00:00:00');
+  if (isNaN(d1.getTime()) || isNaN(d2.getTime())) return 1;
+  const diff = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+  return Math.max(1, diff);
+}
+
+function formatStayDateRangeShort(checkInStr, checkOutStr) {
+  const ci = cleanDate(checkInStr);
+  const co = cleanDate(checkOutStr);
+  if (!ci) return '';
+  if (!co || co === ci) return formatPrettyDate(ci);
+  const p1 = ci.split('-');
+  const p2 = co.split('-');
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  if (p1.length === 3 && p2.length === 3) {
+    const m1 = months[Number(p1[1]) - 1] || p1[1];
+    const m2 = months[Number(p2[1]) - 1] || p2[1];
+    if (p1[0] === p2[0] && p1[1] === p2[1]) {
+      return `${Number(p1[2])} – ${Number(p2[2])} ${m1} ${p1[0]}`;
+    }
+    if (p1[0] === p2[0]) {
+      return `${Number(p1[2])} ${m1} – ${Number(p2[2])} ${m2} ${p1[0]}`;
+    }
+  }
+  return `${formatPrettyDate(ci)} – ${formatPrettyDate(co)}`;
+}
+
+function getPlaceStayData(placeId) {
+  if (!placeId) return null;
+  const all = parsePlaceStays();
+  const entry = all[placeId];
+  if (!entry || typeof entry !== 'object' || !entry.enabled) return null;
+  const checkIn = cleanDate(entry.checkIn);
+  const checkOut = cleanDate(entry.checkOut) || (checkIn ? addDaysToIsoDate(checkIn, 1) : '');
+  const nights = calcStayNights(checkIn, checkOut);
+  const pricePerNight = Math.max(0, Number(entry.pricePerNight) || 0);
+  const extraCost = Math.max(0, Number(entry.extraCost) || 0);
+  const computedTotal = pricePerNight * nights + extraCost;
+  const totalCost = computedTotal > 0 ? computedTotal : Math.max(0, Number(entry.totalCost) || 0);
+  return {
+    enabled: true,
+    checkIn,
+    checkOut,
+    nights,
+    pricePerNight,
+    extraCost,
+    totalCost,
+    checkInTime: String(entry.checkInTime || '14:00').trim() || '14:00',
+    checkOutTime: String(entry.checkOutTime || '12:00').trim() || '12:00',
+    roomType: String(entry.roomType || '').trim(),
+    bookingUrl: String(entry.bookingUrl || '').trim()
+  };
+}
+
+function getStayWeeklySavingHint(checkInStr, totalCost) {
+  const cost = Math.max(0, Number(totalCost) || 0);
+  if (!checkInStr || cost <= 0) return '';
+  const dLeft = typeof daysUntil === 'function' ? daysUntil(checkInStr) : null;
+  if (dLeft === null || dLeft <= 2) return '';
+  const weeks = Math.max(1, Math.ceil(dLeft / 7));
+  const perWeekBoth = Math.ceil(cost / weeks);
+  const perWeekEach = Math.ceil(perWeekBoth / 2);
+  if (weeks === 1) {
+    return `💡 Check-in ${dLeft} hari lagi • Siapkan ${formatRp(cost)} (~${formatRp(Math.ceil(cost / 2))}/org)`;
+  }
+  return `💡 Sisihkan ~${formatRp(perWeekBoth)}/mgg berdua (~${formatRp(perWeekEach)}/org) untuk ${weeks} mgg sebelum Check-in`;
+}
+
+function syncPlaceStayFormVisibility() {
+  const toggle = document.getElementById('placeStayToggle');
+  const stayWrap = document.getElementById('placeStayFieldsWrap');
+  const singleRow = document.getElementById('placeSingleDateCostRow');
+  const isStay = Boolean(toggle?.checked);
+
+  if (stayWrap) stayWrap.classList.toggle('hidden', !isStay);
+  if (singleRow) singleRow.classList.toggle('hidden', isStay);
+
+  if (isStay) {
+    const ciEl = document.getElementById('placeCheckIn');
+    const coEl = document.getElementById('placeCheckOut');
+    const singleDate = cleanDate(document.getElementById('placeTanggal')?.value);
+    if (ciEl && !ciEl.value && singleDate) {
+      ciEl.value = singleDate;
+    }
+    if (ciEl && ciEl.value && coEl && (!coEl.value || coEl.value <= ciEl.value)) {
+      coEl.value = addDaysToIsoDate(ciEl.value, 1);
+    }
+    recalcPlaceStay(false);
+  }
+}
+
+function onPlaceCategoryChange() {
+  const cat = document.getElementById('placeKategori')?.value || '';
+  const toggle = document.getElementById('placeStayToggle');
+  const hint = document.getElementById('placeStayToggleHint');
+  if (cat === 'Staycation') {
+    if (toggle) toggle.checked = true;
+    if (hint) hint.innerText = 'Otomatis aktif untuk kategori Staycation (hitung per malam)';
+  } else {
+    if (hint) hint.innerText = 'Aktifkan untuk catat Check-in, Check-out & harga per malam';
+  }
+  syncPlaceStayFormVisibility();
+}
+
+function onPlaceStayToggleChange() {
+  syncPlaceStayFormVisibility();
+}
+
+function recalcPlaceStay(fromCheckInChange = false) {
+  const ciEl = document.getElementById('placeCheckIn');
+  const coEl = document.getElementById('placeCheckOut');
+  const nightEl = document.getElementById('placePricePerNight');
+  const extraEl = document.getElementById('placeExtraCost');
+  const badgeEl = document.getElementById('placeStayNightsBadge');
+  const sumEl = document.getElementById('placeStayCalcSummary');
+
+  const ci = cleanDate(ciEl?.value);
+  let co = cleanDate(coEl?.value);
+
+  if (ci && (!co || co <= ci)) {
+    co = addDaysToIsoDate(ci, 1);
+    if (coEl && (fromCheckInChange || coEl.value)) {
+      coEl.value = co;
+    }
+  }
+  if (ci && coEl) {
+    coEl.min = addDaysToIsoDate(ci, 1);
+  }
+
+  const nights = (ci && co) ? calcStayNights(ci, co) : 1;
+  const pricePerNight = parseCurrency(nightEl?.value);
+  const extraCost = parseCurrency(extraEl?.value);
+  const roomSubtotal = pricePerNight * nights;
+  const total = roomSubtotal + extraCost;
+  const splitEach = Math.ceil(total / 2);
+
+  if (badgeEl) badgeEl.innerText = `🌙 ${nights} Malam`;
+
+  // Keep hidden single date & cost inputs synced for savePlace()
+  const singleDateEl = document.getElementById('placeTanggal');
+  const singleCostEl = document.getElementById('placeBiaya');
+  if (singleDateEl && ci) singleDateEl.value = ci;
+  if (singleCostEl && total > 0) singleCostEl.value = total.toLocaleString('id-ID');
+
+  if (!sumEl) return;
+  const statusVal = document.getElementById('placeStatus')?.value || 'wishlist';
+  const rangeTxt = (ci && co) ? formatStayDateRangeShort(ci, co) : 'Pilih tanggal Check-in & Check-out';
+  const saveHint = statusVal === 'wishlist' ? getStayWeeklySavingHint(ci, total) : '';
+
+  if (total <= 0) {
+    sumEl.innerHTML = `
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-muted font-semibold">📅 ${escapeHtml(rangeTxt)}</span>
+        <span class="text-[10px] font-extrabold text-accent">${nights} Malam</span>
+      </div>
+      <p class="text-[9.5px] text-muted">Masukkan harga per malam untuk melihat total &amp; patungan 50:50 ✨</p>`;
+    return;
+  }
+
+  const breakdownParts = [];
+  if (pricePerNight > 0) breakdownParts.push(`${formatRp(pricePerNight)} × ${nights} mlm`);
+  if (extraCost > 0) breakdownParts.push(`Ekstra ${formatRp(extraCost)}`);
+
+  sumEl.innerHTML = `
+    <div class="flex items-center justify-between gap-2">
+      <span class="text-strong font-bold">💰 Total (${nights} Malam)</span>
+      <span class="text-sm font-extrabold text-accent">${formatRp(total)}</span>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-1 text-[9.5px] text-muted">
+      <span>${escapeHtml(breakdownParts.join(' + '))}</span>
+      <span class="font-bold text-strong">🤝 ~${formatRp(splitEach)} / org</span>
+    </div>
+    ${saveHint ? `<p class="text-[9.5px] font-semibold text-accent pt-0.5">${escapeHtml(saveHint)}</p>` : ''}`;
+}
+
 function parsePlaceOutfits() {
   try {
     const obj = JSON.parse(window.state.settings.PlaceOutfits || '{}');
@@ -946,7 +1150,10 @@ function renderPlaces() {
       const catIcon = PLACE_CATEGORY_ICONS[nextWishlist.kategori] || '📍';
       const nextOutfit = getPlaceOutfitData(nextWishlist.id);
       const nextPal = nextOutfit ? getDresscodePaletteMeta(nextOutfit.palette) : null;
-      const dateBit = nextWishlist.tanggal_kunjungan ? ` • 📅 ${formatPrettyDate(nextWishlist.tanggal_kunjungan)}` : '';
+      const nextStay = getPlaceStayData(nextWishlist.id);
+      const dateBit = nextStay && nextStay.checkIn
+        ? ` • 🏨 ${formatStayDateRangeShort(nextStay.checkIn, nextStay.checkOut)} (${nextStay.nights} Mlm)`
+        : (nextWishlist.tanggal_kunjungan ? ` • 📅 ${formatPrettyDate(nextWishlist.tanggal_kunjungan)}` : '');
       const outfitBit = (nextPal && nextPal.id !== 'none') ? ` • 👗 ${nextPal.label}` : '';
       homePlaceEl.innerHTML = `
         <div onclick="switchTab('places')" class="travel-ticket px-4 py-3.5 rounded-3xl flex items-center gap-3.5 cursor-pointer active:scale-[0.98] transition shadow-sm">
@@ -1054,13 +1261,76 @@ function renderPlaces() {
         `}
 
         <div class="p-4 space-y-3">
-          <div class="flex flex-wrap items-center gap-1.5">
-            ${p.estimasi_biaya ? `<span class="text-[10px] font-bold theme-soft text-strong px-2.5 py-1 rounded-full">💰 ${formatRp(p.estimasi_biaya)}</span>` : ''}
-            ${p.tanggal_kunjungan ? `<span class="text-[10px] font-semibold theme-soft text-muted px-2.5 py-1 rounded-full">📅 ${formatPrettyDate(p.tanggal_kunjungan)}</span>` : ''}
-            ${isVisited && p.rating ? `<span class="text-[11px] font-bold bg-amber-400/15 text-amber-500 px-2.5 py-0.5 rounded-full">${renderStars(p.rating)}</span>` : ''}
-            ${hasPin ? `<span class="text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 px-2 py-0.5 rounded-full">📌 Di Peta</span>` : ''}
-            ${p.oleh ? `<span class="text-[10px] text-muted px-1.5 py-0.5">oleh ${escapeHtml(p.oleh)}</span>` : ''}
-          </div>
+          ${(() => {
+            const stay = getPlaceStayData(p.id);
+            const effectiveTotal = stay && stay.totalCost > 0 ? stay.totalCost : Number(p.estimasi_biaya || 0);
+            const badgesHtml = `
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${effectiveTotal ? `<span class="text-[10px] font-bold theme-soft text-strong px-2.5 py-1 rounded-full">💰 ${formatRp(effectiveTotal)}</span>` : ''}
+                ${stay && stay.checkIn
+                  ? `<span class="text-[10px] font-bold theme-badge px-2.5 py-1 rounded-full">🏨 ${escapeHtml(formatStayDateRangeShort(stay.checkIn, stay.checkOut))} • ${stay.nights} Malam</span>`
+                  : (p.tanggal_kunjungan ? `<span class="text-[10px] font-semibold theme-soft text-muted px-2.5 py-1 rounded-full">📅 ${formatPrettyDate(p.tanggal_kunjungan)}</span>` : '')
+                }
+                ${isVisited && p.rating ? `<span class="text-[11px] font-bold bg-amber-400/15 text-amber-500 px-2.5 py-0.5 rounded-full">${renderStars(p.rating)}</span>` : ''}
+                ${hasPin ? `<span class="text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 px-2 py-0.5 rounded-full">📌 Di Peta</span>` : ''}
+                ${p.oleh ? `<span class="text-[10px] text-muted px-1.5 py-0.5">oleh ${escapeHtml(p.oleh)}</span>` : ''}
+              </div>`;
+
+            if (!stay) return badgesHtml;
+
+            const splitEach = effectiveTotal > 0 ? Math.ceil(effectiveTotal / 2) : 0;
+            const weeklyHint = !isVisited ? getStayWeeklySavingHint(stay.checkIn, effectiveTotal) : '';
+            const hasBooking = stay.bookingUrl && /^https?:\/\//i.test(stay.bookingUrl);
+            const priceLine = stay.pricePerNight > 0
+              ? `${formatRp(stay.pricePerNight)}/mlm × ${stay.nights}${stay.extraCost > 0 ? ' + Ekstra ' + formatRp(stay.extraCost) : ''}`
+              : (stay.extraCost > 0 ? `Ekstra ${formatRp(stay.extraCost)}` : '');
+
+            return badgesHtml + `
+              <div class="stay-ticket-box space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10.5px] font-extrabold text-strong">🏨 Detail Menginap (${stay.nights} Malam)</span>
+                  <span class="text-[9.5px] font-bold theme-card text-muted px-2 py-0.5 rounded-full">🕒 ${escapeHtml(stay.checkInTime)} – ${escapeHtml(stay.checkOutTime)}</span>
+                </div>
+
+                ${stay.checkIn ? `
+                  <div class="stay-rail-row">
+                    <div class="text-left min-w-0">
+                      <p class="text-[8.5px] uppercase tracking-wider text-muted font-bold">Check-in</p>
+                      <p class="text-[11px] font-extrabold text-strong truncate">${escapeHtml(formatPrettyDate(stay.checkIn))}</p>
+                    </div>
+                    <div class="stay-rail-mid">
+                      <span class="stay-rail-line"></span>
+                      <span class="text-[9px] font-extrabold theme-badge px-2 py-0.5 rounded-full shrink-0">🌙 ${stay.nights} Mlm</span>
+                      <span class="stay-rail-line"></span>
+                    </div>
+                    <div class="text-right min-w-0">
+                      <p class="text-[8.5px] uppercase tracking-wider text-muted font-bold">Check-out</p>
+                      <p class="text-[11px] font-extrabold text-strong truncate">${escapeHtml(formatPrettyDate(stay.checkOut))}</p>
+                    </div>
+                  </div>
+                ` : ''}
+
+                ${stay.roomType ? `<p class="text-[10.5px] font-semibold text-strong">🛏️ ${escapeHtml(stay.roomType)}</p>` : ''}
+
+                ${(priceLine || splitEach > 0) ? `
+                  <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] pt-0.5">
+                    ${priceLine ? `<span class="text-muted font-semibold">🧾 ${escapeHtml(priceLine)}</span>` : '<span></span>'}
+                    ${splitEach > 0 ? `<span class="font-extrabold text-accent">🤝 ~${formatRp(splitEach)}/org</span>` : ''}
+                  </div>
+                ` : ''}
+
+                ${weeklyHint ? `<p class="text-[9.5px] font-bold text-accent theme-card px-2.5 py-1.5 rounded-xl">${escapeHtml(weeklyHint)}</p>` : ''}
+
+                ${hasBooking ? `
+                  <div class="pt-0.5">
+                    <a href="${escapeHtml(stay.bookingUrl)}" target="_blank" rel="noopener"
+                      class="inline-flex items-center gap-1 text-[10px] font-bold btn-soft px-2.5 py-1 rounded-xl active:scale-95 transition">
+                      🔗 Buka Link Booking
+                    </a>
+                  </div>
+                ` : ''}
+              </div>`;
+          })()}
 
           ${(() => {
             const outfit = getPlaceOutfitData(p.id);
@@ -1149,6 +1419,7 @@ function quickAddPlaceIdea(nama, kategori) {
   openPlaceModal();
   document.getElementById('placeNama').value = nama;
   document.getElementById('placeKategori').value = kategori;
+  onPlaceCategoryChange();
   setTimeout(() => document.getElementById('placeLokasi')?.focus(), 120);
 }
 
@@ -1373,17 +1644,52 @@ function openPlaceModal(editId = '', forceVisited = false) {
     }
     const acc = document.getElementById('placeOutfitAccordion');
     if (acc) acc.open = hasPlaceOutfitContent(existingOutfit);
+
+    const existingStay = getPlaceStayData(p.id);
+    const stayToggleEl = document.getElementById('placeStayToggle');
+    if (existingStay) {
+      if (stayToggleEl) stayToggleEl.checked = true;
+      const ciEl = document.getElementById('placeCheckIn');
+      const coEl = document.getElementById('placeCheckOut');
+      const ppnEl = document.getElementById('placePricePerNight');
+      const extEl = document.getElementById('placeExtraCost');
+      const citEl = document.getElementById('placeCheckInTime');
+      const cotEl = document.getElementById('placeCheckOutTime');
+      const rmEl = document.getElementById('placeRoomType');
+      const bkEl = document.getElementById('placeBookingUrl');
+      if (ciEl) ciEl.value = existingStay.checkIn || cleanDate(p.tanggal_kunjungan) || '';
+      if (coEl) coEl.value = existingStay.checkOut || '';
+      if (ppnEl) ppnEl.value = existingStay.pricePerNight ? existingStay.pricePerNight.toLocaleString('id-ID') : '';
+      if (extEl) extEl.value = existingStay.extraCost ? existingStay.extraCost.toLocaleString('id-ID') : '';
+      if (citEl) citEl.value = existingStay.checkInTime || '14:00';
+      if (cotEl) cotEl.value = existingStay.checkOutTime || '12:00';
+      if (rmEl) rmEl.value = existingStay.roomType || '';
+      if (bkEl) bkEl.value = existingStay.bookingUrl || '';
+    } else if (p.kategori === 'Staycation') {
+      if (stayToggleEl) stayToggleEl.checked = true;
+      const ciEl = document.getElementById('placeCheckIn');
+      if (ciEl && p.tanggal_kunjungan) ciEl.value = cleanDate(p.tanggal_kunjungan);
+    } else {
+      if (stayToggleEl) stayToggleEl.checked = false;
+    }
   } else {
     document.getElementById('placeModalTitle').innerText = 'Tambah Destinasi Jalan-Jalan 🗺️';
     document.getElementById('placeStatus').value = 'wishlist';
     const acc = document.getElementById('placeOutfitAccordion');
     if (acc) acc.open = false;
+    const stayToggleEl = document.getElementById('placeStayToggle');
+    if (stayToggleEl) stayToggleEl.checked = false;
+    const citEl = document.getElementById('placeCheckInTime');
+    const cotEl = document.getElementById('placeCheckOutTime');
+    if (citEl) citEl.value = '14:00';
+    if (cotEl) cotEl.value = '12:00';
   }
 
   updatePickerCoordBadge();
   togglePlaceRatingVisibility();
   renderPlaceRatingButtons();
   renderPlaceModalOutfitControls();
+  syncPlaceStayFormVisibility();
 
   const m = document.getElementById('placeModal');
   m.classList.remove('hidden');
@@ -1401,6 +1707,7 @@ function closePlaceModal() {
 function togglePlaceRatingVisibility() {
   const status = document.getElementById('placeStatus').value;
   document.getElementById('placeRatingGroup').classList.toggle('hidden', status !== 'visited');
+  if (document.getElementById('placeStayToggle')?.checked) recalcPlaceStay(false);
 }
 
 function setPlaceRating(r) {
@@ -1462,14 +1769,46 @@ async function savePlace(e) {
     }
 
     const status = document.getElementById('placeStatus').value;
+    const isStayEnabled = Boolean(document.getElementById('placeStayToggle')?.checked);
+    let stayEntryToSave = null;
+    let effectiveDate = document.getElementById('placeTanggal').value || null;
+    let effectiveBiaya = parseCurrency(document.getElementById('placeBiaya').value);
+
+    if (isStayEnabled) {
+      const ci = cleanDate(document.getElementById('placeCheckIn')?.value) || cleanDate(effectiveDate);
+      let co = cleanDate(document.getElementById('placeCheckOut')?.value);
+      if (ci && (!co || co <= ci)) co = addDaysToIsoDate(ci, 1);
+      const nights = (ci && co) ? calcStayNights(ci, co) : 1;
+      const pricePerNight = parseCurrency(document.getElementById('placePricePerNight')?.value);
+      const extraCost = parseCurrency(document.getElementById('placeExtraCost')?.value);
+      const calcTotal = pricePerNight * nights + extraCost;
+      const finalTotal = calcTotal > 0 ? calcTotal : effectiveBiaya;
+
+      effectiveDate = ci || null;
+      effectiveBiaya = finalTotal;
+      stayEntryToSave = {
+        enabled: true,
+        checkIn: ci,
+        checkOut: co,
+        nights,
+        pricePerNight,
+        extraCost,
+        totalCost: finalTotal,
+        checkInTime: (document.getElementById('placeCheckInTime')?.value || '14:00').trim(),
+        checkOutTime: (document.getElementById('placeCheckOutTime')?.value || '12:00').trim(),
+        roomType: (document.getElementById('placeRoomType')?.value || '').trim(),
+        bookingUrl: (document.getElementById('placeBookingUrl')?.value || '').trim()
+      };
+    }
+
     const basePayload = {
       nama,
       lokasi,
       maps_url,
       kategori: document.getElementById('placeKategori').value,
       status,
-      tanggal_kunjungan: document.getElementById('placeTanggal').value || null,
-      estimasi_biaya: parseCurrency(document.getElementById('placeBiaya').value),
+      tanggal_kunjungan: effectiveDate,
+      estimasi_biaya: effectiveBiaya,
       rating: status === 'visited' ? tempPlaceRating : 0,
       catatan: document.getElementById('placeCatatan').value.trim(),
       foto_url: fotoPath,
@@ -1521,6 +1860,16 @@ async function savePlace(e) {
           return map;
         }, {});
       }
+
+      const prevHadStay = Boolean(getPlaceStayData(savedPlaceId));
+      if (stayEntryToSave || prevHadStay) {
+        await safeMutateJsonSetting('PlaceStays', (latest) => {
+          const map = (latest && typeof latest === 'object' && !Array.isArray(latest)) ? { ...latest } : {};
+          if (stayEntryToSave) map[savedPlaceId] = stayEntryToSave;
+          else delete map[savedPlaceId];
+          return map;
+        }, {});
+      }
     }
 
     selectedMapPlaceId = null;
@@ -1556,6 +1905,14 @@ async function deletePlace(id) {
     if (oldOutfit?.photoPath) await deleteMedia(oldOutfit.photoPath);
     if (oldOutfit) {
       await safeMutateJsonSetting('PlaceOutfits', (latest) => {
+        const map = (latest && typeof latest === 'object' && !Array.isArray(latest)) ? { ...latest } : {};
+        delete map[id];
+        return map;
+      }, {});
+    }
+    const oldStay = getPlaceStayData(id);
+    if (oldStay) {
+      await safeMutateJsonSetting('PlaceStays', (latest) => {
         const map = (latest && typeof latest === 'object' && !Array.isArray(latest)) ? { ...latest } : {};
         delete map[id];
         return map;
@@ -1701,8 +2058,13 @@ async function openPlaceDateCardPreview(placeId) {
   const s = window.state.settings || {};
   const p1 = s.Partner1 || 'Aku';
   const p2 = s.Partner2 || 'Kamu';
-  const dateTxt = place.tanggal_kunjungan ? ` (${formatPrettyDate(place.tanggal_kunjungan)})` : '';
-  const caption = `🎫 Undangan Kencan Kita: ${place.nama}${dateTxt} — ${p1} & ${p2} 💖`;
+  const stay = getPlaceStayData(place.id);
+  const dateTxt = stay && stay.checkIn
+    ? ` (${formatStayDateRangeShort(stay.checkIn, stay.checkOut)} • ${stay.nights} Malam)`
+    : (place.tanggal_kunjungan ? ` (${formatPrettyDate(place.tanggal_kunjungan)})` : '');
+  const caption = stay
+    ? `🏨 Undangan Staycation Kita: ${place.nama}${dateTxt} — ${p1} & ${p2} 💖`
+    : `🎫 Undangan Kencan Kita: ${place.nama}${dateTxt} — ${p1} & ${p2} 💖`;
 
   await openShareCardPreviewModal({
     title: '💌 Kartu Undangan & Outfit WA',
@@ -1721,9 +2083,10 @@ async function drawPlaceDateShareCard(canvas, pal, place) {
   const p2 = s.Partner2 || 'Kamu';
   const appTitle = s.AppTitle || 'Our Future';
 
+  const stay = getPlaceStayData(place.id);
   const outfit = getPlaceOutfitData(place.id) || { palette: 'none', outfit1: '', outfit2: '', items: [], photoPath: '' };
   const palMeta = getDresscodePaletteMeta(outfit.palette);
-  const catIcon = PLACE_CATEGORY_ICONS[place.kategori] || '📍';
+  const catIcon = stay ? '🏨' : (PLACE_CATEGORY_ICONS[place.kategori] || '📍');
   const isVisited = place.status === 'visited';
 
   const placeImgSrc = getCachedMediaUrl(place.foto_url);
@@ -1768,7 +2131,7 @@ async function drawPlaceDateShareCard(canvas, pal, place) {
     ctx.textAlign = 'center';
     ctx.fillStyle = pal.accent;
     ctx.font = '800 18px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText(isVisited ? '🛂  JURNAL JALAN-JALAN KITA  ✨' : '🎫  UNDANGAN KENCAN & OUTFIT KITA  ✨', W / 2, 145);
+    ctx.fillText(stay ? (isVisited ? '🏨  JURNAL STAYCATION KITA  ✨' : '🏨  TIKET STAYCATION & OUTFIT KITA  ✨') : (isVisited ? '🛂  JURNAL JALAN-JALAN KITA  ✨' : '🎫  UNDANGAN KENCAN & OUTFIT KITA  ✨'), W / 2, 145);
 
     ctx.fillStyle = pal.text;
     ctx.font = '700 48px "Playfair Display", Georgia, serif';
@@ -1811,11 +2174,44 @@ async function drawPlaceDateShareCard(canvas, pal, place) {
       ctx.textAlign = 'center';
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '700 42px "Caveat", cursive';
-      ctx.fillText('Ayo bikin momen manis baru berdua! ✨', W / 2, cY + 140);
+      ctx.fillText(stay ? `Waktunya healing & staycation ${stay.nights} malam berdua! ✨` : 'Ayo bikin momen manis baru berdua! ✨', W / 2, cY + 132);
+      if (stay && (stay.roomType || stay.pricePerNight > 0)) {
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
+        const subStayLine = [
+          stay.roomType ? `🛏️ ${stay.roomType}` : '',
+          stay.pricePerNight > 0 ? `${formatCompactRp(stay.pricePerNight)}/mlm × ${stay.nights}` : '',
+          `🕒 ${stay.checkInTime}–${stay.checkOutTime}`
+        ].filter(Boolean).join('  •  ');
+        ctx.fillText(subStayLine.slice(0, 54), W / 2, cY + 180);
+      }
     }
 
-    const dateLabel = place.tanggal_kunjungan ? `📅 ${formatPrettyDate(place.tanggal_kunjungan)}` : '📅 Jadwal Fleksibel';
-    const budgetLabel = place.estimasi_biaya ? `💰 Est. ${formatRp(place.estimasi_biaya)}` : (isVisited && place.rating ? `⭐ ${'★'.repeat(place.rating)}` : '💖 Couple Date');
+    if (stay && coverObj?.img) {
+      const topStayTxt = [
+        stay.roomType ? `🛏️ ${stay.roomType}` : `🏨 ${stay.nights} Malam`,
+        stay.pricePerNight > 0 ? `${formatCompactRp(stay.pricePerNight)}/mlm` : '',
+        `🕒 ${stay.checkInTime}–${stay.checkOutTime}`
+      ].filter(Boolean).join(' • ').slice(0, 46);
+      ctx.save();
+      ctx.font = '700 18px "Plus Jakarta Sans", sans-serif';
+      const tw = Math.min(cW - 180, ctx.measureText(topStayTxt).width + 36);
+      ctx.fillStyle = 'rgba(20, 14, 28, 0.72)';
+      drawBoutiqueRoundedRect(ctx, cX + 20, cY + 20, tw, 38, 19);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'left';
+      ctx.fillText(topStayTxt, cX + 38, cY + 45);
+      ctx.restore();
+    }
+
+    const effCost = stay && stay.totalCost > 0 ? stay.totalCost : Number(place.estimasi_biaya || 0);
+    const dateLabel = stay && stay.checkIn
+      ? `🏨 ${formatStayDateRangeShort(stay.checkIn, stay.checkOut)} (${stay.nights} Mlm)`
+      : (place.tanggal_kunjungan ? `📅 ${formatPrettyDate(place.tanggal_kunjungan)}` : '📅 Jadwal Fleksibel');
+    const budgetLabel = effCost
+      ? (stay ? `💰 ${formatRp(effCost)} (~${formatCompactRp(Math.ceil(effCost / 2))}/org)` : `💰 Est. ${formatRp(effCost)}`)
+      : (isVisited && place.rating ? `⭐ ${'★'.repeat(place.rating)}` : '💖 Couple Date');
 
     ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
     drawBoutiqueRoundedRect(ctx, cX + 22, cY + cH - 64, cW - 44, 46, 23);

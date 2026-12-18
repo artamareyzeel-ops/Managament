@@ -2623,7 +2623,7 @@ function exportFullBackupJSON() {
     delete s.EmailSecretToken;
     const backup = {
       app: 'Our Future',
-      version: 'v27',
+      version: 'v28',
       exportedAt: new Date().toISOString(),
       couple: `${s.Partner1 || 'Aku'} & ${s.Partner2 || 'Kamu'}`,
       data: {

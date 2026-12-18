@@ -618,8 +618,27 @@ function buildCalendarDayMap(year, month) {
     if (d && d.startsWith(ymPrefix)) ensure(d).targets.push(t);
   });
 
-  // 4. Places
+  // 4. Places (v28: Mendukung rentang penuh Check-in sampai Check-out untuk Staycation / Multi-Hari!)
   (window.state.places || []).forEach(p => {
+    const stay = typeof getPlaceStayData === 'function' ? getPlaceStayData(p.id) : null;
+    if (stay && stay.checkIn && stay.checkOut && stay.checkOut > stay.checkIn) {
+      const startD = new Date(stay.checkIn + 'T00:00:00');
+      const endD = new Date(stay.checkOut + 'T00:00:00');
+      if (!isNaN(startD.getTime()) && !isNaN(endD.getTime())) {
+        const spanDays = Math.min(31, Math.max(1, Math.round((endD - startD) / (1000 * 60 * 60 * 24))));
+        for (let step = 0; step <= spanDays; step++) {
+          const cur = new Date(startD.getFullYear(), startD.getMonth(), startD.getDate() + step);
+          const curStr = `${cur.getFullYear()}-${pad2(cur.getMonth() + 1)}-${pad2(cur.getDate())}`;
+          if (curStr.startsWith(ymPrefix)) {
+            const stayRole = step === 0
+              ? `🏨 Check-in (${stay.nights} Malam)`
+              : (step === spanDays ? '🧳 Check-out' : `🛏️ Menginap Hari ke-${step + 1}`);
+            ensure(curStr).places.push({ ...p, _stayDayRole: stayRole, _stayInfo: stay });
+          }
+        }
+        return;
+      }
+    }
     const d = cleanDate(p.tanggal_kunjungan);
     if (d && d.startsWith(ymPrefix)) ensure(d).places.push(p);
   });
@@ -795,18 +814,34 @@ function renderCalendarModal() {
       ? `<span class="dresscode-dots ml-1">${palMeta.colors.map(c => `<span class="dresscode-dot" style="background:${c};width:10px;height:10px;"></span>`).join('')}</span>`
       : '';
 
+    const stayInfo = p._stayInfo || (typeof getPlaceStayData === 'function' ? getPlaceStayData(p.id) : null);
+    const stayTag = p._stayDayRole || (stayInfo ? `🏨 Staycation (${stayInfo.nights} Malam)` : '');
+    const stayRangeLbl = (stayInfo && typeof formatStayDateRangeShort === 'function')
+      ? formatStayDateRangeShort(stayInfo.checkIn, stayInfo.checkOut)
+      : '';
+    const stayTotalLbl = stayInfo && stayInfo.totalCost > 0
+      ? `💰 ${formatRp(stayInfo.totalCost)} (~${formatRp(Math.ceil(stayInfo.totalCost / 2))}/org)`
+      : '';
+
     itemsHtml.push(`
       <div onclick="closeCalendarModal(); switchTab('places'); focusPlaceOnMap('${escapeHtml(p.id)}', true);" class="theme-soft p-2.5 rounded-2xl space-y-1.5 cursor-pointer active:scale-[0.98] transition">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
-            <span class="text-lg">🗺️</span>
+            <span class="text-lg">${stayInfo ? '🏨' : '🗺️'}</span>
             <div class="min-w-0">
               <p class="text-xs font-bold text-strong truncate">${escapeHtml(p.nama)}</p>
-              <p class="text-[10px] text-muted">${p.status === 'visited' ? '✓ Sudah Dikunjungi' : '✨ Rencana Jalan-Jalan'}${p.lokasi ? ' • ' + escapeHtml(p.lokasi) : ''}</p>
+              <p class="text-[10px] text-muted">${stayTag ? escapeHtml(stayTag) : (p.status === 'visited' ? '✓ Sudah Dikunjungi' : '✨ Rencana Jalan-Jalan')}${p.lokasi ? ' • ' + escapeHtml(p.lokasi) : ''}</p>
             </div>
           </div>
           <span class="text-[10px] font-bold text-accent shrink-0">Peta →</span>
         </div>
+        ${stayInfo ? `
+          <div class="theme-card px-2.5 py-1.5 rounded-xl space-y-0.5 text-[10px]">
+            <p class="font-bold text-accent truncate">📅 ${escapeHtml(stayRangeLbl)} • 🕒 ${escapeHtml(stayInfo.checkInTime)}–${escapeHtml(stayInfo.checkOutTime)}</p>
+            ${stayInfo.roomType ? `<p class="text-strong truncate">🛏️ ${escapeHtml(stayInfo.roomType)}</p>` : ''}
+            ${stayTotalLbl ? `<p class="text-muted truncate">${escapeHtml(stayTotalLbl)}</p>` : ''}
+          </div>
+        ` : ''}
         ${hasOutfitDetails ? `
           <div class="theme-card px-2.5 py-1.5 rounded-xl space-y-1 text-[10px]">
             ${palMeta && palMeta.id !== 'none' ? `<div class="flex items-center gap-1 font-bold text-accent"><span>👗 Dresscode: ${palMeta.icon} ${escapeHtml(palMeta.label)}</span>${dotsHtml}</div>` : ''}
