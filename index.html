@@ -20,8 +20,8 @@
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <link rel="stylesheet" href="./css/themes.css?v=27.0">
-  <link rel="stylesheet" href="./css/animations.css?v=27.0">
+  <link rel="stylesheet" href="./css/themes.css?v=28.0">
+  <link rel="stylesheet" href="./css/animations.css?v=28.0">
 </head>
 <body class="min-h-screen flex justify-center">
 
@@ -994,7 +994,7 @@
         <input type="text" id="placeNama" required placeholder="Nama Tempat (Misal: Kopi Nako / Pantai Pandawa)" class="theme-input w-full p-2.5 rounded-xl text-sm">
 
         <div class="grid grid-cols-2 gap-2">
-          <select id="placeKategori" class="theme-input p-2.5 rounded-xl text-xs font-semibold">
+          <select id="placeKategori" onchange="onPlaceCategoryChange()" class="theme-input p-2.5 rounded-xl text-xs font-semibold">
             <option value="Kafe & Kuliner">☕ Kafe & Kuliner</option>
             <option value="Wisata Alam">🌿 Wisata Alam</option>
             <option value="Staycation">🏨 Staycation</option>
@@ -1023,7 +1023,17 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
+        <!-- v28: Saklar Menginap / Multi-Hari (Otomatis Aktif untuk Staycation!) -->
+        <label class="theme-soft px-3 py-2 rounded-2xl flex items-center justify-between gap-2 cursor-pointer border border-theme">
+          <div class="min-w-0">
+            <p class="text-[11px] font-bold text-strong leading-tight">🏨 Menginap / Multi-Hari (Hitung per Malam)</p>
+            <p id="placeStayToggleHint" class="text-[9.5px] text-muted truncate">Aktifkan untuk catat Check-in, Check-out &amp; harga per malam</p>
+          </div>
+          <input type="checkbox" id="placeStayToggle" onchange="onPlaceStayToggleChange()" class="w-4 h-4 accent-pink-600 shrink-0 cursor-pointer">
+        </label>
+
+        <!-- Single-Day Date & Cost Row (when Stay Mode is OFF) -->
+        <div id="placeSingleDateCostRow" class="grid grid-cols-2 gap-2">
           <div>
             <label class="text-[10px] text-muted font-semibold block mb-1">Estimasi Biaya</label>
             <input type="text" inputmode="numeric" id="placeBiaya" oninput="formatCurrencyInput(this)" placeholder="Rp 0" class="theme-input w-full p-2.5 rounded-xl text-xs font-bold">
@@ -1031,6 +1041,62 @@
           <div>
             <label class="text-[10px] text-muted font-semibold block mb-1">Tanggal Rencana/Pergi</label>
             <input type="date" id="placeTanggal" class="theme-input w-full p-2.5 rounded-xl text-xs">
+          </div>
+        </div>
+
+        <!-- v28: Hotel Staycation & Multi-Hari Calculator Panel -->
+        <div id="placeStayFieldsWrap" class="hidden stay-calc-panel space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold text-strong">🏨 Jadwal &amp; Hitungan Hotel</span>
+            <span id="placeStayNightsBadge" class="text-[10px] font-extrabold theme-badge px-2.5 py-0.5 rounded-full">🌙 1 Malam</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] text-muted font-semibold block mb-1">Check-in (Dari)</label>
+              <input type="date" id="placeCheckIn" onchange="recalcPlaceStay(true)" class="theme-input w-full p-2 rounded-xl text-xs font-semibold">
+            </div>
+            <div>
+              <label class="text-[10px] text-muted font-semibold block mb-1">Check-out (Sampai)</label>
+              <input type="date" id="placeCheckOut" onchange="recalcPlaceStay(false)" class="theme-input w-full p-2 rounded-xl text-xs font-semibold">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] text-muted font-semibold block mb-1">Harga / Malam (Rp)</label>
+              <input type="text" inputmode="numeric" id="placePricePerNight" oninput="formatCurrencyInput(this); recalcPlaceStay(false)" placeholder="Misal: 600.000" class="theme-input w-full p-2 rounded-xl text-xs font-bold">
+            </div>
+            <div>
+              <label class="text-[10px] text-muted font-semibold block mb-1">Biaya Ekstra (Opsional)</label>
+              <input type="text" inputmode="numeric" id="placeExtraCost" oninput="formatCurrencyInput(this); recalcPlaceStay(false)" placeholder="Makan/Tol/Pajak" class="theme-input w-full p-2 rounded-xl text-xs font-bold">
+            </div>
+          </div>
+
+          <!-- Live Hotel Total, Split 50:50 & Weekly Saving Box -->
+          <div id="placeStayCalcSummary" class="theme-card p-2.5 rounded-2xl space-y-1 text-[10.5px]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-muted font-semibold">Total Estimasi Menginap</span>
+              <span class="text-xs font-extrabold text-accent">Rp 0</span>
+            </div>
+            <p class="text-[9.5px] text-muted">Isi tanggal &amp; harga per malam untuk hitung otomatis ✨</p>
+          </div>
+
+          <!-- Info Praktis Hari-H (Jam Check-in/Out, Tipe Kamar, Link Booking) -->
+          <div class="pt-1.5 border-t border-dashed border-theme space-y-2">
+            <p class="text-[10px] font-bold text-muted">🔑 Info Praktis Hari-H (Opsional)</p>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[9.5px] text-muted font-semibold block mb-0.5">Jam Check-in</label>
+                <input type="time" id="placeCheckInTime" value="14:00" class="theme-input w-full p-1.5 rounded-xl text-xs font-semibold">
+              </div>
+              <div>
+                <label class="text-[9.5px] text-muted font-semibold block mb-0.5">Jam Check-out</label>
+                <input type="time" id="placeCheckOutTime" value="12:00" class="theme-input w-full p-1.5 rounded-xl text-xs font-semibold">
+              </div>
+            </div>
+            <input type="text" id="placeRoomType" maxlength="80" placeholder="Tipe Kamar / Fasilitas (Misal: Deluxe Pool View • Free Breakfast)" class="theme-input w-full p-2 rounded-xl text-xs">
+            <input type="url" id="placeBookingUrl" placeholder="Link Booking Traveloka / Tiket / Airbnb (opsional)" class="theme-input w-full p-2 rounded-xl text-xs">
           </div>
         </div>
 
@@ -1355,7 +1421,7 @@
             <button type="button" id="settingsBackBtn" onclick="handleSettingsTopBack()" class="w-9 h-9 rounded-full theme-soft text-base font-bold text-strong flex items-center justify-center active:scale-90 transition shrink-0" title="Kembali">←</button>
             <h3 id="settingsHeaderTitle" class="font-bold text-base text-strong truncate">Pengaturan</h3>
           </div>
-          <span id="settingsHeaderVerPill" class="text-[10px] font-bold theme-badge px-2.5 py-1 rounded-full shrink-0">Our Future v27</span>
+          <span id="settingsHeaderVerPill" class="text-[10px] font-bold theme-badge px-2.5 py-1 rounded-full shrink-0">Our Future v28</span>
         </div>
 
         <!-- Scrollable Full-Screen Body -->
@@ -1480,7 +1546,7 @@
               </button>
             </div>
 
-            <p class="text-center text-[10px] text-muted pt-1">Our Future v27 • Ruang Privat Berdua ♥</p>
+            <p class="text-center text-[10px] text-muted pt-1">Our Future v28 • Ruang Privat Berdua ♥</p>
           </div>
 
           <!-- ========== SUBPAGE 1: PROFIL & HARI SPESIAL ========== -->
@@ -2483,13 +2549,13 @@
   </div>
 
   <!-- App Modules -->
-  <script src="./js/config.js?v=27.0"></script>
-  <script src="./js/chibi-studio.js?v=27.0"></script>
-  <script src="./js/welcome-cinematic.js?v=27.0"></script>
-  <script src="./js/finance.js?v=27.0"></script>
-  <script src="./js/places.js?v=27.0"></script>
-  <script src="./js/memories.js?v=27.0"></script>
-  <script src="./js/extras.js?v=27.0"></script>
-  <script src="./js/app.js?v=27.0"></script>
+  <script src="./js/config.js?v=28.0"></script>
+  <script src="./js/chibi-studio.js?v=28.0"></script>
+  <script src="./js/welcome-cinematic.js?v=28.0"></script>
+  <script src="./js/finance.js?v=28.0"></script>
+  <script src="./js/places.js?v=28.0"></script>
+  <script src="./js/memories.js?v=28.0"></script>
+  <script src="./js/extras.js?v=28.0"></script>
+  <script src="./js/app.js?v=28.0"></script>
 </body>
 </html>
