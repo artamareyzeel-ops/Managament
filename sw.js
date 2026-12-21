@@ -1,8 +1,8 @@
 // ============================================================================
-// OUR FUTURE v28 — SERVICE WORKER (WEB PUSH, APP ICON BADGE & STATIC CHIBI CACHE)
+// OUR FUTURE v29 — SERVICE WORKER (WEB PUSH, APP ICON BADGE & STATIC CHIBI CACHE)
 // ============================================================================
 
-const STATIC_CACHE = 'our-future-static-v28';
+const STATIC_CACHE = 'our-future-static-v29';
 const STATIC_ASSETS = [
   './manifest.json',
   './assets/chibi/chibi-0.png',

@@ -20,8 +20,9 @@
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <link rel="stylesheet" href="./css/themes.css?v=28.0">
-  <link rel="stylesheet" href="./css/animations.css?v=28.0">
+  <link rel="stylesheet" href="./css/themes.css?v=29.0">
+  <link rel="stylesheet" href="./css/animations.css?v=29.0">
+  <link rel="stylesheet" href="./css/v29-celebration.css?v=29.0">
 </head>
 <body class="min-h-screen flex justify-center">
 
@@ -108,8 +109,12 @@
         <div id="pinThemeCorner" class="pin-theme-corner hidden"></div>
       </div>
 
+      <!-- v29: Floating Celebration Corner Icons on Lockscreen -->
+      <div id="pinCelebrationDecos" class="pin-celeb-decos hidden" aria-hidden="true"></div>
+
       <!-- Top: Live Clock, Date & Anniversary Pill -->
       <div class="relative z-10 text-center space-y-1 pt-2">
+        <div id="pinCelebrationPill" class="pin-celeb-pill hidden"></div>
         <div id="pinClockTime" class="pin-clock-time font-serif-romantic text-5xl font-bold text-strong tracking-tight leading-none">12:00</div>
         <p id="pinClockDate" class="pin-clock-date text-xs font-medium text-muted tracking-wide">Minggu, 13 Desember</p>
         <div class="pt-1.5">
@@ -211,7 +216,10 @@
       <div class="flex items-center gap-2.5 min-w-0">
         <div id="headerAvatar" onclick="toggleSettingsModal(true)" class="w-10 h-10 rounded-full p-0.5 cursor-pointer active:scale-95 transition overflow-hidden shrink-0" style="background: var(--hero-grad);"></div>
         <div class="min-w-0">
-          <p id="headerPartners" class="text-[10px] uppercase tracking-[0.18em] text-muted font-bold truncate">Aku & Kamu</p>
+          <div class="flex items-center gap-1.5 min-w-0">
+            <p id="headerPartners" class="text-[10px] uppercase tracking-[0.18em] text-muted font-bold truncate">Aku & Kamu</p>
+            <span id="headerCelebrationBadge" class="header-celeb-pill hidden"></span>
+          </div>
           <h1 id="headerTitle" class="font-serif-romantic text-xl text-strong leading-tight truncate">Our Future <span class="text-accent animate-heartbeat">♥</span></h1>
         </div>
       </div>
@@ -233,6 +241,9 @@
 
       <!-- ==================== TAB 1: BERANDA (CLEAN SANCTUARY & SOROTAN KITA v14) ==================== -->
       <section id="tab-home" class="tab-content active space-y-4 pt-1">
+        <!-- v29: Mode Takeover Perayaan Otomatis 24 Jam (Mensiversary & Anniversary) -->
+        <div id="homeCelebrationStage" class="hidden"></div>
+        <div id="homeNormalContent" class="space-y-4">
 
         <!-- 1. Couple Sanctuary: Hero Banner + Unified Love Note & Living Chibi -->
         <div class="space-y-3">
@@ -428,6 +439,7 @@
           <div id="homeSpot_memories" class="home-spot-panel hidden">
             <div id="homeLatestMemory"></div>
           </div>
+        </div>
         </div>
       </section>
 
@@ -1421,7 +1433,7 @@
             <button type="button" id="settingsBackBtn" onclick="handleSettingsTopBack()" class="w-9 h-9 rounded-full theme-soft text-base font-bold text-strong flex items-center justify-center active:scale-90 transition shrink-0" title="Kembali">←</button>
             <h3 id="settingsHeaderTitle" class="font-bold text-base text-strong truncate">Pengaturan</h3>
           </div>
-          <span id="settingsHeaderVerPill" class="text-[10px] font-bold theme-badge px-2.5 py-1 rounded-full shrink-0">Our Future v28</span>
+          <span id="settingsHeaderVerPill" class="text-[10px] font-bold theme-badge px-2.5 py-1 rounded-full shrink-0">Our Future v29</span>
         </div>
 
         <!-- Scrollable Full-Screen Body -->
@@ -1546,7 +1558,7 @@
               </button>
             </div>
 
-            <p class="text-center text-[10px] text-muted pt-1">Our Future v28 • Ruang Privat Berdua ♥</p>
+            <p class="text-center text-[10px] text-muted pt-1">Our Future v29 • Ruang Privat Berdua ♥</p>
           </div>
 
           <!-- ========== SUBPAGE 1: PROFIL & HARI SPESIAL ========== -->
@@ -1885,6 +1897,8 @@
 
           <!-- ========== SUBPAGE 4: NOTIFIKASI PUSH & EMAIL (UTAMA BERSIH + TEKNIS DILIPAT) ========== -->
           <div id="settingsView_email" class="settings-subpage hidden space-y-3">
+            <!-- v29: Pengingat Otomatis Hari Besar & Jadwal (H-1 & Hari-H) -->
+            <div id="reminderSettingsHost"></div>
 
             <!-- v21: Nada Khas di Dalam Aplikasi (Web Audio 0 KB) -->
             <div class="theme-soft p-3.5 rounded-2xl space-y-2.5">
@@ -2541,6 +2555,21 @@
       </div>
     </div>
 
+    <!-- ================= MODAL UCAPAN SPESIAL MENSIVERSARY / ANNIVERSARY (v29) ================= -->
+    <div id="celebWishModal" onclick="if(event.target===this) closeCelebrationWishModal()" class="fixed inset-0 z-[84] bg-black/60 backdrop-blur-sm hidden items-center justify-center p-5">
+      <form onsubmit="saveCelebrationWish(event)" class="modal-box theme-card-solid w-full max-w-xs rounded-[2rem] p-5 shadow-2xl space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 id="celebWishModalTitle" class="font-serif-romantic text-base font-bold text-strong">💌 Ucapan Spesial</h3>
+          <button type="button" onclick="closeCelebrationWishModal()" class="w-7 h-7 rounded-full theme-soft text-muted text-xs font-bold flex items-center justify-center">✕</button>
+        </div>
+        <textarea id="celebWishInput" rows="4" maxlength="180" placeholder="Tulis pesan manis & doa terbaik untuk hari spesial kita..." class="theme-input w-full p-3 rounded-2xl text-xs leading-relaxed"></textarea>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeCelebrationWishModal()" class="btn-soft flex-1 py-2.5 rounded-xl text-xs font-bold">Batal</button>
+          <button type="submit" class="btn-primary flex-1 py-2.5 rounded-xl text-xs font-bold">💌 Simpan ✨</button>
+        </div>
+      </form>
+    </div>
+
     <!-- ================= TOAST NOTIFICATION ================= -->
     <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 -translate-y-2 z-[95] px-4 py-2.5 rounded-full text-white text-xs font-semibold shadow-xl opacity-0 pointer-events-none transition-all duration-300" style="background: var(--accent-deep);">
       Tersimpan!
@@ -2549,13 +2578,14 @@
   </div>
 
   <!-- App Modules -->
-  <script src="./js/config.js?v=28.0"></script>
-  <script src="./js/chibi-studio.js?v=28.0"></script>
-  <script src="./js/welcome-cinematic.js?v=28.0"></script>
-  <script src="./js/finance.js?v=28.0"></script>
-  <script src="./js/places.js?v=28.0"></script>
-  <script src="./js/memories.js?v=28.0"></script>
-  <script src="./js/extras.js?v=28.0"></script>
-  <script src="./js/app.js?v=28.0"></script>
+  <script src="./js/config.js?v=29.0"></script>
+  <script src="./js/chibi-studio.js?v=29.0"></script>
+  <script src="./js/welcome-cinematic.js?v=29.0"></script>
+  <script src="./js/finance.js?v=29.0"></script>
+  <script src="./js/places.js?v=29.0"></script>
+  <script src="./js/memories.js?v=29.0"></script>
+  <script src="./js/extras.js?v=29.0"></script>
+  <script src="./js/celebration-reminders.js?v=29.0"></script>
+  <script src="./js/app.js?v=29.0"></script>
 </body>
 </html>
