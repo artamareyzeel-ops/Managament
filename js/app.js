@@ -1074,6 +1074,7 @@ function showPinScreen() {
 
   applyPinWallpaper();
   renderPinScreenThemeAtmosphere(getActiveThemeId());
+  if (typeof renderCelebrationTakeover === 'function') renderCelebrationTakeover();
 
   clearInterval(pinClockInterval);
   pinClockInterval = setInterval(updatePinClock, 15000);
@@ -1807,6 +1808,9 @@ async function loadAllData(silent = false) {
       if (typeof maybePlayLaunchWelcome === 'function') maybePlayLaunchWelcome();
     }
 
+    if (typeof checkAndDispatchDueRemindersInApp === 'function') {
+      setTimeout(() => checkAndDispatchDueRemindersInApp(), 1500);
+    }
     if (!silent) showToast('Tersinkronisasi dengan ruang kita 💖');
   } catch (err) {
     console.error(err);
@@ -2189,6 +2193,7 @@ function renderTabByName(tab) {
 function renderSmart(scope = 'all') {
   const activeTab = window.state.currentTab || 'home';
   try { applyBrandingAndHero(); } catch (e) { console.error('Hero render error:', e); }
+  try { if (typeof renderCelebrationTakeover === 'function') renderCelebrationTakeover(); } catch (e) { console.error('Celebration render error:', e); }
 
   if (scope === 'all' || scope === 'settings') {
     ['finance', 'wishlist', 'places', 'memories'].forEach(t => dirtyTabs.add(t));
@@ -2203,6 +2208,7 @@ function renderSmart(scope = 'all') {
     if (!document.getElementById('settingsModal')?.classList.contains('hidden')) {
       renderSettingsHomeSummary();
       if (typeof refreshPushSettingsUI === 'function') refreshPushSettingsUI();
+      if (typeof renderReminderSettingsPanel === 'function') renderReminderSettingsPanel();
     }
     return;
   }
@@ -2623,7 +2629,7 @@ function exportFullBackupJSON() {
     delete s.EmailSecretToken;
     const backup = {
       app: 'Our Future',
-      version: 'v28',
+      version: 'v29',
       exportedAt: new Date().toISOString(),
       couple: `${s.Partner1 || 'Aku'} & ${s.Partner2 || 'Kamu'}`,
       data: {
@@ -2684,8 +2690,9 @@ function openSettingsPage(pageId = 'home') {
     renderSettingsLockBgPreview();
     renderSettingsChibiGrid();
   }
-  if (pageId === 'email' && typeof refreshPushSettingsUI === 'function') {
-    refreshPushSettingsUI();
+  if (pageId === 'email') {
+    if (typeof refreshPushSettingsUI === 'function') refreshPushSettingsUI();
+    if (typeof renderReminderSettingsPanel === 'function') renderReminderSettingsPanel();
   }
 
   document.getElementById('settingsScrollBody')?.scrollTo({ top: 0, behavior: 'auto' });
