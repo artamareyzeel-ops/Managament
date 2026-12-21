@@ -1,5 +1,5 @@
 // ============================================================================
-// OUR FUTURE v29 — MODE PERAYAAN (MENSIVERSARY & ANNIVERSARY) + PENGINGAT H-1/H
+// OUR FUTURE v30 — MODE PERAYAAN (MENSIVERSARY & ANNIVERSARY) + PENGINGAT H-1/H
 // 1:1 Exact Spec dengan Pratinjau (0 Byte Storage Supabase & 100% Hijab Senyum Bersih)
 // ============================================================================
 
@@ -628,12 +628,47 @@ function parseReminderSentLog() {
   }
 }
 
+function classifyPlaceEmailTheme(kategori, isStay) {
+  if (isStay || kategori === 'Staycation') {
+    return { template: 'staycation', chibiFile: 'duo-sunflower.webp', badgeIcon: '🏨', label: 'Staycation' };
+  }
+  if (kategori === 'Kafe & Kuliner') {
+    return { template: 'cafe', chibiFile: 'duo-coffee.webp', badgeIcon: '☕', label: 'Kafe & Kuliner' };
+  }
+  if (kategori === 'Wisata Alam') {
+    return { template: 'nature', chibiFile: 'duo-rainbow.webp', badgeIcon: '🌿', label: 'Wisata Alam' };
+  }
+  return { template: 'city', chibiFile: 'duo-cheer.webp', badgeIcon: '🎡', label: kategori || 'Hiburan & Kota' };
+}
+
+function buildPlaceMapsLinkForEmail(p) {
+  const raw = String(p?.maps_url || '').trim();
+  if (/^https?:\/\//i.test(raw)) return raw;
+  if (p?.lat !== undefined && p?.lng !== undefined && p.lat !== null && p.lng !== null && !isNaN(Number(p.lat))) {
+    return `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
+  }
+  const q = `${p?.nama || ''} ${p?.lokasi || ''}`.trim();
+  return q ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}` : '';
+}
+
+function calcTotalDaysBetweenYmd(startYmd, endYmd) {
+  const s = cleanDate(startYmd);
+  const e = cleanDate(endYmd);
+  if (!s || !e) return 0;
+  const d1 = new Date(s + 'T00:00:00');
+  const d2 = new Date(e + 'T00:00:00');
+  if (isNaN(d1.getTime()) || isNaN(d2.getTime())) return 0;
+  return Math.max(1, Math.round((d2 - d1) / 86400000));
+}
+
 function collectUpcomingReminderAgenda(daysAhead = 30) {
   const s = window.state?.settings || {};
   const cfg = parseReminderConfig();
   const today = getLocalTodayYMD();
   const p1 = s.Partner1 || 'Aku';
   const p2 = s.Partner2 || 'Kamu';
+  const coupleNames = `${p1} & ${p2}`;
+  const appTitle = s.AppTitle || 'Our Future';
   const items = [];
 
   const pushItem = (ev) => {
@@ -642,71 +677,193 @@ function collectUpcomingReminderAgenda(daysAhead = 30) {
     items.push({ ...ev, daysLeft: dLeft });
   };
 
+  // A. Hari Besar (Anniversary Tahunan, Mensiversary Bulanan, Countdown) — Lengkap Tahun & Bulan!
   if (cfg.specialDays) {
+    const annivRaw = cleanDate(s.Anniversary);
+    const sincePretty = annivRaw ? formatPrettyDate(annivRaw) : '';
     for (let offset = 0; offset <= daysAhead; offset++) {
       const checkDate = addDaysYMD(today, offset);
       const hit = detectCelebrationForDate(checkDate);
       if (hit) {
         const isAnniv = hit.kind === 'anniv';
+        const remMonths = hit.months % 12;
+        const totalDays = calcTotalDaysBetweenYmd(annivRaw, checkDate);
+        const totalDaysStr = totalDays ? totalDays.toLocaleString('id-ID') : '';
+        const ord = isAnniv ? ordinalEn(hit.years) : ordinalEn(hit.months);
+        const ymTxt = hit.years > 0 ? `${hit.years} Tahun ${remMonths} Bulan` : `${hit.months} Bulan`;
+
         pushItem({
           key: `${hit.kind}_${checkDate}`,
           category: 'specialDays',
+          template: isAnniv ? 'anniv' : 'mensiv',
+          chibiFile: isAnniv ? 'duo-halal.webp' : 'duo-happy.webp',
           icon: isAnniv ? '👑' : '🎀',
-          title: isAnniv ? `Anniversary ke-${hit.years} Tahun` : `Mensiversary ke-${hit.months}`,
+          title: isAnniv ? `Anniversary ke-${hit.years} Tahun` : `Mensiversary ke-${hit.months} (${ymTxt})`,
           date: checkDate,
-          sub: 'Push + Email ke berdua',
+          sub: `${ymTxt} bersama • Push + Email berdua`,
           detail: isAnniv
-            ? `Happy ${ordinalEn(hit.years)} Anniversary, ${p1} & ${p2}! Buka app untuk tiup lilin & baca ucapan spesial 👑💍`
-            : `Happy ${ordinalEn(hit.months)} Mensiversary, ${p1} & ${p2}! Buka app untuk tiup lilin & tulis ucapan bulan ini 🎂💕`,
-          notifyOffsets: isAnniv ? [7, 1, 0] : [0]
+            ? `Mode Royal Gold Gala sudah aktif di aplikasi — yuk tiup 3 lilin emas & tulis ucapan spesial tahun ini!`
+            : `Beranda & Lockscreen berubah ke tema Rose Champagne — yuk tiup lilin & isi Kartu Ucapan 2 Sisi!`,
+          notifyOffsets: isAnniv ? [7, 1, 0] : [0],
+          buildEmailSpec: (dLeft) => {
+            const hl = isAnniv
+              ? (dLeft === 0 ? `Happy ${ord} Anniversary!` : `H-${dLeft} Menuju ${ord} Anniversary!`)
+              : `Happy ${ord} Mensiversary!`;
+            return {
+              template: isAnniv ? 'anniv' : 'mensiv',
+              chibiFile: isAnniv ? 'duo-halal.webp' : 'duo-happy.webp',
+              headline: hl,
+              badge: isAnniv ? `👑 ${hit.years} Tahun 0 Bulan Bersama` : `💕 ${ymTxt} Bersama • ${hit.months} Bulan`,
+              subject: `[${appTitle}] ${isAnniv ? '👑' : '🎀'} ${hl} (${ymTxt} Bersama)`,
+              message: isAnniv
+                ? (dLeft === 0
+                  ? `Terima kasih sudah melangkah ${hit.years} tahun penuh syukur bersama, ${coupleNames}!`
+                  : `${dLeft === 1 ? 'Besok' : dLeft + ' hari lagi'} kita genap ${hit.years} tahun (${hit.months} bulan) bersama!`)
+                : `Selamat bulan ke-${hit.months} bersama, ${coupleNames}! Makin lengket & bahagia terus!`,
+              detail: isAnniv
+                ? (dLeft === 0
+                  ? 'Mode Royal Gold Gala sudah aktif di aplikasi — yuk tiup 3 lilin emas & tulis ucapan spesial tahun ini!'
+                  : `Siapkan kejutan & ucapan terbaik untuk merayakan ${hit.years} tahun perjalanan kita!`)
+                : 'Beranda & Lockscreen berubah ke tema Rose Champagne — yuk tiup lilin & isi Kartu Ucapan 2 Sisi!',
+              meta: {
+                ordinal: ord,
+                years: hit.years,
+                remMonths,
+                totalMonths: hit.months,
+                totalDaysStr,
+                sinceDate: sincePretty,
+                chibiFile: isAnniv ? 'duo-halal.webp' : 'duo-happy.webp'
+              }
+            };
+          }
         });
       }
     }
+
     if (cleanDate(s.CountdownDate)) {
+      const cdDate = cleanDate(s.CountdownDate);
+      const cdTitle = s.CountdownTitle || 'Hari Spesial Kita';
       pushItem({
-        key: `countdown_${cleanDate(s.CountdownDate)}`,
+        key: `countdown_${cdDate}`,
         category: 'specialDays',
+        template: 'countdown',
+        chibiFile: 'duo-halal.webp',
         icon: '⏳',
-        title: s.CountdownTitle || 'Hari Spesial Kita',
-        date: cleanDate(s.CountdownDate),
+        title: cdTitle,
+        date: cdDate,
         sub: 'Countdown Hari-H',
-        detail: `Persiapan menuju ${s.CountdownTitle || 'Hari Spesial Kita'} semakin dekat! ✨`,
-        notifyOffsets: [7, 1, 0]
+        detail: `Bismillah, semoga seluruh persiapan menuju ${cdTitle} lancar & penuh berkah untuk ${coupleNames}!`,
+        notifyOffsets: [7, 1, 0],
+        buildEmailSpec: (dLeft) => {
+          const pref = dLeft === 0 ? 'Hari Ini' : (dLeft === 1 ? 'Besok' : `H-${dLeft}`);
+          return {
+            template: 'countdown',
+            chibiFile: 'duo-halal.webp',
+            headline: cdTitle,
+            badge: `⏳ Hitung Mundur • ${pref}`,
+            subject: `[${appTitle}] ⏳ ${pref}: ${cdTitle}`,
+            message: `${pref} menuju ${cdTitle}!`,
+            detail: `Bismillah, semoga seluruh persiapan menuju ${cdTitle} lancar & penuh berkah untuk ${coupleNames}!`,
+            meta: {
+              daysLeft: dLeft,
+              dateLabel: formatPrettyDate(cdDate),
+              chibiFile: 'duo-halal.webp'
+            }
+          };
+        }
       });
     }
   }
 
+  // B. Jalan-Jalan & Staycation per Kategori (Staycation / Kafe / Wisata Alam / Hiburan & Kota)
   if (cfg.placesStay) {
     let staysMap = {};
     try { staysMap = JSON.parse(s.PlaceStays || '{}'); } catch (_) {}
+    const monShort = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
+
     (window.state?.places || []).forEach(p => {
       if (p.status === 'visited') return;
       const d = cleanDate(p.tanggal_kunjungan);
       if (!d) return;
       const stay = staysMap[p.id];
+      const isStay = Boolean(stay?.enabled || p.kategori === 'Staycation');
+      const cls = classifyPlaceEmailTheme(p.kategori || '', isStay);
       const outfit = typeof getPlaceOutfitData === 'function' ? getPlaceOutfitData(p.id) : null;
       const palMeta = outfit && typeof getDresscodePaletteMeta === 'function' ? getDresscodePaletteMeta(outfit.palette) : null;
+      const outfitNotes = [outfit?.outfit1, outfit?.outfit2].filter(Boolean).join(' • ');
+      const dresscode = [palMeta && palMeta.id !== 'none' ? palMeta.label : '', outfitNotes].filter(Boolean).join(' • ');
+      const itemsStr = Array.isArray(outfit?.items) && outfit.items.length ? outfit.items.join(', ') : '';
+      const effCost = Number(stay?.totalCost || p.estimasi_biaya || 0);
+      const totalCostStr = effCost > 0 ? formatRp(effCost) : '';
+      const splitCostStr = effCost > 0 && typeof formatCompactRp === 'function' ? formatCompactRp(Math.ceil(effCost / 2)) : '';
 
       const bits = [];
-      if (stay?.nights) bits.push(`${stay.nights} Mlm`);
-      if (stay?.checkInTime) bits.push(`Check-in ${stay.checkInTime}`);
+      if (isStay && stay?.nights) bits.push(`${stay.nights} Mlm`);
+      if (isStay && stay?.checkInTime) bits.push(`Check-in ${stay.checkInTime}`);
       if (stay?.roomType) bits.push(stay.roomType);
-      if (palMeta && palMeta.id !== 'none') bits.push(`Dresscode ${palMeta.label}`);
-      if (outfit?.items?.length) bits.push(`Bawa: ${outfit.items.join(', ')}`);
+      if (dresscode) bits.push(`Dresscode ${dresscode}`);
+      if (itemsStr) bits.push(`Bawa: ${itemsStr}`);
+
+      const dParts = d.split('-');
+      const stampDay = dParts.length === 3 ? `${Number(dParts[2])} ${monShort[Number(dParts[1]) - 1] || ''}` : '';
+      const stampYear = dParts.length === 3 ? dParts[0] : '';
 
       pushItem({
         key: `place_${p.id}_${d}`,
         category: 'placesStay',
-        icon: stay?.enabled ? '🏨' : '🗺️',
-        title: stay?.enabled ? `Staycation ${p.nama} (${stay.nights || 1} Mlm)` : `Jadwal Jalan: ${p.nama}`,
+        template: cls.template,
+        chibiFile: cls.chibiFile,
+        icon: cls.badgeIcon,
+        title: isStay ? `Staycation ${p.nama} (${stay?.nights || 1} Mlm)` : `${p.nama}`,
         date: d,
-        sub: bits.slice(0, 2).join(' • ') || (p.lokasi || p.kategori || 'Rencana Kencan'),
+        sub: bits.slice(0, 2).join(' • ') || (p.lokasi || cls.label),
         detail: bits.join(' • ') || `Lokasi: ${p.lokasi || 'Cek rute di tab Jalan-Jalan!'}`,
-        notifyOffsets: [1, 0]
+        notifyOffsets: [1, 0],
+        buildEmailSpec: (dLeft) => {
+          const pref = dLeft === 0 ? 'Hari Ini' : 'Besok';
+          const badgeTag = dLeft === 0 ? 'Hari-H' : 'H-1';
+          const hlMap = {
+            staycation: dLeft === 0 ? 'Hari Ini Check-in Staycation!' : 'Besok Check-in Staycation!',
+            cafe: dLeft === 0 ? 'Hari Ini Jadwal Ngopi Kita!' : 'Besok Jadwal Ngopi & Kuliner!',
+            nature: dLeft === 0 ? 'Waktunya Healing ke Alam!' : 'Besok Petualangan Alam Kita!',
+            city: dLeft === 0 ? 'Hari Ini Jalan-Jalan Seru!' : 'Besok Tiket Jalan-Jalan Kita!'
+          };
+          return {
+            template: cls.template,
+            chibiFile: cls.chibiFile,
+            headline: hlMap[cls.template] || `${pref}: ${p.nama}`,
+            badge: `${cls.badgeIcon} Pengingat ${badgeTag} • ${cls.label}`,
+            subject: `[${appTitle}] ${cls.badgeIcon} ${pref}: ${p.nama}`,
+            message: p.nama,
+            detail: bits.join(' • ') || (p.lokasi || 'Siap bikin momen manis berdua!'),
+            meta: {
+              placeName: p.nama,
+              lokasi: p.lokasi || cls.label,
+              dateLabel: formatPrettyDate(d),
+              checkIn: formatPrettyDate(stay?.checkIn || d),
+              checkOut: stay?.checkOut ? formatPrettyDate(stay.checkOut) : '',
+              nights: stay?.nights || 1,
+              checkInTime: stay?.checkInTime || '14:00',
+              checkOutTime: stay?.checkOutTime || '12:00',
+              roomType: stay?.roomType || '',
+              totalCostStr,
+              splitCostStr,
+              dresscode,
+              itemsStr,
+              catatan: String(p.catatan || '').slice(0, 120),
+              mapsUrl: buildPlaceMapsLinkForEmail(p),
+              bookingUrl: String(stay?.bookingUrl || '').trim(),
+              stampDay,
+              stampYear,
+              chibiFile: cls.chibiFile
+            }
+          };
+        }
       });
     });
   }
 
+  // C. Kalender Kustom, Kapsul Waktu & Deadline Target
   if (cfg.otherSched) {
     (typeof parseCalendarEvents === 'function' ? parseCalendarEvents() : []).forEach(ev => {
       const d = cleanDate(ev.date);
@@ -714,14 +871,35 @@ function collectUpcomingReminderAgenda(daysAhead = 30) {
       pushItem({
         key: `cal_${ev.id}_${d}`,
         category: 'otherSched',
+        template: 'calendar',
+        chibiFile: 'duo-sakura.webp',
         icon: ev.icon || '📅',
         title: `Jadwal: ${ev.title}`,
         date: d,
         sub: 'Kalender Momen Kita',
-        detail: `Pengingat jadwal kencan "${ev.title}" pada ${formatPrettyDate(d)}.`,
-        notifyOffsets: [1, 0]
+        detail: `Pengingat jadwal spesial "${ev.title}" pada ${formatPrettyDate(d)}.`,
+        notifyOffsets: [1, 0],
+        buildEmailSpec: (dLeft) => {
+          const pref = dLeft === 0 ? 'Hari Ini' : 'Besok';
+          return {
+            template: 'calendar',
+            chibiFile: 'duo-sakura.webp',
+            headline: `${pref} Jadwal Kalender Kita!`,
+            badge: `${ev.icon || '📅'} Pengingat ${dLeft === 0 ? 'Hari-H' : 'H-1'} • Kalender Momen`,
+            subject: `[${appTitle}] ${ev.icon || '📅'} ${pref}: ${ev.title}`,
+            message: ev.title,
+            detail: `Pengingat jadwal spesial "${ev.title}" pada ${formatPrettyDate(d)}.`,
+            meta: {
+              placeName: ev.title,
+              lokasi: 'Kalender Momen Kita',
+              dateLabel: formatPrettyDate(d),
+              chibiFile: 'duo-sakura.webp'
+            }
+          };
+        }
       });
     });
+
     (typeof parseTimeCapsules === 'function' ? parseTimeCapsules() : []).forEach(c => {
       if (c.opened) return;
       const d = cleanDate(c.openDate);
@@ -729,26 +907,67 @@ function collectUpcomingReminderAgenda(daysAhead = 30) {
       pushItem({
         key: `cap_${c.id}_${d}`,
         category: 'otherSched',
+        template: 'capsule',
+        chibiFile: 'duo-miss.webp',
         icon: '💌',
         title: `Kapsul Waktu: ${c.title}`,
         date: d,
         sub: 'Siap dibuka segelnya',
-        detail: `Amplop rahasia "${c.title}" dari ${c.author || 'Kita'} siap dibuka hari ini!`,
-        notifyOffsets: [0]
+        detail: `Amplop rahasia "${c.title}" dari ${c.author || coupleNames} sudah boleh dibuka segelnya hari ini (${formatPrettyDate(d)})!`,
+        notifyOffsets: [0],
+        buildEmailSpec: () => ({
+          template: 'capsule',
+          chibiFile: 'duo-miss.webp',
+          headline: c.title,
+          badge: '💌 Kapsul Waktu • Segel Terbuka!',
+          subject: `[${appTitle}] 💌 Kapsul Waktu Siap Dibuka: ${c.title}`,
+          message: c.title,
+          detail: `Amplop rahasia "${c.title}" dari ${c.author || coupleNames} sudah boleh dibuka segelnya hari ini (${formatPrettyDate(d)})!`,
+          meta: {
+            capsuleTitle: c.title,
+            dateLabel: formatPrettyDate(d),
+            chibiFile: 'duo-miss.webp'
+          }
+        })
       });
     });
+
     (window.state?.targets || []).forEach(t => {
       const d = cleanDate(t.deadline);
-      if (!d || Number(t.terkumpul) >= Number(t.target_nominal)) return;
+      const col = Number(t.terkumpul || 0);
+      const nom = Math.max(1, Number(t.target_nominal || 0));
+      if (!d || col >= nom) return;
+      const pct = Math.min(100, Math.round((col / nom) * 100));
       pushItem({
         key: `target_${t.id}_${d}`,
         category: 'otherSched',
+        template: 'target',
+        chibiFile: 'duo-cheer.webp',
         icon: t.ikon || '🎯',
         title: `Deadline Target: ${t.nama}`,
         date: d,
-        sub: `Terkumpul ${formatRp(t.terkumpul)} / ${formatRp(t.target_nominal)}`,
-        detail: `Pengingat deadline celengan impian "${t.nama}".`,
-        notifyOffsets: [1, 0]
+        sub: `Terkumpul ${formatRp(col)} / ${formatRp(nom)} (${pct}%)`,
+        detail: `Terkumpul ${formatRp(col)} dari ${formatRp(nom)} (${pct}%) — yuk cek progres celengan impian kita!`,
+        notifyOffsets: [1, 0],
+        buildEmailSpec: (dLeft) => {
+          const pref = dLeft === 0 ? 'Hari Ini' : 'Besok';
+          return {
+            template: 'target',
+            chibiFile: 'duo-cheer.webp',
+            headline: t.nama,
+            badge: `🎯 PENGINGAT ${dLeft === 0 ? 'HARI-H' : 'H-1'} • DEADLINE CELENGAN IMPIAN`,
+            subject: `[${appTitle}] 🎯 ${pref} Deadline Target: ${t.nama} (${pct}%)`,
+            message: `${t.nama} (${pct}%)`,
+            detail: `Terkumpul ${formatRp(col)} dari ${formatRp(nom)} — yuk cek progres tabungan kita!`,
+            meta: {
+              targetName: t.nama,
+              progressPct: pct,
+              collectedStr: formatRp(col),
+              targetStr: formatRp(nom),
+              chibiFile: 'duo-cheer.webp'
+            }
+          };
+        }
       });
     });
   }
@@ -756,8 +975,21 @@ function collectUpcomingReminderAgenda(daysAhead = 30) {
   return items.sort((a, b) => a.daysLeft - b.daysLeft);
 }
 
+async function syncSiteBaseUrlForCloudEmail() {
+  try {
+    if (!window.sb || !window.state?.session) return;
+    if (window.location.protocol !== 'https:') return;
+    const curBase = typeof getBaseSiteUrl === 'function' ? getBaseSiteUrl() : '';
+    if (!curBase || !curBase.startsWith('https://')) return;
+    if (String(window.state.settings?.SiteBaseUrl || '').trim() === curBase) return;
+    await upsertSettingsKeys({ SiteBaseUrl: curBase });
+  } catch (_) {}
+}
+
 async function checkAndDispatchDueRemindersInApp() {
   if (!window.sb || !window.state?.session) return;
+  syncSiteBaseUrlForCloudEmail();
+
   const cfg = parseReminderConfig();
   if (!cfg.enabled) return;
 
@@ -778,11 +1010,13 @@ async function checkAndDispatchDueRemindersInApp() {
   const m2 = getPartnerEmail('2');
   const recipients = [...new Set([m1, m2].filter(Boolean))];
   const newLogEntries = {};
+  const baseUrl = typeof getBaseSiteUrl === 'function' ? getBaseSiteUrl() : '';
 
   for (const ev of due.slice(0, 4)) {
     const logKey = `${ev.key}_d${ev.daysLeft}`;
     const prefix = ev.daysLeft === 0 ? 'Hari Ini' : (ev.daysLeft === 1 ? 'Besok' : `H-${ev.daysLeft}`);
     const titleLine = `${ev.icon} ${prefix}: ${ev.title}`;
+    const chibiFile = ev.chibiFile || 'duo-happy.webp';
     newLogEntries[logKey] = new Date().toISOString();
 
     if (s.PushEnabled === 'true') {
@@ -796,7 +1030,8 @@ async function checkAndDispatchDueRemindersInApp() {
               title: `${appTitle} — ${prefix}`,
               body: `${titleLine} • ${ev.detail}`.slice(0, 180),
               badge: 1,
-              url: typeof getBaseSiteUrl === 'function' ? getBaseSiteUrl() : './',
+              url: baseUrl || './',
+              icon: baseUrl ? `${baseUrl}assets/chibi-pro/${chibiFile}` : `./assets/chibi-pro/${chibiFile}`,
               tag: `reminder-${logKey}`
             }
           }).catch(() => {});
@@ -804,9 +1039,12 @@ async function checkAndDispatchDueRemindersInApp() {
       });
     }
 
-    if (s.EmailNotifEnabled === 'true' && typeof sendPartnerEmailNotif === 'function') {
+    if (s.EmailNotifEnabled === 'true' && typeof sendThemedReminderEmail === 'function') {
+      const emailSpec = typeof ev.buildEmailSpec === 'function'
+        ? ev.buildEmailSpec(ev.daysLeft)
+        : { template: ev.template || 'city', chibiFile, headline: titleLine, detail: ev.detail };
       recipients.forEach(toEmail => {
-        sendPartnerEmailNotif('note', `${prefix}: ${ev.title}`, ev.detail, toEmail);
+        sendThemedReminderEmail(emailSpec, toEmail);
       });
     }
   }
@@ -856,7 +1094,7 @@ function renderReminderSettingsPanel() {
           <input type="checkbox" id="remCfg_specialDays" ${cfg.specialDays ? 'checked' : ''} onchange="saveReminderToggleChange()" class="w-4 h-4 accent-pink-600 shrink-0">
         </label>
         <label class="flex items-center justify-between gap-2 cursor-pointer">
-          <span>🏨 Jalan-Jalan &amp; Staycation (Outfit + Check-in)</span>
+          <span>🏨 Jalan-Jalan &amp; Staycation (Desain per Kategori)</span>
           <input type="checkbox" id="remCfg_placesStay" ${cfg.placesStay ? 'checked' : ''} onchange="saveReminderToggleChange()" class="w-4 h-4 accent-pink-600 shrink-0">
         </label>
         <label class="flex items-center justify-between gap-2 cursor-pointer">
@@ -867,6 +1105,23 @@ function renderReminderSettingsPanel() {
           <span>Kirim H-1 (Persiapan) &amp; Hari-H (07:00 WIB)</span>
           <input type="checkbox" id="remCfg_sendHMinus1" ${cfg.sendHMinus1 ? 'checked' : ''} onchange="saveReminderToggleChange()" class="w-4 h-4 accent-pink-600 shrink-0">
         </label>
+      </div>
+
+      <!-- v30: Tes Desain Email Tematik 1-Ketuk -->
+      <div class="theme-card p-2.5 rounded-2xl space-y-1.5">
+        <p class="text-[10px] font-extrabold text-strong">✉️ Tes Desain Email Tematik v30 (1:1)</p>
+        <div class="flex gap-1.5">
+          <select id="remTestTemplateSelect" class="theme-input flex-1 px-2.5 py-1.5 rounded-xl text-[10.5px] font-semibold">
+            <option value="staycation">🏨 Staycation (Hotel Voucher)</option>
+            <option value="cafe">☕ Kafe &amp; Kuliner (Undangan Ngopi)</option>
+            <option value="nature">🌿 Wisata Alam (Postcard)</option>
+            <option value="city">🎡 Hiburan &amp; Kota (Boarding Pass)</option>
+            <option value="anniv">👑 Anniversary (Royal Gold Gala)</option>
+            <option value="mensiv">🎀 Mensiversary (Rose Champagne)</option>
+            <option value="countdown">⏳ Countdown Hari-H</option>
+          </select>
+          <button type="button" onclick="sendTestThemedEmailPreview()" class="btn-primary px-3 py-1.5 rounded-xl text-[10px] font-extrabold shrink-0">Kirim Tes</button>
+        </div>
       </div>
 
       <div class="space-y-1.5">
@@ -903,20 +1158,148 @@ async function saveReminderToggleChange() {
   }
 }
 
+function buildSampleThemedEmail(tplKey) {
+  const s = window.state?.settings || {};
+  const appTitle = s.AppTitle || 'Our Future';
+  const coupleNames = `${s.Partner1 || 'Aku'} & ${s.Partner2 || 'Kamu'}`;
+  const dur = getTogetherDuration(s.Anniversary);
+  const years = dur ? dur.years : 2;
+  const remM = dur ? dur.months : 2;
+  const totalM = Math.max(1, years * 12 + remM);
+  const sincePretty = s.Anniversary ? formatPrettyDate(s.Anniversary) : '21 Okt 2024';
+  const tmrw = addDaysYMD(getLocalTodayYMD(), 1);
+  const co = addDaysYMD(tmrw, 2);
+
+  const samples = {
+    staycation: {
+      template: 'staycation', chibiFile: 'duo-sunflower.webp', forceSend: true,
+      headline: 'Besok Check-in Staycation!',
+      badge: '🏨 Pengingat H-1 • Staycation',
+      subject: `[${appTitle}] 🏨 Besok Check-in: Villa Puncak Kayu Manis`,
+      message: 'Villa Puncak Kayu Manis',
+      detail: '2 Mlm • Check-in 14:00 • Deluxe Pool View',
+      meta: {
+        placeName: 'Villa Puncak Kayu Manis', lokasi: 'Puncak, Bogor', roomType: 'Deluxe Pool View',
+        checkIn: formatPrettyDate(tmrw), checkOut: formatPrettyDate(co), nights: 2,
+        checkInTime: '14:00', checkOutTime: '12:00', totalCostStr: 'Rp 1.200.000', splitCostStr: 'Rp 600rb',
+        dresscode: 'Earth Tone • Jaket & Linen', itemsStr: 'Kamera, Powerbank, Baju Renang',
+        mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Puncak+Bogor', chibiFile: 'duo-sunflower.webp'
+      }
+    },
+    cafe: {
+      template: 'cafe', chibiFile: 'duo-coffee.webp', forceSend: true,
+      headline: 'Jadwal Ngopi & Kuliner Kita!',
+      badge: '☕ Pengingat H-1 • Kafe & Kuliner',
+      subject: `[${appTitle}] ☕ Besok Ngopi: Kopi Nako Kebon Jati`,
+      message: 'Kopi Nako Kebon Jati',
+      detail: 'Coffee date sore santai berdua',
+      meta: {
+        placeName: 'Kopi Nako Kebon Jati', lokasi: 'Bandung Utara', dateLabel: formatPrettyDate(tmrw),
+        catatan: 'Pesan es kopi susu + croissant bareng sore-sore', dresscode: 'Cream & Latte Pastel',
+        totalCostStr: 'Rp 180.000', itemsStr: 'Digicam, Payung Lipat',
+        mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Kopi+Nako', chibiFile: 'duo-coffee.webp'
+      }
+    },
+    nature: {
+      template: 'nature', chibiFile: 'duo-rainbow.webp', forceSend: true,
+      headline: 'Waktunya Healing ke Alam!',
+      badge: '🌿 Pengingat Hari-H • Wisata Alam',
+      subject: `[${appTitle}] 🌿 Waktunya Healing: Hutan Pinus Mangunan`,
+      message: 'Hutan Pinus Mangunan',
+      detail: 'Jangan lupa cek cuaca & baterai kamera!',
+      meta: {
+        placeName: 'Hutan Pinus Mangunan', lokasi: 'Bantul, Yogyakarta', dateLabel: formatPrettyDate(tmrw),
+        dresscode: 'Sage Green & Putih Santai', itemsStr: 'Jaket, Sunscreen, Air Minum, Tripod',
+        totalCostStr: 'Rp 250.000', stampDay: formatPrettyDate(tmrw).split(' ').slice(0, 2).join(' ').toUpperCase(),
+        stampYear: tmrw.slice(0, 4), mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Hutan+Pinus+Mangunan',
+        chibiFile: 'duo-rainbow.webp'
+      }
+    },
+    city: {
+      template: 'city', chibiFile: 'duo-cheer.webp', forceSend: true,
+      headline: 'Tiket Jalan-Jalan Seru Kita!',
+      badge: '🎡 Pengingat H-1 • Hiburan & Kota',
+      subject: `[${appTitle}] 🎡 Besok Jalan-Jalan: Pasar Malam & Bianglala`,
+      message: 'Pasar Malam & Bianglala',
+      detail: 'Siap bikin kenangan manis baru berdua!',
+      meta: {
+        placeName: 'Pasar Malam & Bianglala', lokasi: 'Pusat Kota', dateLabel: formatPrettyDate(tmrw),
+        dresscode: 'Denim & Putih', totalCostStr: 'Rp 300.000', itemsStr: 'Powerbank, Tisu Basah, Uang Tunai Kecil',
+        mapsUrl: 'https://www.google.com/maps', chibiFile: 'duo-cheer.webp'
+      }
+    },
+    anniv: {
+      template: 'anniv', chibiFile: 'duo-halal.webp', forceSend: true,
+      headline: `Happy ${ordinalEn(Math.max(1, years))} Anniversary!`,
+      badge: `👑 ${Math.max(1, years)} Tahun 0 Bulan Bersama`,
+      subject: `[${appTitle}] 👑 Happy ${ordinalEn(Math.max(1, years))} Anniversary!`,
+      message: `Terima kasih sudah melangkah ${Math.max(1, years)} tahun penuh syukur bersama, ${coupleNames}!`,
+      detail: 'Mode Royal Gold Gala sudah aktif di aplikasi — yuk tiup 3 lilin emas & tulis ucapan spesial tahun ini!',
+      meta: {
+        ordinal: ordinalEn(Math.max(1, years)), years: Math.max(1, years), remMonths: 0,
+        totalMonths: Math.max(1, years) * 12, totalDaysStr: (Math.max(1, years) * 365).toLocaleString('id-ID'),
+        sinceDate: sincePretty, chibiFile: 'duo-halal.webp'
+      }
+    },
+    mensiv: {
+      template: 'mensiv', chibiFile: 'duo-happy.webp', forceSend: true,
+      headline: `Happy ${ordinalEn(totalM)} Mensiversary!`,
+      badge: `💕 ${years} Tahun ${remM} Bulan Bersama • ${totalM} Bulan`,
+      subject: `[${appTitle}] 🎀 Happy ${ordinalEn(totalM)} Mensiversary!`,
+      message: `Selamat bulan ke-${totalM} bersama, ${coupleNames}! Makin lengket & bahagia terus!`,
+      detail: 'Beranda & Lockscreen berubah ke tema Rose Champagne — yuk tiup lilin & isi Kartu Ucapan 2 Sisi!',
+      meta: {
+        ordinal: ordinalEn(totalM), years, remMonths: remM, totalMonths: totalM,
+        sinceDate: sincePretty, chibiFile: 'duo-happy.webp'
+      }
+    },
+    countdown: {
+      template: 'countdown', chibiFile: 'duo-halal.webp', forceSend: true,
+      headline: s.CountdownTitle || 'Menuju Hari Halal Kita!',
+      badge: '⏳ Hitung Mundur • H-7',
+      subject: `[${appTitle}] ⏳ H-7: ${s.CountdownTitle || 'Menuju Hari Halal Kita!'}`,
+      message: 'H-7 menuju hari spesial kita!',
+      detail: `Bismillah, semoga seluruh persiapan lancar & penuh berkah untuk ${coupleNames}!`,
+      meta: { daysLeft: 7, dateLabel: formatPrettyDate(s.CountdownDate || addDaysYMD(getLocalTodayYMD(), 7)), chibiFile: 'duo-halal.webp' }
+    }
+  };
+  return samples[tplKey] || samples.staycation;
+}
+
+async function sendTestThemedEmailPreview() {
+  const tpl = document.getElementById('remTestTemplateSelect')?.value || 'staycation';
+  const m1 = getPartnerEmail('1');
+  const m2 = getPartnerEmail('2');
+  const slot = getCurrentActorSlot();
+  const target = (slot === '2' ? (m2 || m1) : (m1 || m2)).trim();
+  if (!target) return showToast('Isi dulu Gmail di Profil & Hari Spesial 📧');
+  if (typeof sendThemedReminderEmail !== 'function') return;
+
+  const spec = buildSampleThemedEmail(tpl);
+  const ok = sendThemedReminderEmail(spec, target);
+  if (ok) {
+    if (typeof playAppSound === 'function') playAppSound('notif');
+    if (typeof triggerHeartBurst === 'function') triggerHeartBurst(['✉️', '✨', '💖']);
+    showToast(`✉️ Contoh email "${tpl}" dikirim ke ${target}! Cek inbox ~10 detik`, 3800);
+  } else {
+    showToast('Cek Web App URL & Secret Token di Kurir Gmail dulu ya!');
+  }
+}
+
 async function sendTestReminderBoth() {
   const s = window.state?.settings || {};
   const m1 = getPartnerEmail('1');
   const m2 = getPartnerEmail('2');
   const recips = [...new Set([m1, m2].filter(Boolean))];
   if (typeof playAppSound === 'function') playAppSound('notif');
-  if (s.EmailNotifEnabled === 'true' && typeof sendPartnerEmailNotif === 'function') {
-    recips.forEach(em => {
-      sendPartnerEmailNotif('test', 'Tes Pengingat Otomatis (H-1 & Hari-H)!', 'Pengingat Anniversary, Mensiversary, Staycation (Outfit & Check-in) dan jadwal siap berjalan di kedua HP & Gmail!', em);
-    });
+  if (s.EmailNotifEnabled === 'true' && typeof sendThemedReminderEmail === 'function') {
+    const chosenTpl = document.getElementById('remTestTemplateSelect')?.value || 'mensiv';
+    const spec = buildSampleThemedEmail(chosenTpl);
+    recips.forEach(em => sendThemedReminderEmail(spec, em));
   }
   if (typeof testPushOnThisDevice === 'function') {
     await testPushOnThisDevice();
   } else {
-    showToast('🔔 Tes pengingat terkirim!');
+    showToast('🔔 Tes pengingat tematik terkirim!');
   }
 }

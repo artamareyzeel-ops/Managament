@@ -1934,17 +1934,20 @@ function getBaseSiteUrl() {
   }
 }
 
-function sendPartnerEmailNotif(type, text, detailText = '', overrideToEmail = '') {
+function sendPartnerEmailNotif(type, text, detailText = '', overrideToEmail = '', extraOpts = null) {
   try {
     const s = window.state.settings || {};
-    const isTest = Boolean(overrideToEmail);
-    if (!isTest && s.EmailNotifEnabled !== 'true') return false;
+    const isTest = extraOpts && typeof extraOpts.isTest === 'boolean'
+      ? extraOpts.isTest
+      : (type === 'test');
+    const bypassTriggers = Boolean(isTest || extraOpts?.bypassTriggers);
+    if (!bypassTriggers && s.EmailNotifEnabled !== 'true') return false;
 
     const webhookUrl = String(s.EmailWebhookUrl || '').trim();
     const secret = String(s.EmailSecretToken || '').trim();
     if (!webhookUrl.startsWith('https://') || !secret) return false;
 
-    if (!isTest) {
+    if (!bypassTriggers) {
       const triggers = parseEmailTriggers();
       const mapKey = (type === 'song' || type === 'calendar') ? 'note' : type;
       if (triggers[mapKey] === false) return false;
@@ -1956,40 +1959,92 @@ function sendPartnerEmailNotif(type, text, detailText = '', overrideToEmail = ''
     const appTitle = s.AppTitle || 'Our Future';
     const coupleNames = `${s.Partner1 || 'Aku'} & ${s.Partner2 || 'Kamu'}`;
 
+    // v30: 100% Chibi Pro HD WebP (senyum bersih, tanpa versi lama!)
     const metaByType = {
-      hug: { icon: '🤗', badge: 'Sapaan & Peluk Hangat', action: 'Kirim Peluk / Sapaan', chibi: '0' },
-      finance: { icon: '💖', badge: 'Update Tabungan Impian', action: 'Catatan Keuangan', chibi: '5' },
-      memory: { icon: '📸', badge: 'Kenangan Baru Diabadikan', action: 'Album Kenangan', chibi: '8' },
-      wishlist: { icon: '✨', badge: 'Buku Catatan Wishlist', action: 'Wishlist Berdua', chibi: '4' },
-      capsule: { icon: '💌', badge: 'Kapsul Waktu Bersegel', action: 'Kapsul Waktu', chibi: '6' },
-      place: { icon: '🗺️', badge: 'Destinasi Jalan-Jalan', action: 'Jalan-Jalan Kita', chibi: '9' },
-      note: { icon: '📝', badge: 'Catatan & Musik Kita', action: 'Love Note / Lagu', chibi: '1' },
-      mood: { icon: '🥰', badge: 'Update Mood Hari Ini', action: 'Mood Pasangan', chibi: '2' },
-      test: { icon: '✉️', badge: 'Tes Koneksi Email Berhasil', action: 'Tes Notifikasi Email', chibi: '0' }
+      hug: { icon: '🤗', badge: 'Sapaan & Peluk Hangat', action: 'Kirim Peluk / Sapaan', chibi: 'duo-hug.webp' },
+      finance: { icon: '💖', badge: 'Update Tabungan Impian', action: 'Catatan Keuangan', chibi: 'duo-cheer.webp' },
+      memory: { icon: '📸', badge: 'Kenangan Baru Diabadikan', action: 'Album Kenangan', chibi: 'duo-sakura.webp' },
+      wishlist: { icon: '✨', badge: 'Buku Catatan Wishlist', action: 'Wishlist Berdua', chibi: 'duo-happy.webp' },
+      capsule: { icon: '💌', badge: 'Kapsul Waktu Bersegel', action: 'Kapsul Waktu', chibi: 'duo-miss.webp' },
+      place: { icon: '🗺️', badge: 'Destinasi Jalan-Jalan', action: 'Jalan-Jalan Kita', chibi: 'duo-sunflower.webp' },
+      note: { icon: '📝', badge: 'Catatan & Musik Kita', action: 'Love Note / Lagu', chibi: 'duo-coffee.webp' },
+      mood: { icon: '🥰', badge: 'Update Mood Hari Ini', action: 'Mood Pasangan', chibi: 'duo-happy.webp' },
+      test: { icon: '✉️', badge: 'Tes Koneksi Email Berhasil', action: 'Tes Notifikasi Email', chibi: 'duo-greet.webp' }
     };
     const meta = metaByType[type] || metaByType.note;
     const baseUrl = getBaseSiteUrl();
-    const chibiUrl = baseUrl ? `${baseUrl}assets/chibi/chibi-${meta.chibi}.png` : '';
+    const chibiFile = extraOpts?.chibiFile || meta.chibi;
+    const chibiUrl = baseUrl ? `${baseUrl}assets/chibi-pro/${chibiFile}` : '';
 
     const payload = {
       secret,
       to: toEmail,
       actorSlot,
       isTest,
+      template: extraOpts?.template || 'default',
       appTitle,
       coupleNames,
       actor,
-      badge: meta.badge,
-      headline: isTest ? 'Notifikasi Email Sudah Aktif!' : `Ada Kabar Manis Dari ${actor}!`,
-      subject: `[${appTitle}] ${meta.icon} ${actor} ${String(text || '').slice(0, 70)}`,
-      message: `${actor} ${text}`,
+      badge: extraOpts?.badge || meta.badge,
+      headline: extraOpts?.headline || (isTest ? 'Notifikasi Email Sudah Aktif!' : `Ada Kabar Manis Dari ${actor}!`),
+      subject: extraOpts?.subject || `[${appTitle}] ${meta.icon} ${actor} ${String(text || '').slice(0, 70)}`,
+      message: extraOpts?.message || `${actor} ${text}`,
       detail: detailText || 'Yuk mampir sebentar ke ruang kita untuk melihat detailnya.',
-      actionLabel: meta.action,
+      actionLabel: extraOpts?.actionLabel || meta.action,
       siteUrl: baseUrl,
-      chibiUrl
+      chibiUrl,
+      meta: extraOpts?.meta || {}
     };
 
     // Gunakan text/plain + no-cors agar bebas hambatan CORS preflight di Google Apps Script
+    fetch(webhookUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    }).catch(() => {});
+
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+// v30: Pengirim Email Tematik Khusus (Staycation, Kafe, Alam, Kota, Anniv, Mensiv, Countdown, Kapsul, Target)
+function sendThemedReminderEmail(emailSpec, toEmail = '') {
+  try {
+    const s = window.state.settings || {};
+    const webhookUrl = String(s.EmailWebhookUrl || '').trim();
+    const secret = String(s.EmailSecretToken || '').trim();
+    if (!webhookUrl.startsWith('https://') || !secret) return false;
+    if (!emailSpec?.forceSend && s.EmailNotifEnabled !== 'true') return false;
+
+    const appTitle = s.AppTitle || 'Our Future';
+    const coupleNames = `${s.Partner1 || 'Aku'} & ${s.Partner2 || 'Kamu'}`;
+    const baseUrl = getBaseSiteUrl();
+    const chibiFile = emailSpec?.chibiFile || emailSpec?.meta?.chibiFile || 'duo-happy.webp';
+    const chibiUrl = baseUrl ? `${baseUrl}assets/chibi-pro/${chibiFile}` : '';
+
+    const payload = {
+      secret,
+      to: String(toEmail || '').trim(),
+      actorSlot: getCurrentActorSlot(),
+      isTest: false,
+      template: emailSpec?.template || 'city',
+      appTitle,
+      coupleNames,
+      actor: coupleNames,
+      badge: emailSpec?.badge || '⏰ Pengingat Otomatis',
+      headline: emailSpec?.headline || 'Pengingat Jadwal Kita',
+      subject: emailSpec?.subject || `[${appTitle}] ${emailSpec?.headline || 'Pengingat Jadwal Kita'}`,
+      message: emailSpec?.message || '',
+      detail: emailSpec?.detail || '',
+      actionLabel: emailSpec?.actionLabel || 'Pengingat Otomatis',
+      siteUrl: baseUrl,
+      chibiUrl,
+      meta: emailSpec?.meta || {}
+    };
+
     fetch(webhookUrl, {
       method: 'POST',
       mode: 'no-cors',
@@ -2652,11 +2707,11 @@ async function sendPartnerPushNotif(type, text, detailText = '', targetSlot = '2
     };
     const ic = iconByType[type] || '💖';
     const chibiByType = {
-      hug: '0', finance: '5', memory: '8', wishlist: '4',
-      capsule: '6', place: '9', note: '1', mood: '2'
+      hug: 'duo-hug.webp', finance: 'duo-cheer.webp', memory: 'duo-sakura.webp', wishlist: 'duo-happy.webp',
+      capsule: 'duo-miss.webp', place: 'duo-sunflower.webp', note: 'duo-coffee.webp', mood: 'duo-happy.webp'
     };
     const baseUrl = getBaseSiteUrl();
-    const chibiUrl = baseUrl ? `${baseUrl}assets/chibi/chibi-${chibiByType[type] || '0'}.png` : './assets/chibi/chibi-0.png';
+    const chibiUrl = baseUrl ? `${baseUrl}assets/chibi-pro/${chibiByType[type] || 'duo-happy.webp'}` : './assets/chibi-pro/duo-happy.webp';
 
     const bodyLine = `${actor} ${text}` + (detailText ? ` — ${detailText}` : '');
 
@@ -2703,7 +2758,7 @@ async function testPushOnThisDevice() {
         body: 'Yeay! Notifikasi layar kunci & lencana angka ikon (1) sudah aktif di HP ini!',
         badge: 1,
         url: baseUrl || './',
-        icon: baseUrl ? `${baseUrl}assets/chibi/chibi-0.png` : './assets/chibi/chibi-0.png',
+        icon: baseUrl ? `${baseUrl}assets/chibi-pro/duo-happy.webp` : './assets/chibi-pro/duo-happy.webp',
         tag: 'our-future-test'
       }
     });
